@@ -1315,10 +1315,49 @@
       color: #1e3a8a;
     }
     .dir-phone-lg {
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 800;
       color: #0f766e;
       white-space: nowrap;
+    }
+    .dir-role-cell {
+      font-size: 0.86rem;
+      color: #334155;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    .dir-tel-cell {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #334155;
+      word-break: break-word;
+    }
+    .dir-email-cell {
+      font-size: 0.88rem;
+      color: #475569;
+      word-break: break-all;
+    }
+    table.data-table.dir-table {
+      table-layout: fixed;
+      min-width: 1140px;
+    }
+    table.data-table.dir-table th,
+    table.data-table.dir-table td {
+      padding: 11px 10px;
+    }
+    table.data-table.dir-table th.col-mobile,
+    table.data-table.dir-table td.col-mobile {
+      padding-left: 12px;
+      padding-right: 26px;
+    }
+    table.data-table.dir-table th.col-tel,
+    table.data-table.dir-table td.col-tel {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+    table.data-table.dir-table th.col-email,
+    table.data-table.dir-table td.col-email {
+      padding-left: 10px;
     }
     .dir-tel-cell {
       font-size: 0.94rem;
@@ -1463,6 +1502,16 @@
       font-size: 1.45rem;
       font-weight: 900;
       letter-spacing: 0.08em;
+      position: relative;
+    }
+    .a4-seal-img {
+      object-fit: contain;
+      pointer-events: none;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .a4-seal-img.blend-multiply {
+      mix-blend-mode: multiply;
     }
 
     /* 서브탭 & 부서·위원회 카드 그리드 */
@@ -2386,6 +2435,39 @@
               <textarea id="doc-body" class="textarea" rows="5">위 사람은 대한예수교장로회 영주노회 소속 교역자로서 현재 위 교회에 시무하고 있음을 증명합니다.
 
 용도: 기관 제출용</textarea>
+            </div>
+
+            <!-- 노회 직인(도장) 이미지 업로드 및 위치·크기 설정 -->
+            <div style="background:#fff5f5;border:1px solid #fecdd3;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                <strong style="font-size:0.84rem;color:#9f1239;">🔴 노회 직인(도장) 삽입 설정</strong>
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;font-weight:800;color:#334155;cursor:pointer;">
+                  <input type="checkbox" id="doc-seal-show" checked />
+                  <span>직인 표시</span>
+                </label>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <label class="btn btn-danger btn-sm" style="cursor:pointer;flex:1;">
+                  🖼️ 실제 직인 이미지 업로드
+                  <input type="file" id="input-doc-seal" accept="image/png,image/jpeg,image/webp" style="display:none;" />
+                </label>
+                <button type="button" id="btn-doc-seal-reset" class="btn btn-sm" title="업로드한 이미지를 지우고 기본 전자직인으로 되돌립니다">기본 직인</button>
+              </div>
+              <div id="doc-seal-status" style="font-size:0.76rem;color:#64748b;">현재: 기본 전자직인 사용 중 (PNG·JPG 직인 업로드 시 자동 저장)</div>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:#475569;cursor:pointer;">
+                <input type="checkbox" id="doc-seal-multiply" checked />
+                <span>흰 배경 투명화 (종이에 찍은 직인 스캔·사진용)</span>
+              </label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="form-group">
+                  <label class="form-label" style="font-size:0.74rem;">직인 크기 (<span id="doc-seal-size-val">68</span>px)</label>
+                  <input type="range" id="doc-seal-size" min="44" max="110" value="68" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="font-size:0.74rem;">겹침 위치 (<span id="doc-seal-offset-val">-18</span>px)</label>
+                  <input type="range" id="doc-seal-offset" min="-44" max="16" value="-18" />
+                </div>
+              </div>
             </div>
           </form>
 
@@ -4494,7 +4576,12 @@
           msgProvider: 'SOLAPI',
           smsWebhook: '',
           smsSender: '054-638-0051',
-          alimtalkTpl: ''
+          alimtalkTpl: '',
+          sealImage: '',
+          sealShow: true,
+          sealMultiply: true,
+          sealSize: 68,
+          sealOffset: -18
         },
         kpi: {
           pastorActive: 178,
@@ -6618,13 +6705,13 @@
             <div class="table-wrap">
               <table class="data-table dir-table" style="min-width:860px;">
                 <colgroup>
-                  <col style="width:42px;" />
-                  <col style="width:12%;" />
+                  <col style="width:4%;" />
                   <col style="width:11%;" />
-                  <col style="width:19%;" />
+                  <col style="width:10%;" />
+                  <col style="width:16%;" />
+                  <col style="width:21%;" />
+                  <col style="width:18%;" />
                   <col style="width:20%;" />
-                  <col style="width:19%;" />
-                  <col style="width:19%;" />
                 </colgroup>
                 <thead>
                   <tr>
@@ -6643,7 +6730,7 @@
                   ${rows.map(({ item, origIdx }) => `
                     <tr>
                       <td style="text-align:center;"><input type="checkbox" ${selectedDirIds.has(item.id) ? 'checked' : ''} onchange="toggleDirSelect('${item.id}', this.checked)"/></td>
-                      <td><span class="notice-badge">${item.role}</span></td>
+                      <td class="dir-role-cell"><span class="notice-badge">${item.role}</span></td>
                       <td class="dir-name-lg">${item.name}</td>
                       <td class="dir-church-lg">${item.church || '-'}</td>
                       <td class="dir-phone-lg col-mobile">${item.mobile || '-'}</td>
@@ -6664,15 +6751,15 @@
           <div class="table-wrap">
             <table class="data-table dir-table">
               <colgroup>
-                <col style="width:4%;" />
-                <col style="width:8.5%;" />
-                <col style="width:9.5%;" />
+                <col style="width:3.5%;" />
                 <col style="width:8%;" />
-                <col style="width:12.5%;" />
-                <col style="width:14.5%;" />
-                <col style="width:12%;" />
-                <col style="width:17%;" />
-                <col style="width:14%;" />
+                <col style="width:8.5%;" />
+                <col style="width:8%;" />
+                <col style="width:11.5%;" />
+                <col style="width:15.5%;" />
+                <col style="width:11%;" />
+                <col style="width:18.5%;" />
+                <col style="width:15.5%;" />
               </colgroup>
               <thead>
                 <tr>
@@ -6694,7 +6781,7 @@
                   <tr>
                     <td style="text-align:center;"><input type="checkbox" ${selectedDirIds.has(item.id) ? 'checked' : ''} onchange="toggleDirSelect('${item.id}', this.checked)"/></td>
                     <td><span class="notice-badge">${item.sichal}</span></td>
-                    <td>${item.role}</td>
+                    <td class="dir-role-cell">${item.role}</td>
                     <td class="dir-name-lg">${item.name}</td>
                     <td class="dir-church-lg">${item.church || '-'}</td>
                     <td class="dir-phone-lg col-mobile">${item.mobile || '-'}</td>
@@ -7716,6 +7803,32 @@
     /* ---------------------------------------------------------
        11. 청원·고시·서류발급 (A4 직인 미리보기 & 체크리스트)
     --------------------------------------------------------- */
+    function syncSealControlsFromSettings() {
+      const s = curData().settings || {};
+      const showEl = document.getElementById('doc-seal-show');
+      const mulEl = document.getElementById('doc-seal-multiply');
+      const sizeEl = document.getElementById('doc-seal-size');
+      const offEl = document.getElementById('doc-seal-offset');
+      const sizeVal = document.getElementById('doc-seal-size-val');
+      const offVal = document.getElementById('doc-seal-offset-val');
+      const statusEl = document.getElementById('doc-seal-status');
+
+      const sealSize = Number(s.sealSize) || 68;
+      const sealOffset = s.sealOffset !== undefined ? Number(s.sealOffset) : -18;
+      if (showEl) showEl.checked = s.sealShow !== false;
+      if (mulEl) mulEl.checked = s.sealMultiply !== false;
+      if (sizeEl) sizeEl.value = String(sealSize);
+      if (offEl) offEl.value = String(sealOffset);
+      if (sizeVal) sizeVal.textContent = String(sealSize);
+      if (offVal) offVal.textContent = String(sealOffset);
+      if (statusEl) {
+        statusEl.textContent = s.sealImage
+          ? '✅ 실제 노회 직인 이미지가 등록되어 있습니다 (모든 증명서 자동 적용)'
+          : '현재: 기본 전자직인 사용 중 (PNG·JPG 직인 업로드 시 자동 저장)';
+        statusEl.style.color = s.sealImage ? '#059669' : '#64748b';
+      }
+    }
+
     function renderA4Preview() {
       const type = document.getElementById('doc-type')?.value || '재직증명서';
       const no = document.getElementById('doc-no')?.value || '';
@@ -7723,6 +7836,26 @@
       const church = document.getElementById('doc-church')?.value || '';
       const date = document.getElementById('doc-date')?.value || '';
       const body = document.getElementById('doc-body')?.value || '';
+
+      const s = curData().settings || {};
+      const showSeal = document.getElementById('doc-seal-show') ? document.getElementById('doc-seal-show').checked : (s.sealShow !== false);
+      const useMultiply = document.getElementById('doc-seal-multiply') ? document.getElementById('doc-seal-multiply').checked : (s.sealMultiply !== false);
+      const sealSize = Number(document.getElementById('doc-seal-size')?.value || s.sealSize || 68);
+      const sealOffset = Number(document.getElementById('doc-seal-offset')?.value ?? s.sealOffset ?? -18);
+
+      let sealMarkup = '';
+      if (showSeal) {
+        if (s.sealImage) {
+          sealMarkup = `<img src="${s.sealImage}" alt="영주노회 직인" class="a4-seal-img ${useMultiply ? 'blend-multiply' : ''}" style="width:${sealSize}px;height:${sealSize}px;margin-left:${sealOffset}px;opacity:0.92;" />`;
+        } else {
+          sealMarkup = `
+            <svg viewBox="0 0 64 64" width="${sealSize}" height="${sealSize}" style="margin-left:${sealOffset}px;opacity:0.86;flex-shrink:0;">
+              <rect x="3" y="3" width="58" height="58" rx="4" fill="none" stroke="#dc2626" stroke-width="3.2"/>
+              <text x="32" y="27" text-anchor="middle" font-size="13" font-weight="900" fill="#dc2626">영주노회</text>
+              <text x="32" y="46" text-anchor="middle" font-size="13" font-weight="900" fill="#dc2626">노회장인</text>
+            </svg>`;
+        }
+      }
 
       const html = `
         <div>
@@ -7739,11 +7872,7 @@
           <div class="a4-date">${date}</div>
           <div class="a4-org">
             <span>대한예수교장로회 영주노회장 방윤식</span>
-            <svg viewBox="0 0 64 64" width="54" height="54" style="margin-left:-14px;opacity:0.86;">
-              <rect x="3" y="3" width="58" height="58" rx="4" fill="none" stroke="#dc2626" stroke-width="3.2"/>
-              <text x="32" y="27" text-anchor="middle" font-size="13" font-weight="900" fill="#dc2626">영주노회</text>
-              <text x="32" y="46" text-anchor="middle" font-size="13" font-weight="900" fill="#dc2626">노회장인</text>
-            </svg>
+            ${sealMarkup}
           </div>
           <div style="margin-top:16px;font-size:0.82rem;color:#4b5563;font-family:'Noto Sans KR',sans-serif;">
             우)36077 경북 영주시 광복로 36 · 전화 054-638-0051~2 · 팩스 054-638-0053
@@ -7792,6 +7921,7 @@
     }
 
     function renderDocuments() {
+      syncSealControlsFromSettings();
       renderA4Preview();
       renderChecklistItems();
 
@@ -9925,6 +10055,59 @@ function doPost(e) {
       ['doc-type', 'doc-no', 'doc-target', 'doc-church', 'doc-date', 'doc-body'].forEach(id => {
         on(id, 'input', renderA4Preview);
         on(id, 'change', renderA4Preview);
+      });
+
+      // 노회 직인 이미지 업로드 및 크기·겹침·투명화 조절 이벤트
+      on('input-doc-seal', 'change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 360;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            curData().settings.sealImage = canvas.toDataURL('image/png');
+            curData().settings.sealShow = true;
+            addAuditLog('실제 노회 직인 이미지 등록');
+            saveState();
+            syncSealControlsFromSettings();
+            renderA4Preview();
+            showToast('실제 노회 직인 이미지가 증명서에 적용 및 저장되었습니다!', 'success');
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+      on('btn-doc-seal-reset', 'click', () => {
+        curData().settings.sealImage = '';
+        saveState();
+        syncSealControlsFromSettings();
+        renderA4Preview();
+        showToast('기본 전자직인으로 복원되었습니다.');
+      });
+      ['doc-seal-show', 'doc-seal-multiply', 'doc-seal-size', 'doc-seal-offset'].forEach(id => {
+        const updateSealOpt = () => {
+          const s = curData().settings;
+          s.sealShow = Boolean(document.getElementById('doc-seal-show')?.checked);
+          s.sealMultiply = Boolean(document.getElementById('doc-seal-multiply')?.checked);
+          s.sealSize = Number(document.getElementById('doc-seal-size')?.value || 68);
+          s.sealOffset = Number(document.getElementById('doc-seal-offset')?.value ?? -18);
+          const sv = document.getElementById('doc-seal-size-val');
+          const ov = document.getElementById('doc-seal-offset-val');
+          if (sv) sv.textContent = String(s.sealSize);
+          if (ov) ov.textContent = String(s.sealOffset);
+          saveState();
+          renderA4Preview();
+        };
+        on(id, 'input', updateSealOpt);
+        on(id, 'change', updateSealOpt);
       });
       on('btn-issue-doc', 'click', () => {
         if (!hasPerm('doc')) { showToast('서류 발급 확정 권한이 없습니다.', 'error'); return; }
