@@ -5759,6 +5759,7 @@
 
       if (indexed.length === 0) {
         area.innerHTML = '<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">조건에 해당하는 시무장로 명단이 없습니다. 상단 [시무장로명단 업로드] 또는 [+ 시무장로 등록]을 이용해 주세요.</div>';
+        renderElderDistribution3D(all, sichals);
         return;
       }
 
@@ -5921,8 +5922,10 @@
 
       const topLeader = [...stats].sort((a, b) => b.count - a.count)[0];
       const donutTop = document.getElementById('elder-donut-top-badge');
-      if (donutTop && topLeader && all.length > 0) {
-        donutTop.textContent = `최다: ${topLeader.short} ${topLeader.count}명 (${topLeader.pct}%)`;
+      if (donutTop) {
+        donutTop.textContent = (topLeader && all.length > 0)
+          ? `최다: ${topLeader.short} ${topLeader.count}명 (${topLeader.pct}%)`
+          : '4개 시찰 구성비 (데이터 없음)';
       }
 
       // 1. 원근 3D 도넛 차트
@@ -6064,12 +6067,46 @@
       if (!hasPerm('directoryEdit')) { showToast('시무장로 삭제 권한이 없습니다.', 'error'); return; }
       const item = curData().elders[idx];
       if (!item) return;
+      selectedElderIds.delete(item.id);
       curData().elders.splice(idx, 1);
       addAuditLog(`시무장로 삭제: ${item.name} (${item.church})`);
       saveState();
       renderElders();
+      renderMessaging();
       showToast(`${item.name} 항목이 삭제되었습니다.`, 'success');
     };
+
+    function detectElderHeaderInfo(rows) {
+      const scanLimit = Math.min(rows.length, 10);
+      let headerIdx = -1;
+      let bestScore = 0;
+      for (let r = 0; r < scanLimit; r++) {
+        const row = Array.isArray(rows[r]) ? rows[r] : [];
+        const joined = row.map(c => String(c ?? '').trim()).join(' ');
+        let score = 0;
+        if (/성\s*명|이\s*름|장\s*로/.test(joined)) score += 3;
+        if (/교\s*회/.test(joined)) score += 3;
+        if (/휴\s*대|핸\s*드\s*폰|모\s*바\s*일|연\s*락\s*처|전\s*화/.test(joined)) score += 2;
+        if (/주\s*소|시\s*찰|소\s*재\s*지/.test(joined)) score += 1;
+        if (score > bestScore) {
+          bestScore = score;
+          headerIdx = r;
+        }
+      }
+      const headerCells = headerIdx >= 0 && Array.isArray(rows[headerIdx])
+        ? rows[headerIdx].map(c => String(c ?? '').trim())
+        : [];
+      const findCol = (re) => headerCells.findIndex(h => re.test(h.replace(/\s+/g, '')));
+      return {
+        headerIdx,
+        headerCells,
+        sichalCol: findCol(/시찰/),
+        nameCol: findCol(/성명|이름|장로명|^장로$/),
+        churchCol: findCol(/교회명|소속교회|^교회$|시무교회/),
+        mobileCol: findCol(/휴대전화|휴대폰|핸드폰|모바일|연락처|전화번호/),
+        addressCol: findCol(/주소|소재지|거주지/)
+      };
+    }
 
     function extractEldersFromRows(rows, sheetName = '', headerRow1Based = 0, colMap = null, defaultSichal = 'AUTO') {
       const churchMap = buildChurchToSichalMap();
@@ -6092,10 +6129,22 @@
       const out = [];
       const seen = new Set();
 
+      let effectiveColMap = colMap;
       let startIdx = Math.max(0, Number(headerRow1Based) || 0);
-      if (!colMap && rows.length > 0) {
-        const hJoin = (rows[0] || []).join(' ');
-        if (/교회|성명|장로|이름|시찰|연락|전화|주소/.test(hJoin)) startIdx = Math.max(startIdx, 1);
+      if (!effectiveColMap && rows.length > 0) {
+        const det = detectElderHeaderInfo(rows);
+        if (det.headerIdx >= 0) {
+          startIdx = Math.max(startIdx, det.headerIdx + 1);
+          if (det.nameCol >= 0 || det.churchCol >= 0) {
+            effectiveColMap = {
+              sichalCol: det.sichalCol,
+              nameCol: det.nameCol,
+              churchCol: det.churchCol,
+              mobileCol: det.mobileCol,
+              addressCol: det.addressCol
+            };
+          }
+        }
       }
 
       for (let r = startIdx; r < rows.length; r++) {
@@ -6104,22 +6153,31 @@
         const joined = cells.join(' ').trim();
         if (!joined) continue;
 
+        // 중간에 반복 삽입된 헤더 행 스킵
+        if (/성\s*명|이\s*름/.test(joined) && /교\s*회/.test(joined)) continue;
+
         const rowSichalHint = detectSichal(cells[0]) || (cells.filter(Boolean).length <= 2 ? detectSichal(joined) : '');
         if (rowSichalHint && cells.filter(Boolean).length <= 2) {
           runningSichal = rowSichalHint;
           continue;
         }
 
+        let rawSichal = '';
         let rawName = '';
         let rawChurch = '';
         let rawMobile = '';
         let rawAddress = '';
 
-        if (colMap) {
-          rawName = colMap.nameCol >= 0 ? (cells[colMap.nameCol] || '') : '';
-          rawChurch = colMap.churchCol >= 0 ? (cells[colMap.churchCol] || '') : '';
-          rawMobile = colMap.mobileCol >= 0 ? (cells[colMap.mobileCol] || '') : '';
-          rawAddress = colMap.addressCol >= 0 ? (cells[colMap.addressCol] || '') : '';
+        if (effectiveColMap) {
+          rawSichal = effectiveColMap.sichalCol >= 0 ? (cells[effectiveColMap.sichalCol] || '') : '';
+          rawName = effectiveColMap.nameCol >= 0 ? (cells[effectiveColMap.nameCol] || '') : '';
+          rawChurch = effectiveColMap.churchCol >= 0 ? (cells[effectiveColMap.churchCol] || '') : '';
+          rawMobile = effectiveColMap.mobileCol >= 0 ? (cells[effectiveColMap.mobileCol] || '') : '';
+          rawAddress = effectiveColMap.addressCol >= 0 ? (cells[effectiveColMap.addressCol] || '') : '';
+          if (rawMobile && !/^01[016789]/.test(rawMobile.replace(/[^0-9]/g, ''))) {
+            const altMob = cells.find(v => /^01[016789]\d{7,8}$/.test(v.replace(/[^0-9]/g, '')));
+            if (altMob) rawMobile = altMob;
+          }
         } else {
           const nonEmpty = cells.filter(Boolean);
           if (nonEmpty.length === 0) continue;
@@ -6144,28 +6202,32 @@
               rawChurch = c1;
               rawName = c2;
             }
-            for (let k = idxOffset + 2; k < cells.length; k++) {
-              const v = cells[k];
-              if (!v) continue;
-              if (/^01[016789]/.test(v.replace(/[^0-9]/g, '')) && !rawMobile) rawMobile = v;
-              else if (/^0\d{1,2}/.test(v.replace(/[^0-9]/g, '')) || v.includes('@')) continue;
-              else rawAddress = rawAddress ? `${rawAddress} ${v}` : v;
-            }
           } else if (!cells[idxOffset] && c2) {
             // 병합 행 (앞 칸이 비어 있고 다음 칸이 성명인 경우)
             rawChurch = lastChurch;
             rawName = c2;
-            for (let k = idxOffset + 2; k < cells.length; k++) {
-              const v = cells[k];
-              if (!v) continue;
-              if (/^01[016789]/.test(v.replace(/[^0-9]/g, '')) && !rawMobile) rawMobile = v;
-              else if (/^0\d{1,2}/.test(v.replace(/[^0-9]/g, '')) || v.includes('@')) continue;
-              else rawAddress = rawAddress ? `${rawAddress} ${v}` : v;
-            }
           } else if (c1 && lastChurch && c1.replace(/\s+/g, '').length <= 5 && !isKnownChurch(c1)) {
+            // 병합 행 (성명만 있고 교회 칸이 비어 있는 경우)
             rawChurch = lastChurch;
             rawName = c1;
           }
+
+          for (let k = idxOffset + 2; k < cells.length; k++) {
+            const v = cells[k];
+            if (!v) continue;
+            if (/^01[016789]/.test(v.replace(/[^0-9]/g, '')) && !rawMobile) rawMobile = v;
+            else if (/^0\d{1,2}/.test(v.replace(/[^0-9]/g, '')) || v.includes('@')) continue;
+            else rawAddress = rawAddress ? `${rawAddress} ${v}` : v;
+          }
+        }
+
+        // 성명과 소속교회가 뒤바뀐 행 자동 보정
+        const nmCheck = rawName.replace(/\s+/g, '').replace(/장로$/, '');
+        const chCheck = rawChurch.replace(/\s+/g, '').replace(/교회$/, '');
+        if (nmCheck && chCheck && isKnownChurch(rawName) && !isKnownChurch(rawChurch) && /^[가-힣]{2,4}$/.test(chCheck)) {
+          const tmp = rawName;
+          rawName = rawChurch;
+          rawChurch = tmp;
         }
 
         const cleanChurch = (rawChurch || lastChurch).replace(/\s+/g, '').replace(/교회$/, '');
@@ -6175,7 +6237,8 @@
         const cleanName = rawName.replace(/\s+/g, '').replace(/장로$/, '');
         if (!cleanName || cleanName.length < 2 || /^(성명|이름|합계|소계|장로|비고|주소|계)$/.test(cleanName)) continue;
 
-        const mappedSichal = sheetSichal
+        const mappedSichal = detectSichal(rawSichal)
+          || sheetSichal
           || churchMap.get(cleanChurch)
           || (defaultSichal !== 'AUTO' ? defaultSichal : runningSichal)
           || '영북시찰';
@@ -6213,8 +6276,9 @@
 
       const refRows = sheets[0].rows || [];
       const maxCols = Math.max(6, refRows.slice(0, 30).reduce((m, r) => Math.max(m, Array.isArray(r) ? r.length : 0), 0));
-      const headerCells = Array.isArray(refRows[0]) ? refRows[0].map(c => String(c ?? '').trim()) : [];
-      const sampleRow = refRows[1] || refRows[0] || [];
+      const det = detectElderHeaderInfo(refRows);
+      const headerCells = det.headerCells;
+      const sampleRow = refRows[det.headerIdx >= 0 ? det.headerIdx + 1 : 0] || refRows[0] || [];
 
       const colOptions = `<option value="-1">(자동 / 미사용)</option>` + Array.from({ length: maxCols }, (_, c) => {
         const hdr = headerCells[c] || '';
@@ -6227,17 +6291,13 @@
         if (el) el.innerHTML = colOptions;
       });
 
-      const findCol = (re, fallback) => {
-        const idx = headerCells.findIndex(h => re.test(h));
-        return idx >= 0 ? idx : fallback;
-      };
       const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
       setV('ex-mode', 'AUTO_SHEET');
-      setV('ex-header-row', /교회|성명|장로|이름|주소/.test(headerCells.join(' ')) ? 1 : 0);
-      setV('ex-col-name', findCol(/성명|이름|장로/, 1));
-      setV('ex-col-church', findCol(/교회/, 2));
-      setV('ex-col-mobile', findCol(/휴대|핸드폰|모바일|연락처|010/, 3));
-      setV('ex-col-address', findCol(/주소|소재지|거주지|비고/, 4));
+      setV('ex-header-row', det.headerIdx >= 0 ? det.headerIdx + 1 : 0);
+      setV('ex-col-name', det.nameCol >= 0 ? det.nameCol : 1);
+      setV('ex-col-church', det.churchCol >= 0 ? det.churchCol : 2);
+      setV('ex-col-mobile', det.mobileCol >= 0 ? det.mobileCol : 3);
+      setV('ex-col-address', det.addressCol >= 0 ? det.addressCol : 4);
 
       updateElderXlsxPreview();
     }
@@ -8794,13 +8854,16 @@ function doPost(e) {
         const extracted = extractEldersFromRows(parsedImportBatch.rows, parsedImportBatch.fileName, 0, null, 'AUTO');
         if (extracted.length > 0) {
           d.elders = extracted;
+          d.eldersVersion = ELDERS_DATA_VERSION;
           d.elderMeta = {
             source: parsedImportBatch.fileName,
             updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
             isSample: false
           };
+          selectedElderIds.clear();
           added = extracted.length;
           renderElders();
+          renderMessaging();
         }
       } else if (target === 'settlements') {
         const extracted = extractSettlementsFromRows(parsedImportBatch.rows, '');
@@ -9372,6 +9435,7 @@ function doPost(e) {
           updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
           isSample: false
         };
+        selectedElderIds.clear();
         addAuditLog(`시무 장로주소록 엑셀 반영: ${pendingElderWorkbook?.fileName || '엑셀'} (${pendingElderExtracted.length}명)`);
         saveState();
         closeModal('elder-xlsx-modal');
@@ -9416,6 +9480,7 @@ function doPost(e) {
         const replaceAll = document.getElementById('ep-replace-all')?.checked !== false;
         if (replaceAll) {
           curData().elders = elderPasteCache;
+          selectedElderIds.clear();
         } else {
           const map = new Map(curData().elders.map(x => [`${x.sichal}__${x.church}__${x.name}`, x]));
           elderPasteCache.forEach(item => map.set(`${item.sichal}__${item.church}__${item.name}`, item));
