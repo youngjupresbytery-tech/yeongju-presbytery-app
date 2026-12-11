@@ -668,13 +668,13 @@
     /* 빠른 실행 바로가기 바 */
     .quick-bar {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 10px;
       margin-bottom: 20px;
     }
-    @media (max-width: 1024px) { .quick-bar { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 600px) { .quick-bar { grid-template-columns: repeat(2, 1fr); } }
-    .quick-item {
+    @media (max-width: 1180px) { .quick-bar { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 760px) { .quick-bar { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 560px) { .quick-bar { grid-template-columns: repeat(2, 1fr); } }
       display: flex;
       align-items: center;
       gap: 10px;
@@ -756,23 +756,29 @@
       color: #334155;
     }
 
-    /* 제86회기 노회 임원 9명 그리드 */
+    /* 제86회기 노회 임원 9명 콤팩트 3x3 그리드 */
+    .officers-bento {
+      padding: 15px 18px;
+    }
+    .officers-bento .card-header {
+      margin-bottom: 10px;
+    }
     .officers-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
     }
-    @media (max-width: 1100px) { .officers-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 680px) { .officers-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .officers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .officers-grid { grid-template-columns: 1fr; } }
 
     .officer-card {
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px 16px;
+      border-radius: 12px;
+      padding: 9px 11px;
       background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
       transition: all 0.18s ease;
     }
     .officer-card:hover {
@@ -783,53 +789,82 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      min-width: 0;
+    }
+    .officer-identity {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: nowrap;
     }
     .officer-role-badge {
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.76rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.71rem;
       font-weight: 800;
       background: #eff6ff;
       color: #1d4ed8;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .officer-role-badge.mod {
       background: linear-gradient(135deg, #0f2147, #1e3a8a);
       color: #fde68a;
     }
     .officer-church {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--text-muted);
-    }
-    .officer-name-row {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .officer-name {
-      font-size: 1.12rem;
+      font-size: 0.96rem;
       font-weight: 900;
       color: var(--text-main);
+      white-space: nowrap;
     }
     .officer-title {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-sub);
+      white-space: nowrap;
+    }
+    .officer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px 8px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border);
     }
     .officer-contact {
-      font-size: 0.82rem;
+      font-size: 0.74rem;
       color: var(--text-sub);
       display: flex;
-      flex-direction: column;
-      gap: 3px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px 7px;
+      line-height: 1.3;
+    }
+    .officer-contact strong {
+      color: #0f172a;
+      font-weight: 700;
     }
     .officer-actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+    .officer-actions .btn-xs {
+      padding: 3px 7px;
+      font-size: 0.71rem;
+      border-radius: 7px;
     }
 
     /* 2026 교세통계 좌·우 50:50 분할 레이아웃 */
@@ -1236,12 +1271,41 @@
       color: #0f766e;
     }
 
-    /* 서류발급 A4 규격 미리보기 */
-    .doc-workspace {
+    /* 시무 장로주소록 시찰별 요약 카드 */
+    .elder-sichal-grid {
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 20px;
-      align-items: start;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 960px) { .elder-sichal-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .elder-sichal-grid { grid-template-columns: 1fr; } }
+    .elder-sichal-card {
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--border);
+      border-top-width: 4px;
+      border-radius: 14px;
+      padding: 13px 15px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .elder-sichal-card:hover, .elder-sichal-card.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+    .elder-group-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      margin-bottom: 10px;
     }
     @media (max-width: 1024px) { .doc-workspace { grid-template-columns: 1fr; } }
     .a4-viewport {
@@ -1598,6 +1662,7 @@
       <nav class="nav-bar" aria-label="주 메뉴">
         <button type="button" class="nav-tab active" data-tab="dashboard">🏠 홈 대시보드</button>
         <button type="button" class="nav-tab" data-tab="directory">📖 교회·교역자 주소록</button>
+        <button type="button" class="nav-tab" data-tab="elders">🏅 시무 장로주소록</button>
         <button type="button" class="nav-tab" data-tab="finance">💰 상회비·회계관리</button>
         <button type="button" class="nav-tab" data-tab="documents">📜 청원·고시·서류발급</button>
         <button type="button" class="nav-tab" data-tab="minutes">📂 임원회·부서·위원회록</button>
@@ -1631,6 +1696,7 @@
       <!-- 빠른 실행 바로가기 바 -->
       <div class="quick-bar">
         <button type="button" class="quick-item" data-goto="directory"><span class="quick-ico">📖</span><span>교회·교역자 주소록</span></button>
+        <button type="button" class="quick-item" data-goto="elders"><span class="quick-ico">🏅</span><span>시무 장로주소록</span></button>
         <button type="button" class="quick-item" data-goto="finance"><span class="quick-ico">💰</span><span>상회비·결산 현황</span></button>
         <button type="button" class="quick-item" data-goto="documents"><span class="quick-ico">📜</span><span>A4 증명서·청원</span></button>
         <button type="button" class="quick-item" data-goto="minutes"><span class="quick-ico">📂</span><span>부서·위원회 회의록</span></button>
@@ -1703,7 +1769,7 @@
       </div>
 
       <!-- 제86회기 노회 임원 명단 (9명) -->
-      <div class="bento-card">
+      <div class="bento-card officers-bento">
         <div class="card-header">
           <div>
             <div class="card-title">👔 제86회기 영주노회 임원 명단 (9명)</div>
@@ -1808,7 +1874,84 @@
           </div>
         </div>
 
+        <!-- 단체문자 · 단체카톡 발송용 전체선택 액션 바 -->
+        <div id="dir-select-toolbar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button type="button" id="btn-dir-select-filtered" class="btn btn-primary btn-sm">☑️ 현재 목록 전체선택</button>
+            <button type="button" id="btn-dir-clear-select" class="btn btn-sm">⬜ 선택 해제</button>
+            <span id="dir-selected-badge" style="font-size:0.84rem;font-weight:800;color:#1e3a8a;margin-left:4px;">선택됨: 0명</span>
+          </div>
+          <button type="button" id="btn-dir-to-msg" class="btn btn-kakao btn-sm">📣 선택 인원 단체문자 · 단체카톡 보내기</button>
+        </div>
+
         <div id="dir-content-area"></div>
+      </div>
+    </section>
+
+    <!-- [TAB 2-2] 시무 장로주소록 (시찰별 분류 정리) -->
+    <section id="tab-elders" class="tab-section">
+      <div class="bento-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🏅 영주노회 시무 장로주소록 (시찰별 분류)</div>
+            <div class="card-sub" id="elder-summary-sub">4개 시찰회(영북·영남·예천·봉화) 시무장로 명단 · 원클릭 문자·카톡·이메일 연동</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="btn btn-emerald btn-sm" style="cursor:pointer;" title="시무장로명단.xlsx 또는 CSV 파일을 올리면 4개 시찰별로 자동 분류됩니다">
+              📥 시무장로명단(.xlsx/.csv) 업로드
+              <input type="file" id="input-elders-xlsx" accept=".xlsx,.xls,.csv" style="display:none;" />
+            </label>
+            <button type="button" id="btn-open-elders-paste" class="btn btn-amber btn-sm">📋 엑셀 복사·붙여넣기</button>
+            <button type="button" id="btn-elder-add" class="btn btn-primary btn-sm">+ 시무장로 등록</button>
+            <button type="button" id="btn-elder-to-msg" class="btn btn-kakao btn-sm">📣 선택/시찰 일괄발송</button>
+            <button type="button" id="btn-elder-export" class="btn btn-sm">📤 CSV 내보내기</button>
+            <button type="button" id="btn-elder-print" class="btn btn-sm">🖨️ 시찰별 인쇄</button>
+          </div>
+        </div>
+
+        <!-- 시무장로명단.xlsx 드래그 앤 드롭 & 데이터 출처 배너 -->
+        <div id="elder-dropzone" class="settle-dropzone no-print">
+          <div>
+            <strong>📌 시찰별 자동 분류 지원:</strong> <code>시무장로명단.xlsx</code> 파일을 이곳으로 끌어다 놓거나 상단 <strong>[업로드]</strong> 버튼을 누르면 영북·영남·예천·봉화 4개 시찰별로 자동 분류·정리됩니다.
+          </div>
+          <div id="elder-source-badge" style="font-weight:800;"></div>
+        </div>
+
+        <!-- 4개 시찰별 시무장로 분류 요약 카드 -->
+        <div id="elder-sichal-summary-grid" class="elder-sichal-grid"></div>
+
+        <!-- 시찰 필터 칩 -->
+        <div id="elder-sichal-chips" class="chip-row"></div>
+
+        <!-- 검색 · 교회 필터 · 정렬 · 보기 전환 -->
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
+          <input type="text" id="elder-search" class="input" style="max-width:260px;" placeholder="성명, 교회명, 전화번호, 이메일, 비고 검색..." />
+          <select id="elder-church-filter" class="select" style="max-width:190px;">
+            <option value="ALL">교회: 전체</option>
+          </select>
+          <select id="elder-sort" class="select" style="max-width:170px;">
+            <option value="SICHAL">정렬: 시찰·교회·성명순</option>
+            <option value="NAME">정렬: 성명 가나다순</option>
+            <option value="CHURCH">정렬: 교회명 가나다순</option>
+          </select>
+          <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="chip active" data-elderview="group">🏘️ 시찰별 묶음</button>
+            <button type="button" class="chip" data-elderview="table">📋 표 보기</button>
+            <button type="button" class="chip" data-elderview="card">🗂️ 큰 카드</button>
+          </div>
+        </div>
+
+        <!-- 단체문자 · 단체카톡 발송용 전체선택 액션 바 -->
+        <div id="elder-select-toolbar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button type="button" id="btn-elder-select-filtered" class="btn btn-primary btn-sm">☑️ 현재 목록 전체선택</button>
+            <button type="button" id="btn-elder-clear-select" class="btn btn-sm">⬜ 선택 해제</button>
+            <span id="elder-selected-badge" style="font-size:0.84rem;font-weight:800;color:#1e3a8a;margin-left:4px;">선택됨: 0명</span>
+          </div>
+          <button type="button" id="btn-elder-to-msg-bar" class="btn btn-kakao btn-sm">📣 선택 인원 단체문자 · 단체카톡 보내기</button>
+        </div>
+
+        <div id="elder-content-area"></div>
       </div>
     </section>
 
@@ -2232,11 +2375,17 @@
               <select id="msg-group-select" class="select">
                 <option value="ALL_MEMBERS">전체 회원 휴대전화 보유자 (전원)</option>
                 <option value="OFFICERS">제86회기 노회 임원 (9명)</option>
+                <option value="ALL_ELDERS">🏅 전체 시무장로 (시무 장로주소록)</option>
+                <option value="SELECTED_ELDERS">🏅 시무 장로주소록 선택 대상자</option>
                 <option value="SELECTED_DIR">주소록에서 선택한 대상자</option>
                 <option value="영북시찰">영북시찰 교역자·교회</option>
                 <option value="영남시찰">영남시찰 교역자·교회</option>
                 <option value="예천시찰">예천시찰 교역자·교회</option>
                 <option value="봉화시찰">봉화시찰 교역자·교회</option>
+                <option value="ELDER_영북시찰">🏅 영북시찰 시무장로</option>
+                <option value="ELDER_영남시찰">🏅 영남시찰 시무장로</option>
+                <option value="ELDER_예천시찰">🏅 예천시찰 시무장로</option>
+                <option value="ELDER_봉화시찰">🏅 봉화시찰 시무장로</option>
                 <option value="ALL_PASTORS">전체 시무목사 (153명)</option>
               </select>
             </div>
@@ -2289,6 +2438,7 @@
             <button type="button" id="btn-send-alimtalk" class="btn btn-amber">🔔 카카오 알림톡 자동발송</button>
             <button type="button" id="btn-send-email" class="btn btn-emerald">✉️ 이메일 발송</button>
             <button type="button" id="btn-copy-phones" class="btn">📋 번호 일괄복사</button>
+            <button type="button" id="btn-copy-names-phones" class="btn">📋 명단+번호 복사</button>
           </div>
 
           <div class="card-title" style="font-size:0.95rem;margin-bottom:8px;">📜 최근 발송 이력</div>
@@ -2608,6 +2758,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button type="button" id="btn-kk-copy-app" class="btn btn-primary">💻 1. 복사 + PC 카카오톡 열기</button>
         <button type="button" id="btn-kk-copy-name" class="btn">👤 2. 수신자 이름 복사</button>
+        <button type="button" id="btn-kk-copy-list" class="btn">📋 수신자 명단·번호 복사</button>
         <button type="button" id="btn-kk-sdk-share" class="btn btn-kakao">💛 카톡 공지카드 공유</button>
         <button type="button" id="btn-kk-open-link" class="btn btn-emerald" style="display:none;">🔗 1:1 채팅방 열기</button>
       </div>
@@ -2646,8 +2797,9 @@
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span style="font-size:0.8rem;font-weight:700;color:#475569;">발송 대상:</span>
             <select id="nt-sms-scope" class="select" style="max-width:290px;padding:6px 10px;font-size:0.84rem;">
-              <option value="ALL_MEMBERS">전체 회원 (주소록·임원 휴대전화 전원)</option>
+              <option value="ALL_MEMBERS">전체 회원 (주소록·시무장로·임원 전원)</option>
               <option value="ALL_PASTORS">시무 목사 전체</option>
+              <option value="ALL_ELDERS">시무 장로 전체</option>
               <option value="OFFICERS">제86회기 노회 임원 (9명)</option>
             </select>
           </div>
@@ -2695,6 +2847,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
         <select id="si-target-type" class="select" style="max-width:240px;">
           <option value="directory">적용 대상: 교회·교역자 주소록</option>
+          <option value="elders">적용 대상: 시무 장로주소록</option>
           <option value="settlements">적용 대상: 지교회별 결산내역</option>
           <option value="departments">적용 대상: 부서·위원회 임원 명단</option>
           <option value="finance">적용 대상: 회계 전표 장부</option>
@@ -2799,6 +2952,160 @@
         <div class="form-group"><label class="form-label">이메일</label><input type="email" id="dm-email" class="input" placeholder="example@hanmail.net" /></div>
         <button type="submit" class="btn btn-primary">저장하기</button>
       </form>
+    </div>
+  </div>
+
+  <!-- 6-2. 시무장로 개별 등록/수정 모달 -->
+  <div id="elder-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="elder-modal-title">+ 시무장로 등록</div>
+        <button type="button" class="btn btn-sm" onclick="closeModal('elder-modal')">✕</button>
+      </div>
+      <form id="elder-form" style="display:flex;flex-direction:column;gap:10px;">
+        <input type="hidden" id="em-idx" value="-1" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">소속 시찰</label>
+            <select id="em-sichal" class="select">
+              <option value="영북시찰">영북시찰</option>
+              <option value="영남시찰">영남시찰</option>
+              <option value="예천시찰">예천시찰</option>
+              <option value="봉화시찰">봉화시찰</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">소속 교회</label><input type="text" id="em-church" class="input" placeholder="예: 영주제일" required /></div>
+          <div class="form-group"><label class="form-label">성명 (장로)</label><input type="text" id="em-name" class="input" placeholder="예: 홍길동" required /></div>
+          <div class="form-group"><label class="form-label">장립일 / 직책(비고)</label><input type="text" id="em-note" class="input" placeholder="예: 2018.05.12 또는 당회서기" /></div>
+          <div class="form-group"><label class="form-label">휴대전화</label><input type="text" id="em-mobile" class="input" placeholder="010-0000-0000" /></div>
+          <div class="form-group"><label class="form-label">일반전화</label><input type="text" id="em-tel" class="input" placeholder="054-630-0000" /></div>
+        </div>
+        <div class="form-group"><label class="form-label">이메일</label><input type="email" id="em-email" class="input" placeholder="example@hanmail.net" /></div>
+        <button type="submit" class="btn btn-primary">시무장로 저장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6-3. 시무장로 엑셀 복사·붙여넣기 일괄 등록 모달 -->
+  <div id="elder-paste-modal" class="modal-backdrop">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <div class="modal-title">📋 시무장로 명단 엑셀 복사·붙여넣기 일괄 등록</div>
+        <button type="button" class="btn btn-sm" onclick="closeModal('elder-paste-modal')">✕</button>
+      </div>
+      <div style="font-size:0.82rem;color:#334155;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;margin-bottom:10px;line-height:1.55;">
+        엑셀(<code>시무장로명단.xlsx</code>)에서 시찰·교회명·성명·전화번호 영역을 복사(<strong>Ctrl+C</strong>)해 아래에 붙여넣기(<strong>Ctrl+V</strong>) 하세요.<br/>
+        같은 교회의 장로가 여러 명이라 교회 칸이 비어 있는 병합 행도 자동으로 이어 붙이고, <strong>영북·영남·예천·봉화 4개 시찰로 자동 분류</strong>합니다.
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+        <label style="font-size:0.82rem;font-weight:700;color:#1e3a8a;display:inline-flex;align-items:center;gap:6px;">
+          기본 시찰(미표기 시):
+          <select id="ep-default-sichal" class="select" style="width:auto;padding:5px 10px;font-size:0.82rem;">
+            <option value="AUTO">교회명으로 자동 분류 (추천)</option>
+            <option value="영북시찰">영북시찰</option>
+            <option value="영남시찰">영남시찰</option>
+            <option value="예천시찰">예천시찰</option>
+            <option value="봉화시찰">봉화시찰</option>
+          </select>
+        </label>
+        <label style="font-size:0.82rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="ep-replace-all" checked style="width:16px;height:16px;" />
+          기존 시무장로 명단을 붙여넣은 데이터로 전체 교체
+        </label>
+      </div>
+      <textarea id="ep-paste-text" class="textarea" rows="7" placeholder="예시:&#10;영북시찰&#9;영주제일&#9;홍길동&#9;010-1234-5678&#10;예천시찰&#9;예천&#9;권세문&#9;054-653-9191"></textarea>
+      <div id="ep-paste-preview" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:0.82rem;color:#1e3a8a;font-weight:700;">
+        엑셀 데이터를 붙여넣으면 시찰별 분류 인원이 즉시 집계됩니다.
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button type="button" class="btn" onclick="closeModal('elder-paste-modal')">취소</button>
+        <button type="button" id="btn-ep-apply" class="btn btn-primary" disabled>✅ 시찰별 분류 후 일괄 반영</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-4. 시무장로명단.xlsx 시트·열 자동 분석 및 시찰별 분류 확인 모달 -->
+  <div id="elder-xlsx-modal" class="modal-backdrop">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">🔎 시무장로명단 엑셀 분석 및 시찰별 분류 확인</div>
+          <div id="ex-file-label" style="font-size:0.8rem;color:#64748b;margin-top:2px;">선택된 파일 정보</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeModal('elder-xlsx-modal')">✕</button>
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px;">
+        <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;">
+          <div class="form-group">
+            <label class="form-label">추출 방식</label>
+            <select id="ex-mode" class="select" style="padding:7px 10px;font-size:0.84rem;">
+              <option value="AUTO_SHEET">시트별 자동 감지 (4개 시찰 추천)</option>
+              <option value="COLUMN">열 수동 지정</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">대상 시트</label>
+            <select id="ex-sheet" class="select" style="padding:7px 10px;font-size:0.84rem;"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">제목(헤더) 행 (0=없음)</label>
+            <input type="number" id="ex-header-row" class="input" min="0" max="20" value="1" style="padding:7px 10px;font-size:0.84rem;" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">교회명 열</label>
+            <select id="ex-col-church" class="select" style="padding:7px 10px;font-size:0.84rem;"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">장로 성명 열</label>
+            <select id="ex-col-name" class="select" style="padding:7px 10px;font-size:0.84rem;"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">휴대전화 열</label>
+            <select id="ex-col-mobile" class="select" style="padding:7px 10px;font-size:0.84rem;"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">일반전화 열</label>
+            <select id="ex-col-tel" class="select" style="padding:7px 10px;font-size:0.84rem;"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">장립일·비고 열</label>
+            <select id="ex-col-note" class="select" style="padding:7px 10px;font-size:0.84rem;"></select>
+          </div>
+        </div>
+      </div>
+
+      <div id="ex-summary-bar" style="padding:10px 14px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:800;margin-bottom:10px;">
+        시트와 열을 확인해 주세요.
+      </div>
+      <div id="ex-sichal-totals" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px;"></div>
+
+      <div class="table-wrap" style="max-height:290px;margin-bottom:12px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:46px;text-align:center;">No</th>
+              <th>소속 시찰</th>
+              <th>소속 교회</th>
+              <th>장로 성명</th>
+              <th>휴대전화</th>
+              <th>일반전화</th>
+              <th>장립일 / 비고</th>
+            </tr>
+          </thead>
+          <tbody id="ex-preview-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <button type="button" id="btn-ex-copy-pipe" class="btn btn-sm" title="추출된 시무장로 명단을 텍스트로 복사합니다 (채팅창에 붙여넣으면 코드에 영구 내장 가능)">
+          📋 추출 명단 텍스트 복사
+        </button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" onclick="closeModal('elder-xlsx-modal')">취소</button>
+          <button type="button" id="btn-ex-apply" class="btn btn-primary" disabled>✅ 시찰별 분류 완료 · 주소록 일괄 반영</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3127,42 +3434,80 @@
     --------------------------------------------------------- */
     const STORAGE_KEY = 'yeongju86_portal_v8';
     const ACCOUNTS_SCHEMA_VERSION = 2;
+    const ELDERS_DATA_VERSION = 2;
     const SETTLEMENTS_DATA_VERSION = 5;
     const FINANCE_SCHEMA_VERSION = 4;
+
     const ROLE_DEFS = {
       super_admin: {
-        label: '최고관리자',
+        label: '👑 최고관리자',
         perms: { view: true, message: true, doc: true, directoryEdit: true, finance: true, editPage: true, admin: true }
       },
       moderator: {
-        label: '노회장',
-        perms: { view: true, message: true, doc: false, directoryEdit: false, finance: false, editPage: false, admin: false }
+        label: '🎙️ 노회장',
+        perms: { view: true, message: true, doc: true, directoryEdit: true, finance: false, editPage: false, admin: false }
       },
       clerk: {
-        label: '서기',
-        perms: { view: true, message: true, doc: false, directoryEdit: false, finance: false, editPage: false, admin: false }
+        label: '✍️ 서기',
+        perms: { view: true, message: true, doc: true, directoryEdit: true, finance: false, editPage: false, admin: false }
       },
       recording_secretary: {
-        label: '회록서기',
+        label: '📒 회록서기',
         perms: { view: true, message: true, doc: true, directoryEdit: true, finance: false, editPage: false, admin: false }
       },
       treasurer: {
-        label: '회계',
-        perms: { view: true, message: false, doc: false, directoryEdit: false, finance: true, editPage: false, admin: false }
+        label: '💰 회계',
+        perms: { view: true, message: true, doc: true, directoryEdit: false, finance: true, editPage: false, admin: false }
       },
       manager: {
-        label: '실무 담당자',
+        label: '🗂️ 실무 담당자',
         perms: { view: true, message: true, doc: true, directoryEdit: true, finance: true, editPage: false, admin: false }
       }
     };
 
     const DEFAULT_ACCOUNTS = [
-      { id: 'admin', pw: '0051', name: '최고관리자 (노회사무실)', role: 'super_admin', active: true },
-      { id: 'moderator', pw: '0051', name: '방윤식 목사 (노회장)', role: 'moderator', active: true },
-      { id: 'clerk', pw: '0051', name: '최효열 목사 (서기)', role: 'clerk', active: true },
-      { id: 'Recording Secretary', pw: '0051', name: '김병근 목사 (회록서기)', role: 'recording_secretary', active: true },
-      { id: 'treasurer', pw: '0051', name: '박부교 장로 (회계)', role: 'treasurer', active: true },
-      { id: 'manager', pw: '0051', name: '행정 간사 (실무담당)', role: 'manager', active: true }
+      { id: 'admin', pw: '0051', name: '최고관리자', role: 'super_admin', active: true },
+      { id: 'moderator', pw: '0051', name: '노회장 방윤식 목사', role: 'moderator', active: true },
+      { id: 'clerk', pw: '0051', name: '서기 최효열 목사', role: 'clerk', active: true },
+      { id: 'Recording Secretary', pw: '0051', name: '회록서기 김병근 목사', role: 'recording_secretary', active: true },
+      { id: 'treasurer', pw: '0051', name: '회계 박부교 장로', role: 'treasurer', active: true },
+      { id: 'manager', pw: '0051', name: '실무 담당자', role: 'manager', active: true }
+    ];
+
+    /* 시무장로 공식 확인 명단 (4개 시찰별 분류 · 시무장로명단.xlsx 업로드 시 전체 시찰별 자동 교체) */
+    const DEFAULT_ELDERS = [
+      // 영북시찰 (8명)
+      { id: 'ELD-101', sichal: '영북시찰', church: '영주제일', name: '강봉구', mobile: '010-2631-4760', tel: '054-631-4760', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-102', sichal: '영북시찰', church: '영주제일', name: '권태성', mobile: '010-3372-5677', tel: '054-637-1351', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-103', sichal: '영북시찰', church: '성내', name: '송인화', mobile: '010-3377-6363', tel: '054-636-6277', email: '', note: '전 노회장', openChat: '' },
+      { id: 'ELD-104', sichal: '영북시찰', church: '성내', name: '김학란', mobile: '010-3547-7824', tel: '054-636-2464', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-105', sichal: '영북시찰', church: '부석', name: '우병열', mobile: '010-9353-3049', tel: '054-633-4433', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-106', sichal: '영북시찰', church: '장수', name: '장석기', mobile: '010-2506-6133', tel: '', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-107', sichal: '영북시찰', church: '풍기동부', name: '손병원', mobile: '010-3803-8100', tel: '054-636-3700', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-108', sichal: '영북시찰', church: '하늘소망', name: '황재일', mobile: '', tel: '054-635-7897', email: '', note: '영북시찰 회계', openChat: '' },
+      // 영남시찰 (8명)
+      { id: 'ELD-201', sichal: '영남시찰', church: '성남', name: '황강섭', mobile: '', tel: '054-632-5687', email: '', note: '전 노회장 · 선관위원장', openChat: '' },
+      { id: 'ELD-202', sichal: '영남시찰', church: '신영주', name: '황홍구', mobile: '010-8567-6034', tel: '054-635-6034', email: '', note: '전 노회장', openChat: '' },
+      { id: 'ELD-203', sichal: '영남시찰', church: '신영주', name: '강신두', mobile: '010-3533-0619', tel: '054-632-5504', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-204', sichal: '영남시찰', church: '망월', name: '신영중', mobile: '010-8950-4974', tel: '054-637-4974', email: '', note: '전 노회장', openChat: '' },
+      { id: 'ELD-205', sichal: '영남시찰', church: '문수', name: '김승기', mobile: '010-5356-1533', tel: '054-632-0533', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-206', sichal: '영남시찰', church: '복된영주', name: '이상호', mobile: '010-7393-3701', tel: '', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-207', sichal: '영남시찰', church: '영주동산', name: '유시춘', mobile: '010-8596-4259', tel: '054-631-4259', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-208', sichal: '영남시찰', church: '영주동산', name: '최교학', mobile: '', tel: '054-632-9551', email: '', note: '영남시찰 회계', openChat: '' },
+      // 예천시찰 (5명)
+      { id: 'ELD-301', sichal: '예천시찰', church: '예천', name: '권세문', mobile: '', tel: '054-653-9191', email: '', note: '제86회기 장로부노회장', openChat: '' },
+      { id: 'ELD-302', sichal: '예천시찰', church: '예천', name: '김종길', mobile: '010-8904-2467', tel: '054-654-2467', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-303', sichal: '예천시찰', church: '예천', name: '조동식', mobile: '', tel: '054-653-9191', email: '', note: '예천시찰 회계', openChat: '' },
+      { id: 'ELD-304', sichal: '예천시찰', church: '상락', name: '조현범', mobile: '', tel: '054-653-3345', email: '', note: '제86회기 부회계', openChat: '' },
+      { id: 'ELD-305', sichal: '예천시찰', church: '화지', name: '나인식', mobile: '010-3548-1815', tel: '054-653-5379', email: '', note: '전 부노회장', openChat: '' },
+      // 봉화시찰 (7명)
+      { id: 'ELD-401', sichal: '봉화시찰', church: '봉양', name: '박부교', mobile: '010-3513-6731', tel: '054-672-9076', email: '', note: '제86회기 회계', openChat: '' },
+      { id: 'ELD-402', sichal: '봉화시찰', church: '봉화제일', name: '강종구', mobile: '', tel: '054-673-3311', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-403', sichal: '봉화시찰', church: '봉화제일', name: '김성하', mobile: '010-2688-2624', tel: '054-673-2624', email: '', note: '전 노회장', openChat: '' },
+      { id: 'ELD-404', sichal: '봉화시찰', church: '봉화제일', name: '안병주', mobile: '010-5572-6158', tel: '054-672-6158', email: '', note: '전 노회장', openChat: '' },
+      { id: 'ELD-405', sichal: '봉화시찰', church: '석포', name: '최용환', mobile: '', tel: '054-672-6014', email: '', note: '제86회기 재정부장', openChat: '' },
+      { id: 'ELD-406', sichal: '봉화시찰', church: '창평', name: '최병두', mobile: '010-9325-8836', tel: '054-672-8864', email: '', note: '전 부노회장', openChat: '' },
+      { id: 'ELD-407', sichal: '봉화시찰', church: '춘양', name: '우강수', mobile: '', tel: '054-672-3148', email: '', note: '봉화시찰 회계', openChat: '' }
     ];
 
     /* ---------------------------------------------------------
@@ -4016,6 +4361,13 @@
         officers: JSON.parse(JSON.stringify(DEFAULT_OFFICERS)),
         departments: JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS)),
         directory: buildDefaultDirectory(),
+        elders: JSON.parse(JSON.stringify(DEFAULT_ELDERS)),
+        eldersVersion: ELDERS_DATA_VERSION,
+        elderMeta: {
+          source: '시무장로명단.xlsx 업로드 대기 (공식 확인 장로 28명 · 4개 시찰 기본 탑재)',
+          updatedAt: '',
+          isSample: true
+        },
         dues: buildDefaultDues(),
         settlements: buildDefaultSettlements(),
         settlementsVersion: SETTLEMENTS_DATA_VERSION,
@@ -4053,8 +4405,16 @@
     let curDirSichal = 'ALL';
     let curDirView = 'table';
     let selectedDirIds = new Set();
+    let lastFilteredDirIds = [];
+    let curElderSichal = 'ALL';
+    let curElderView = 'group';
+    let selectedElderIds = new Set();
+    let lastFilteredElderIds = [];
+    let pendingElderWorkbook = null;
+    let pendingElderExtracted = [];
     let curDeptFilter = 'ALL';
     let curKakaoTarget = null;
+    let curKakaoRecipients = [];
     let parsedImportBatch = null;
     let curSettleSichal = 'ALL';
     let curSettleBracket = 'ALL';
@@ -4130,6 +4490,13 @@
       if (!Array.isArray(d.officers) || d.officers.length === 0) d.officers = fallback.officers;
       if (!Array.isArray(d.departments) || d.departments.length === 0) d.departments = fallback.departments;
       if (!Array.isArray(d.directory)) d.directory = fallback.directory;
+      if (!Array.isArray(d.elders) || (d.elderMeta?.isSample !== false && Number(d.eldersVersion || 0) < ELDERS_DATA_VERSION)) {
+        d.elders = fallback.elders;
+        d.eldersVersion = ELDERS_DATA_VERSION;
+        d.elderMeta = fallback.elderMeta;
+        pendingSchemaUpgrade = true;
+      }
+      if (!d.elderMeta) d.elderMeta = fallback.elderMeta;
       if (!Array.isArray(d.dues)) d.dues = fallback.dues;
       if (!Array.isArray(d.settlements) || d.settlements.length === 0 || Number(d.settlementsVersion || 0) < SETTLEMENTS_DATA_VERSION) {
         d.settlements = fallback.settlements;
@@ -4736,6 +5103,7 @@
 
       renderDashboard();
       renderDirectory();
+      renderElders();
       renderFinance();
       renderDocuments();
       renderMinutes();
@@ -4755,14 +5123,19 @@
         return;
       }
       const d = curData();
-      const item = source === 'officer' ? d.officers[idx] : d.directory[idx];
+      const item = source === 'officer'
+        ? d.officers[idx]
+        : (source === 'elder' ? d.elders[idx] : d.directory[idx]);
       if (!item) return;
       curKakaoTarget = { source, idx, item };
-      const roleLabel = source === 'officer' ? item.role : item.role;
-      const nameStr = source === 'officer' ? `${item.name} ${item.title}` : item.name;
+      const roleLabel = source === 'elder' ? `${item.sichal} · ${item.church} 시무장로` : item.role;
+      const nameStr = source === 'officer'
+        ? `${item.name} ${item.title}`
+        : (source === 'elder' ? `${item.name} 장로` : item.name);
+      curKakaoRecipients = [{ name: nameStr, church: item.church || '', sichal: item.sichal || roleLabel, mobile: item.mobile || item.tel || '' }];
       document.getElementById('kk-target-info').textContent = `수신 대상: ${nameStr} (${roleLabel})`;
       document.getElementById('kk-target-phone').textContent = `연락처: ${item.mobile || item.tel || '번호 미등록'}`;
-      document.getElementById('kk-msg-text').value = `[대한예수교장로회 영주노회]\n${item.name}님, 주님의 평안을 전합니다.\n노회 행정 안내 사항을 전달해 드립니다.`;
+      document.getElementById('kk-msg-text').value = `[대한예수교장로회 영주노회]\n${item.name}${source === 'elder' ? ' 장로' : ''}님, 주님의 평안을 전합니다.\n노회 행정 안내 사항을 전달해 드립니다.`;
       const linkInput = document.getElementById('kk-openchat-url');
       const openBtn = document.getElementById('btn-kk-open-link');
       if (linkInput) linkInput.value = item.openChat || '';
@@ -4979,37 +5352,40 @@
         duesSvg.innerHTML = make3DDonutSvg([
           { label: '납입완료', val: duesPaid || 1, color: '#059669', sideColor: '#047857' },
           { label: '미납잔액', val: duesUnpaid, color: '#e2e8f0', sideColor: '#94a3b8' }
-        ], { width: 220, height: 118, rx: 52, ry: 30, depth: 11, centerTop: `${duesPct}%`, centerSub: '상회비 납입률' });
+        ], { width: 220, height: 122, rx: 54, ry: 31, depth: 11, centerTop: `${duesPct}%`, centerSub: '납입률' });
       }
 
-      // 임원 9명 카드
+      // 임원 9명 콤팩트 카드 (3x3 슬림 레이아웃)
       const offGrid = document.getElementById('officers-grid');
       if (offGrid) {
         offGrid.innerHTML = d.officers.map((o, idx) => {
           const isMod = o.role === '노회장';
           const smsHref = o.mobile ? `sms:${o.mobile.replace(/[^0-9]/g, '')}` : '';
           const mailHref = o.email ? `mailto:${o.email}` : '';
+          const shortChurch = (o.church || '').replace('교회 ', ' ');
           return `
-            <div class="officer-card">
+            <div class="officer-card" title="${o.role} ${o.name} ${o.title} · ${o.church}${o.email ? ' · ' + o.email : ''}">
               <div class="officer-head">
-                <span class="officer-role-badge ${isMod ? 'mod' : ''}">${o.role}</span>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <span class="officer-church">${o.church}</span>
-                  <button type="button" class="btn btn-sm" style="padding:2px 6px;" title="연락처·이메일 수정" onclick="promptOfficerContact(${idx})">✏️</button>
+                <div class="officer-identity">
+                  <span class="officer-role-badge ${isMod ? 'mod' : ''}">${o.role}</span>
+                  <span class="officer-name">${o.name}</span>
+                  <span class="officer-title">${o.title}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;min-width:0;">
+                  <span class="officer-church">${shortChurch}</span>
+                  <button type="button" class="btn btn-sm" style="padding:1px 5px;font-size:0.7rem;" title="연락처·이메일 수정" onclick="promptOfficerContact(${idx})">✏️</button>
                 </div>
               </div>
-              <div class="officer-name-row">
-                <span class="officer-name">${o.name}</span>
-                <span class="officer-title">${o.title}</span>
-              </div>
-              <div class="officer-contact">
-                <span>📱 ${o.mobile || '휴대전화 미등록'}</span>
-                <span>☎️ ${o.tel || '-'} ${o.email ? `· ✉️ ${o.email}` : ''}</span>
-              </div>
-              <div class="officer-actions">
-                ${smsHref ? `<a href="${smsHref}" class="btn btn-sm" style="text-decoration:none;">💬 문자</a>` : `<button type="button" class="btn btn-sm" onclick="promptOfficerContact(${idx})">💬 번호등록</button>`}
-                <button type="button" class="btn btn-kakao btn-sm" onclick="openKakaoModal('officer', ${idx})">💛 카톡</button>
-                ${mailHref ? `<a href="${mailHref}" class="btn btn-sm" style="text-decoration:none;">✉️ 메일</a>` : `<button type="button" class="btn btn-sm" onclick="promptOfficerEmail(${idx})">✉️ 메일등록</button>`}
+              <div class="officer-bottom">
+                <div class="officer-contact">
+                  <span>📱 <strong>${o.mobile || '미등록'}</strong></span>
+                  ${o.tel ? `<span style="color:#64748b;">☎️ ${o.tel}</span>` : ''}
+                </div>
+                <div class="officer-actions">
+                  ${smsHref ? `<a href="${smsHref}" class="btn btn-xs" style="text-decoration:none;">💬문자</a>` : `<button type="button" class="btn btn-xs" onclick="promptOfficerContact(${idx})">💬등록</button>`}
+                  <button type="button" class="btn btn-kakao btn-xs" onclick="openKakaoModal('officer', ${idx})">💛카톡</button>
+                  ${mailHref ? `<a href="${mailHref}" class="btn btn-xs" style="text-decoration:none;" title="${o.email}">✉️메일</a>` : `<button type="button" class="btn btn-xs" onclick="promptOfficerEmail(${idx})">✉️등록</button>`}
+                </div>
               </div>
             </div>`;
         }).join('');
@@ -5073,8 +5449,613 @@
     }
 
     /* ---------------------------------------------------------
-       9. 교회·교역자 주소록 렌더링 (주소란 없음, 큰 폰트)
+       9-2. 시무 장로주소록 (시찰별 분류 정리 및 엑셀 자동 분류 업로더)
     --------------------------------------------------------- */
+    window.setElderSichal = (s) => {
+      curElderSichal = s;
+      const chSel = document.getElementById('elder-church-filter');
+      if (chSel) chSel.value = 'ALL';
+      renderElders();
+    };
+
+    window.toggleElderSelect = (id, checked) => {
+      if (checked) selectedElderIds.add(id);
+      else selectedElderIds.delete(id);
+      updateElderSelectionBar();
+    };
+
+    window.toggleElderGroupSelect = (sichalName, checked) => {
+      const targetIds = (curData().elders || [])
+        .filter(x => x.sichal === sichalName && lastFilteredElderIds.includes(x.id))
+        .map(x => x.id);
+      targetIds.forEach(id => {
+        if (checked) selectedElderIds.add(id);
+        else selectedElderIds.delete(id);
+      });
+      renderElders();
+    };
+
+    window.toggleAllFilteredElders = (checked) => {
+      lastFilteredElderIds.forEach(id => {
+        if (checked) selectedElderIds.add(id);
+        else selectedElderIds.delete(id);
+      });
+      renderElders();
+    };
+
+    function updateElderSelectionBar() {
+      const all = curData().elders || [];
+      const selectedItems = all.filter(x => selectedElderIds.has(x.id));
+      const mobileCnt = selectedItems.filter(x => (x.mobile || '').replace(/[^0-9]/g, '').length >= 10).length;
+      const badge = document.getElementById('elder-selected-badge');
+      if (badge) {
+        badge.textContent = `선택됨: ${selectedItems.length}명 (휴대전화 보유 ${mobileCnt}명)`;
+      }
+      const selBtn = document.getElementById('btn-elder-select-filtered');
+      if (selBtn) {
+        selBtn.textContent = `☑️ 현재 목록 전체선택 (${lastFilteredElderIds.length}명)`;
+      }
+      const allChk = document.getElementById('elder-chk-all-table');
+      if (allChk) {
+        const allChecked = lastFilteredElderIds.length > 0 && lastFilteredElderIds.every(id => selectedElderIds.has(id));
+        const someChecked = lastFilteredElderIds.some(id => selectedElderIds.has(id));
+        allChk.checked = allChecked;
+        allChk.indeterminate = !allChecked && someChecked;
+      }
+    }
+
+    function renderElders() {
+      const d = curData();
+      const all = d.elders || [];
+      const sichals = [
+        { name: '영북시찰', color: '#2563eb' },
+        { name: '영남시찰', color: '#4f46e5' },
+        { name: '예천시찰', color: '#0284c7' },
+        { name: '봉화시찰', color: '#059669' }
+      ];
+
+      // 출처 배지
+      const srcBadge = document.getElementById('elder-source-badge');
+      if (srcBadge) {
+        const meta = d.elderMeta || {};
+        if (meta.isSample) {
+          srcBadge.textContent = '⚠️ 시무장로명단.xlsx 업로드 대기 중 (확인된 임원·대표 장로 기본 표시)';
+          srcBadge.style.color = '#b45309';
+          srcBadge.style.background = '#fef3c7';
+          srcBadge.style.padding = '4px 10px';
+          srcBadge.style.borderRadius = '999px';
+        } else {
+          srcBadge.textContent = `✅ ${meta.source}${meta.updatedAt ? ' (' + meta.updatedAt + ')' : ''}`;
+          srcBadge.style.color = '#065f46';
+          srcBadge.style.background = '#dcfce7';
+          srcBadge.style.padding = '4px 10px';
+          srcBadge.style.borderRadius = '999px';
+        }
+      }
+
+      // 4개 시찰 요약 카드
+      const sumGrid = document.getElementById('elder-sichal-summary-grid');
+      if (sumGrid) {
+        sumGrid.innerHTML = sichals.map(sc => {
+          const sub = all.filter(x => x.sichal === sc.name);
+          const chCount = new Set(sub.map(x => x.church).filter(Boolean)).size;
+          const pct = all.length ? ((sub.length / all.length) * 100).toFixed(1) : '0.0';
+          return `
+            <div class="elder-sichal-card ${curElderSichal === sc.name ? 'active' : ''}" style="border-top-color:${sc.color};" onclick="setElderSichal('${curElderSichal === sc.name ? 'ALL' : sc.name}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:0.95rem;color:#0f2147;">${sc.name}</strong>
+                <span style="font-size:0.75rem;font-weight:800;color:${sc.color};">${pct}%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;">
+                <strong style="font-size:1.35rem;color:#0f172a;">${sub.length}명</strong>
+                <span style="font-size:0.78rem;color:#64748b;font-weight:700;">소속 ${chCount}개 교회</span>
+              </div>
+              <div class="region-bar-track" style="margin-top:7px;">
+                <div class="region-bar-fill" style="width:${pct}%;background:${sc.color};"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // 시찰 칩
+      const chipsEl = document.getElementById('elder-sichal-chips');
+      if (chipsEl) {
+        const chipList = ['ALL', ...sichals.map(s => s.name)];
+        chipsEl.innerHTML = chipList.map(s => {
+          const cnt = s === 'ALL' ? all.length : all.filter(x => x.sichal === s).length;
+          return `<button type="button" class="chip ${curElderSichal === s ? 'active' : ''}" onclick="setElderSichal('${s}')">${s === 'ALL' ? '전체 시찰' : s} (${cnt}명)</button>`;
+        }).join('');
+      }
+
+      // 교회 필터 드롭다운 갱신
+      const chSel = document.getElementById('elder-church-filter');
+      if (chSel) {
+        const prevCh = chSel.value || 'ALL';
+        const scoped = curElderSichal === 'ALL' ? all : all.filter(x => x.sichal === curElderSichal);
+        const churches = [...new Set(scoped.map(x => x.church).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+        chSel.innerHTML = `<option value="ALL">교회: 전체 (${churches.length}개처)</option>` +
+          churches.map(c => `<option value="${c}">${c}</option>`).join('');
+        chSel.value = churches.includes(prevCh) ? prevCh : 'ALL';
+      }
+
+      const q = (document.getElementById('elder-search')?.value || '').trim().toLowerCase();
+      const churchF = chSel?.value || 'ALL';
+      const sortMode = document.getElementById('elder-sort')?.value || 'SICHAL';
+      const sichalOrderMap = { '영북시찰': 1, '영남시찰': 2, '예천시찰': 3, '봉화시찰': 4 };
+
+      const indexed = all.map((item, origIdx) => ({ item, origIdx })).filter(({ item }) => {
+        if (curElderSichal !== 'ALL' && item.sichal !== curElderSichal) return false;
+        if (churchF !== 'ALL' && item.church !== churchF) return false;
+        if (q) {
+          const hay = `${item.sichal} ${item.church} ${item.name} ${item.mobile} ${item.tel} ${item.email} ${item.note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sortMode === 'NAME') {
+        indexed.sort((a, b) => (a.item.name || '').localeCompare(b.item.name || '', 'ko'));
+      } else if (sortMode === 'CHURCH') {
+        indexed.sort((a, b) => (a.item.church || '').localeCompare(b.item.church || '', 'ko') || (a.item.name || '').localeCompare(b.item.name || '', 'ko'));
+      } else {
+        indexed.sort((a, b) =>
+          (sichalOrderMap[a.item.sichal] || 9) - (sichalOrderMap[b.item.sichal] || 9) ||
+          (a.item.church || '').localeCompare(b.item.church || '', 'ko') ||
+          (a.item.name || '').localeCompare(b.item.name || '', 'ko')
+        );
+      }
+
+      const subEl = document.getElementById('elder-summary-sub');
+      if (subEl) {
+        const chCnt = new Set(indexed.map(x => x.item.church).filter(Boolean)).size;
+        subEl.textContent = `표시 ${indexed.length}명 (${chCnt}개 교회) / 전체 ${all.length}명 · 시찰별 분류 정리`;
+      }
+
+      lastFilteredElderIds = indexed.map(x => x.item.id);
+      updateElderSelectionBar();
+
+      const area = document.getElementById('elder-content-area');
+      if (!area) return;
+
+      if (indexed.length === 0) {
+        area.innerHTML = '<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">조건에 해당하는 시무장로 명단이 없습니다. 상단 [시무장로명단 업로드] 또는 [+ 시무장로 등록]을 이용해 주세요.</div>';
+        return;
+      }
+
+      if (curElderView === 'card') {
+        area.innerHTML = `<div class="dir-cards-grid">${indexed.map(({ item, origIdx }) => `
+          <div class="dir-person-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="notice-badge">${item.sichal} · 시무장로</span>
+              <input type="checkbox" ${selectedElderIds.has(item.id) ? 'checked' : ''} onchange="toggleElderSelect('${item.id}', this.checked)"/>
+            </div>
+            <div>
+              <span class="dir-name-lg">${item.name} 장로</span>
+              <span class="dir-church-lg" style="margin-left:8px;">${item.church || '-'}</span>
+            </div>
+            <div class="dir-phone-lg">📱 ${item.mobile || '-'} &nbsp; ☎️ ${item.tel || '-'}</div>
+            ${item.email ? `<div style="font-size:0.86rem;color:#475569;">✉️ ${item.email}</div>` : ''}
+            ${item.note ? `<div style="font-size:0.82rem;color:#64748b;">📌 ${item.note}</div>` : ''}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed #e2e8f0;">
+              ${item.mobile ? `<a href="sms:${item.mobile.replace(/[^0-9]/g, '')}" class="btn btn-sm" style="text-decoration:none;">💬 문자</a>` : ''}
+              <button type="button" class="btn btn-kakao btn-sm" onclick="openKakaoModal('elder', ${origIdx})">💛 카톡</button>
+              <button type="button" class="btn btn-sm" onclick="editElderItem(${origIdx})">✏️</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteElderItem(${origIdx})">삭제</button>
+            </div>
+          </div>`).join('')}</div>`;
+      } else if (curElderView === 'group') {
+        const grouped = {};
+        indexed.forEach(entry => {
+          const g = entry.item.sichal || '기타';
+          if (!grouped[g]) grouped[g] = [];
+          grouped[g].push(entry);
+        });
+        area.innerHTML = Object.entries(grouped).map(([gName, rows]) => {
+          const gChurches = new Set(rows.map(r => r.item.church).filter(Boolean)).size;
+          const grpAllChecked = rows.length > 0 && rows.every(r => selectedElderIds.has(r.item.id));
+          return `
+            <div style="margin-bottom:20px;">
+              <div class="elder-group-banner">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.82rem;font-weight:800;color:#1d4ed8;background:#ffffff;padding:4px 10px;border-radius:999px;border:1px solid #93c5fd;">
+                    <input type="checkbox" ${grpAllChecked ? 'checked' : ''} onchange="toggleElderGroupSelect('${gName}', this.checked)"/>
+                    <span>시찰 전체선택</span>
+                  </label>
+                  <div style="font-size:1.02rem;font-weight:900;color:#0f2147;">🏘️ ${gName} 시무장로 (${rows.length}명 · ${gChurches}개 교회)</div>
+                </div>
+                <button type="button" class="btn btn-kakao btn-sm" onclick="sendElderGroupMsg('${gName}')">📣 ${gName} 장로 일괄발송</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th style="width:42px;text-align:center;">
+                        <input type="checkbox" ${grpAllChecked ? 'checked' : ''} onchange="toggleElderGroupSelect('${gName}', this.checked)" title="${gName} 전체 선택/해제"/>
+                      </th>
+                      <th>소속 교회</th>
+                      <th>성명</th>
+                      <th>휴대전화</th>
+                      <th>일반전화</th>
+                      <th>이메일</th>
+                      <th>장립일 / 비고</th>
+                      <th>연락 · 관리</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.map(({ item, origIdx }) => `
+                      <tr>
+                        <td style="text-align:center;"><input type="checkbox" ${selectedElderIds.has(item.id) ? 'checked' : ''} onchange="toggleElderSelect('${item.id}', this.checked)"/></td>
+                        <td class="dir-church-lg">${item.church || '-'}</td>
+                        <td class="dir-name-lg">${item.name} <span style="font-size:0.82rem;font-weight:700;color:#475569;">장로</span></td>
+                        <td class="dir-phone-lg">${item.mobile || '-'}</td>
+                        <td>${item.tel || '-'}</td>
+                        <td style="font-size:0.85rem;color:#475569;">${item.email || '-'}</td>
+                        <td style="font-size:0.84rem;color:#475569;">${item.note || '-'}</td>
+                        <td style="white-space:nowrap;">
+                          ${item.mobile ? `<a href="sms:${item.mobile.replace(/[^0-9]/g, '')}" class="btn btn-sm" style="text-decoration:none;">💬</a>` : ''}
+                          <button type="button" class="btn btn-kakao btn-sm" onclick="openKakaoModal('elder', ${origIdx})">💛</button>
+                          <button type="button" class="btn btn-sm" onclick="editElderItem(${origIdx})">✏️</button>
+                          <button type="button" class="btn btn-danger btn-sm" onclick="deleteElderItem(${origIdx})">삭제</button>
+                        </td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>`;
+        }).join('');
+      } else {
+        const tblAllChecked = lastFilteredElderIds.length > 0 && lastFilteredElderIds.every(id => selectedElderIds.has(id));
+        area.innerHTML = `
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:42px;text-align:center;">
+                    <input type="checkbox" id="elder-chk-all-table" ${tblAllChecked ? 'checked' : ''} onchange="toggleAllFilteredElders(this.checked)" title="현재 목록 전체 선택/해제"/>
+                  </th>
+                  <th>소속 시찰</th>
+                  <th>소속 교회</th>
+                  <th>성명</th>
+                  <th>휴대전화</th>
+                  <th>일반전화</th>
+                  <th>이메일</th>
+                  <th>장립일 / 비고</th>
+                  <th>연락 / 관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${indexed.map(({ item, origIdx }) => `
+                  <tr>
+                    <td style="text-align:center;"><input type="checkbox" ${selectedElderIds.has(item.id) ? 'checked' : ''} onchange="toggleElderSelect('${item.id}', this.checked)"/></td>
+                    <td><span class="notice-badge">${item.sichal}</span></td>
+                    <td class="dir-church-lg">${item.church || '-'}</td>
+                    <td class="dir-name-lg">${item.name} <span style="font-size:0.82rem;font-weight:700;color:#475569;">장로</span></td>
+                    <td class="dir-phone-lg">${item.mobile || '-'}</td>
+                    <td>${item.tel || '-'}</td>
+                    <td style="font-size:0.85rem;color:#475569;">${item.email || '-'}</td>
+                    <td style="font-size:0.84rem;color:#475569;">${item.note || '-'}</td>
+                    <td style="white-space:nowrap;">
+                      ${item.mobile ? `<a href="sms:${item.mobile.replace(/[^0-9]/g, '')}" class="btn btn-sm" style="text-decoration:none;">💬</a>` : ''}
+                      <button type="button" class="btn btn-kakao btn-sm" onclick="openKakaoModal('elder', ${origIdx})">💛</button>
+                      <button type="button" class="btn btn-sm" onclick="editElderItem(${origIdx})">✏️</button>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="deleteElderItem(${origIdx})">삭제</button>
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+    }
+
+    window.sendElderGroupMsg = (sichalName) => {
+      switchTab('messaging');
+      const sel = document.getElementById('msg-group-select');
+      if (sel) sel.value = `ELDER_${sichalName}`;
+      renderMessaging();
+    };
+
+    window.editElderItem = (idx) => {
+      if (!hasPerm('directoryEdit')) { showToast('시무장로 수정 권한이 없습니다.', 'error'); return; }
+      const item = curData().elders[idx];
+      if (!item) return;
+      document.getElementById('elder-modal-title').textContent = '✏️ 시무장로 정보 수정';
+      document.getElementById('em-idx').value = String(idx);
+      document.getElementById('em-sichal').value = item.sichal || '영북시찰';
+      document.getElementById('em-church').value = item.church || '';
+      document.getElementById('em-name').value = item.name || '';
+      document.getElementById('em-note').value = item.note || '';
+      document.getElementById('em-mobile').value = item.mobile || '';
+      document.getElementById('em-tel').value = item.tel || '';
+      document.getElementById('em-email').value = item.email || '';
+      openModal('elder-modal');
+    };
+
+    window.deleteElderItem = (idx) => {
+      if (!hasPerm('directoryEdit')) { showToast('시무장로 삭제 권한이 없습니다.', 'error'); return; }
+      const item = curData().elders[idx];
+      if (!item) return;
+      curData().elders.splice(idx, 1);
+      addAuditLog(`시무장로 삭제: ${item.name} (${item.church})`);
+      saveState();
+      renderElders();
+      showToast(`${item.name} 장로 항목이 삭제되었습니다.`, 'success');
+    };
+
+    function extractEldersFromRows(rows, sheetName = '', headerRow1Based = 0, colMap = null, defaultSichal = 'AUTO') {
+      const churchMap = buildChurchToSichalMap();
+      const detectSichal = (txt) => {
+        const s = String(txt || '').replace(/\s+/g, '');
+        if (s.includes('영북')) return '영북시찰';
+        if (s.includes('영남')) return '영남시찰';
+        if (s.includes('예천')) return '예천시찰';
+        if (s.includes('봉화')) return '봉화시찰';
+        return '';
+      };
+
+      const sheetSichal = detectSichal(sheetName);
+      let runningSichal = sheetSichal || (defaultSichal !== 'AUTO' ? defaultSichal : '영북시찰');
+      let lastChurch = '';
+      const out = [];
+      const seen = new Set();
+
+      let startIdx = Math.max(0, Number(headerRow1Based) || 0);
+      if (!colMap && rows.length > 0) {
+        const hJoin = (rows[0] || []).join(' ');
+        if (/교회|성명|장로|이름|시찰|연락|전화/.test(hJoin)) startIdx = Math.max(startIdx, 1);
+      }
+
+      for (let r = startIdx; r < rows.length; r++) {
+        const row = Array.isArray(rows[r]) ? rows[r] : [];
+        const cells = row.map(v => String(v ?? '').trim());
+        const joined = cells.join(' ').trim();
+        if (!joined) continue;
+
+        const rowSichalHint = detectSichal(cells[0]) || (cells.filter(Boolean).length <= 2 ? detectSichal(joined) : '');
+        if (rowSichalHint && cells.filter(Boolean).length <= 2) {
+          runningSichal = rowSichalHint;
+          continue;
+        }
+
+        let rawChurch = '';
+        let rawName = '';
+        let rawMobile = '';
+        let rawTel = '';
+        let rawEmail = '';
+        let rawNote = '';
+
+        if (colMap) {
+          rawChurch = colMap.churchCol >= 0 ? (cells[colMap.churchCol] || '') : '';
+          rawName = colMap.nameCol >= 0 ? (cells[colMap.nameCol] || '') : '';
+          rawMobile = colMap.mobileCol >= 0 ? (cells[colMap.mobileCol] || '') : '';
+          rawTel = colMap.telCol >= 0 ? (cells[colMap.telCol] || '') : '';
+          rawNote = colMap.noteCol >= 0 ? (cells[colMap.noteCol] || '') : '';
+        } else {
+          // 자동 열 판별 (시찰 열 유무 및 병합 교회 셀 지원)
+          const nonEmpty = cells.filter(Boolean);
+          if (nonEmpty.length === 0) continue;
+
+          let idxOffset = 0;
+          if (/^\d{1,4}$/.test(cells[0])) idxOffset = 1;
+          const sc0 = detectSichal(cells[idxOffset]);
+          if (sc0) {
+            runningSichal = sc0;
+            idxOffset++;
+          }
+
+          const c1 = (cells[idxOffset] || '').replace(/\s+/g, '');
+          const c2 = (cells[idxOffset + 1] || '').replace(/\s+/g, '');
+
+          if (c1 && c2 && !/^0\d{1,2}-/.test(c2) && !c2.includes('@')) {
+            rawChurch = c1;
+            rawName = c2;
+            for (let k = idxOffset + 2; k < cells.length; k++) {
+              const v = cells[k];
+              if (!v) continue;
+              if (/^01[016789]/.test(v.replace(/[^0-9]/g, '')) && !rawMobile) rawMobile = v;
+              else if (/^0\d{1,2}/.test(v.replace(/[^0-9]/g, '')) && !rawTel) rawTel = v;
+              else if (v.includes('@') && !rawEmail) rawEmail = v;
+              else rawNote = rawNote ? `${rawNote} ${v}` : v;
+            }
+          } else if (!cells[idxOffset] && c2) {
+            // 교회명 병합 행 (앞 칸이 비어 있고 다음 칸이 성명인 경우)
+            rawChurch = lastChurch;
+            rawName = c2;
+            for (let k = idxOffset + 2; k < cells.length; k++) {
+              const v = cells[k];
+              if (!v) continue;
+              if (/^01[016789]/.test(v.replace(/[^0-9]/g, '')) && !rawMobile) rawMobile = v;
+              else if (/^0\d{1,2}/.test(v.replace(/[^0-9]/g, '')) && !rawTel) rawTel = v;
+              else if (v.includes('@') && !rawEmail) rawEmail = v;
+              else rawNote = rawNote ? `${rawNote} ${v}` : v;
+            }
+          } else if (c1 && lastChurch && c1.length <= 4 && !churchMap.has(c1.replace(/교회$/, ''))) {
+            rawChurch = lastChurch;
+            rawName = c1;
+          }
+        }
+
+        const cleanChurch = (rawChurch || lastChurch).replace(/\s+/g, '').replace(/교회$/, '');
+        if (cleanChurch && !/^(합계|총계|소계|교회명|소속교회|성명|이름)$/.test(cleanChurch)) {
+          lastChurch = cleanChurch;
+        }
+        const cleanName = rawName.replace(/\s+/g, '').replace(/장로$/, '');
+        if (!cleanName || cleanName.length < 2 || /^(성명|이름|합계|소계|장로|비고|계)$/.test(cleanName)) continue;
+
+        const mappedSichal = sheetSichal
+          || churchMap.get(cleanChurch)
+          || (defaultSichal !== 'AUTO' ? defaultSichal : runningSichal)
+          || '영북시찰';
+
+        const key = `${mappedSichal}__${cleanChurch}__${cleanName}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        out.push({
+          id: 'ELD-IMP-' + Date.now() + '-' + out.length,
+          sichal: mappedSichal,
+          church: cleanChurch || '미지정',
+          name: cleanName,
+          mobile: rawMobile,
+          tel: rawTel,
+          email: rawEmail,
+          note: rawNote,
+          openChat: ''
+        });
+      }
+      return out;
+    }
+
+    function populateElderXlsxControls() {
+      if (!pendingElderWorkbook || !pendingElderWorkbook.sheets.length) return;
+      const sheets = pendingElderWorkbook.sheets;
+      const labelEl = document.getElementById('ex-file-label');
+      const sheetSel = document.getElementById('ex-sheet');
+      if (labelEl) {
+        labelEl.textContent = `파일: ${pendingElderWorkbook.fileName} (총 ${sheets.length}개 시트: ${sheets.map(s => s.name).join(', ')})`;
+      }
+      if (sheetSel) {
+        sheetSel.innerHTML = (sheets.length > 1 ? `<option value="ALL">전체 시트 일괄 분류 (${sheets.length}개)</option>` : '') +
+          sheets.map((s, idx) => `<option value="${idx}">${s.name} (${s.rows.length}행)</option>`).join('');
+        sheetSel.value = sheets.length > 1 ? 'ALL' : '0';
+      }
+
+      const refRows = sheets[0].rows || [];
+      const maxCols = Math.max(6, refRows.slice(0, 30).reduce((m, r) => Math.max(m, Array.isArray(r) ? r.length : 0), 0));
+      const headerCells = Array.isArray(refRows[0]) ? refRows[0].map(c => String(c ?? '').trim()) : [];
+      const sampleRow = refRows[1] || refRows[0] || [];
+
+      const colOptions = `<option value="-1">(자동 / 미사용)</option>` + Array.from({ length: maxCols }, (_, c) => {
+        const hdr = headerCells[c] || '';
+        const smp = String(sampleRow[c] ?? '').trim().slice(0, 14);
+        return `<option value="${c}">${colIndexToLetter(c)}열${hdr ? ' - ' + hdr : ''}${smp ? ' (예: ' + smp + ')' : ''}</option>`;
+      }).join('');
+
+      ['ex-col-church', 'ex-col-name', 'ex-col-mobile', 'ex-col-tel', 'ex-col-note'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = colOptions;
+      });
+
+      const findCol = (re, fallback) => {
+        const idx = headerCells.findIndex(h => re.test(h));
+        return idx >= 0 ? idx : fallback;
+      };
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+      setV('ex-mode', 'AUTO_SHEET');
+      setV('ex-header-row', /교회|성명|장로|이름/.test(headerCells.join(' ')) ? 1 : 0);
+      setV('ex-col-church', findCol(/교회/, 1));
+      setV('ex-col-name', findCol(/성명|이름|장로/, 2));
+      setV('ex-col-mobile', findCol(/휴대|핸드폰|모바일|010/, 3));
+      setV('ex-col-tel', findCol(/일반|자택|교회전화|전화/, 4));
+      setV('ex-col-note', findCol(/장립|비고|직책|메모/, 5));
+
+      updateElderXlsxPreview();
+    }
+
+    function updateElderXlsxPreview() {
+      if (!pendingElderWorkbook) return;
+      const mode = document.getElementById('ex-mode')?.value || 'AUTO_SHEET';
+      const sheetVal = document.getElementById('ex-sheet')?.value || 'ALL';
+      const headerRow1Based = Number(document.getElementById('ex-header-row')?.value || 0);
+      const colMap = mode === 'COLUMN' ? {
+        churchCol: Number(document.getElementById('ex-col-church')?.value ?? -1),
+        nameCol: Number(document.getElementById('ex-col-name')?.value ?? -1),
+        mobileCol: Number(document.getElementById('ex-col-mobile')?.value ?? -1),
+        telCol: Number(document.getElementById('ex-col-tel')?.value ?? -1),
+        noteCol: Number(document.getElementById('ex-col-note')?.value ?? -1)
+      } : null;
+
+      ['ex-header-row', 'ex-col-church', 'ex-col-name', 'ex-col-mobile', 'ex-col-tel', 'ex-col-note'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = mode !== 'COLUMN';
+      });
+
+      const targetSheets = sheetVal === 'ALL'
+        ? pendingElderWorkbook.sheets
+        : [pendingElderWorkbook.sheets[Number(sheetVal)]].filter(Boolean);
+
+      let extracted = [];
+      targetSheets.forEach(sh => {
+        extracted = extracted.concat(extractEldersFromRows(sh.rows, sh.name, headerRow1Based, colMap, 'AUTO'));
+      });
+
+      pendingElderExtracted = extracted;
+      const sumBar = document.getElementById('ex-summary-bar');
+      const totBox = document.getElementById('ex-sichal-totals');
+      const tbody = document.getElementById('ex-preview-tbody');
+      const applyBtn = document.getElementById('btn-ex-apply');
+
+      if (extracted.length === 0) {
+        if (sumBar) {
+          sumBar.style.background = '#fff1f2';
+          sumBar.style.borderColor = '#fecdd3';
+          sumBar.style.color = '#be123c';
+          sumBar.textContent = '⚠️ 추출된 시무장로 명단이 없습니다. [추출 방식]을 열 수동 지정으로 변경해 확인해 주세요.';
+        }
+        if (totBox) totBox.innerHTML = '';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:18px;color:#64748b;">추출된 데이터가 없습니다.</td></tr>';
+        if (applyBtn) applyBtn.disabled = true;
+        return;
+      }
+
+      if (sumBar) {
+        sumBar.style.background = '#ecfdf5';
+        sumBar.style.borderColor = '#a7f3d0';
+        sumBar.style.color = '#065f46';
+        sumBar.textContent = `✅ 총 ${extracted.length}명의 시무장로가 4개 시찰별로 자동 분류되었습니다.`;
+      }
+      if (totBox) {
+        totBox.innerHTML = ['영북시찰', '영남시찰', '예천시찰', '봉화시찰'].map(sc => {
+          const cnt = extracted.filter(x => x.sichal === sc).length;
+          return `<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:0.8rem;">
+            <strong style="color:#1e3a8a;">${sc}</strong>: <strong>${cnt}명</strong>
+          </div>`;
+        }).join('');
+      }
+      if (tbody) {
+        tbody.innerHTML = extracted.map((x, idx) => `
+          <tr>
+            <td style="text-align:center;color:#64748b;">${idx + 1}</td>
+            <td><span class="notice-badge">${x.sichal}</span></td>
+            <td><strong>${x.church}</strong></td>
+            <td><strong>${x.name} 장로</strong></td>
+            <td>${x.mobile || '-'}</td>
+            <td>${x.tel || '-'}</td>
+            <td>${x.note || '-'}</td>
+          </tr>`).join('');
+      }
+      if (applyBtn) applyBtn.disabled = false;
+    }
+
+    async function processElderFile(file) {
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+      try {
+        const sheets = [];
+        if ((ext === 'xlsx' || ext === 'xls') && typeof XLSX !== 'undefined') {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          wb.SheetNames.forEach(sName => {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[sName], { header: 1, defval: '' })
+              .filter(r => Array.isArray(r) && r.some(c => String(c ?? '').trim() !== ''));
+            if (rows.length > 0) sheets.push({ name: sName, rows });
+          });
+        } else {
+          const text = await file.text();
+          const rows = parseCsvLines(text);
+          if (rows.length > 0) sheets.push({ name: file.name, rows });
+        }
+        if (sheets.length === 0) {
+          showToast('파일에서 읽을 수 있는 명단 데이터를 찾지 못했습니다.', 'error');
+          return;
+        }
+        pendingElderWorkbook = { fileName: file.name, sheets };
+        populateElderXlsxControls();
+        openModal('elder-xlsx-modal');
+      } catch (err) {
+        showToast('시무장로 엑셀 분석 오류: ' + err.message, 'error');
+      }
+    }
+
     window.setDirSichal = (s) => {
       curDirSichal = s;
       renderDirectory();
@@ -5083,6 +6064,62 @@
     window.toggleDirSelect = (id, checked) => {
       if (checked) selectedDirIds.add(id);
       else selectedDirIds.delete(id);
+      updateDirSelectionBar();
+    };
+
+    window.toggleDirGroupSelect = (sichalName, checked) => {
+      const targetIds = (curData().directory || [])
+        .filter(x => x.sichal === sichalName && lastFilteredDirIds.includes(x.id))
+        .map(x => x.id);
+      targetIds.forEach(id => {
+        if (checked) selectedDirIds.add(id);
+        else selectedDirIds.delete(id);
+      });
+      renderDirectory();
+    };
+
+    window.toggleAllFilteredDir = (checked) => {
+      lastFilteredDirIds.forEach(id => {
+        if (checked) selectedDirIds.add(id);
+        else selectedDirIds.delete(id);
+      });
+      renderDirectory();
+    };
+
+    function updateDirSelectionBar() {
+      const all = curData().directory || [];
+      const selectedItems = all.filter(x => selectedDirIds.has(x.id));
+      const mobileCnt = selectedItems.filter(x => (x.mobile || '').replace(/[^0-9]/g, '').length >= 10).length;
+      const badge = document.getElementById('dir-selected-badge');
+      if (badge) {
+        badge.textContent = `선택됨: ${selectedItems.length}명 (휴대전화 보유 ${mobileCnt}명)`;
+      }
+      const selBtn = document.getElementById('btn-dir-select-filtered');
+      if (selBtn) {
+        selBtn.textContent = `☑️ 현재 목록 전체선택 (${lastFilteredDirIds.length}명)`;
+      }
+      const allChk = document.getElementById('dir-chk-all-table');
+      if (allChk) {
+        const allChecked = lastFilteredDirIds.length > 0 && lastFilteredDirIds.every(id => selectedDirIds.has(id));
+        const someChecked = lastFilteredDirIds.some(id => selectedDirIds.has(id));
+        allChk.checked = allChecked;
+        allChk.indeterminate = !allChecked && someChecked;
+      }
+    }
+
+    window.sendDirGroupMsg = (sichalName) => {
+      switchTab('messaging');
+      const sel = document.getElementById('msg-group-select');
+      if (sel) {
+        const validGroups = ['영북시찰', '영남시찰', '예천시찰', '봉화시찰'];
+        if (validGroups.includes(sichalName)) {
+          sel.value = sichalName;
+        } else {
+          (curData().directory || []).filter(x => x.sichal === sichalName).forEach(x => selectedDirIds.add(x.id));
+          sel.value = 'SELECTED_DIR';
+        }
+      }
+      renderMessaging();
     };
 
     window.editDirItem = (idx) => {
@@ -5141,6 +6178,9 @@
       const subEl = document.getElementById('dir-summary-sub');
       if (subEl) subEl.textContent = `검색 결과 ${indexed.length}명 / 전체 ${all.length}명 · 주소란 제외 큰 글씨 보기`;
 
+      lastFilteredDirIds = indexed.map(x => x.item.id);
+      updateDirSelectionBar();
+
       const area = document.getElementById('dir-content-area');
       if (!area) return;
 
@@ -5158,10 +6198,10 @@
             </div>
             <div>
               <span class="dir-name-lg">${item.name}</span>
-              ${item.church ? `<span class="dir-church-lg" style="margin-left:8px;">${item.church}</span>` : ''}
+              <span class="dir-church-lg" style="margin-left:8px;">${item.church || '-'}</span>
             </div>
             <div class="dir-phone-lg">📱 ${item.mobile || '-'} &nbsp; ☎️ ${item.tel || '-'}</div>
-            ${item.email ? `<div style="font-size:0.9rem;color:#475569;">✉️ ${item.email}</div>` : ''}
+            ${item.email ? `<div style="font-size:0.86rem;color:#475569;">✉️ ${item.email}</div>` : ''}
             <div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed #e2e8f0;">
               ${item.mobile ? `<a href="sms:${item.mobile.replace(/[^0-9]/g, '')}" class="btn btn-sm" style="text-decoration:none;">💬 문자</a>` : ''}
               <button type="button" class="btn btn-kakao btn-sm" onclick="openKakaoModal('dir', ${origIdx})">💛 카톡</button>
@@ -5176,15 +6216,39 @@
           if (!grouped[g]) grouped[g] = [];
           grouped[g].push(entry);
         });
-        area.innerHTML = Object.entries(grouped).map(([gName, rows]) => `
+        area.innerHTML = Object.entries(grouped).map(([gName, rows]) => {
+          const grpAllChecked = rows.length > 0 && rows.every(r => selectedDirIds.has(r.item.id));
+          return `
           <div style="margin-bottom:18px;">
-            <div style="font-size:1.05rem;font-weight:900;color:#0f2147;margin-bottom:8px;">🏘️ ${gName} (${rows.length}명)</div>
+            <div class="elder-group-banner">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.82rem;font-weight:800;color:#1d4ed8;background:#ffffff;padding:4px 10px;border-radius:999px;border:1px solid #93c5fd;">
+                  <input type="checkbox" ${grpAllChecked ? 'checked' : ''} onchange="toggleDirGroupSelect('${gName}', this.checked)"/>
+                  <span>시찰 전체선택</span>
+                </label>
+                <div style="font-size:1.05rem;font-weight:900;color:#0f2147;">🏘️ ${gName} (${rows.length}명)</div>
+              </div>
+              <button type="button" class="btn btn-kakao btn-sm" onclick="sendDirGroupMsg('${gName}')">📣 ${gName} 일괄발송</button>
+            </div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead><tr><th>구분</th><th>성명</th><th>교회·시무처</th><th>휴대전화</th><th>일반전화</th><th>연락·관리</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th style="width:42px;text-align:center;">
+                      <input type="checkbox" ${grpAllChecked ? 'checked' : ''} onchange="toggleDirGroupSelect('${gName}', this.checked)" title="${gName} 전체 선택/해제"/>
+                    </th>
+                    <th>구분</th>
+                    <th>성명</th>
+                    <th>교회·시무처</th>
+                    <th>휴대전화</th>
+                    <th>일반전화</th>
+                    <th>연락·관리</th>
+                  </tr>
+                </thead>
                 <tbody>
                   ${rows.map(({ item, origIdx }) => `
                     <tr>
+                      <td style="text-align:center;"><input type="checkbox" ${selectedDirIds.has(item.id) ? 'checked' : ''} onchange="toggleDirSelect('${item.id}', this.checked)"/></td>
                       <td><span class="notice-badge">${item.role}</span></td>
                       <td class="dir-name-lg">${item.name}</td>
                       <td class="dir-church-lg">${item.church || '-'}</td>
@@ -5198,14 +6262,18 @@
                 </tbody>
               </table>
             </div>
-          </div>`).join('');
+          </div>`;
+        }).join('');
       } else {
+        const tblAllChecked = lastFilteredDirIds.length > 0 && lastFilteredDirIds.every(id => selectedDirIds.has(id));
         area.innerHTML = `
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th style="width:42px;text-align:center;">선택</th>
+                  <th style="width:42px;text-align:center;">
+                    <input type="checkbox" id="dir-chk-all-table" ${tblAllChecked ? 'checked' : ''} onchange="toggleAllFilteredDir(this.checked)" title="현재 목록 전체 선택/해제"/>
+                  </th>
                   <th>시찰</th>
                   <th>구분</th>
                   <th>성명</th>
@@ -6491,6 +7559,16 @@
       if (grp === 'OFFICERS') {
         return d.officers.map(o => ({ name: `${o.name} ${o.title}`, church: o.church, sichal: o.role, mobile: o.mobile, email: o.email, openChat: o.openChat || '' }));
       }
+      if (grp === 'ALL_ELDERS') {
+        return (d.elders || []).map(e => ({ name: `${e.name} 장로`, church: e.church, sichal: e.sichal, mobile: e.mobile, email: e.email, openChat: e.openChat || '' }));
+      }
+      if (grp === 'SELECTED_ELDERS') {
+        return (d.elders || []).filter(e => selectedElderIds.has(e.id)).map(e => ({ name: `${e.name} 장로`, church: e.church, sichal: e.sichal, mobile: e.mobile, email: e.email, openChat: e.openChat || '' }));
+      }
+      if (grp.startsWith('ELDER_')) {
+        const sc = grp.replace('ELDER_', '');
+        return (d.elders || []).filter(e => e.sichal === sc).map(e => ({ name: `${e.name} 장로`, church: e.church, sichal: e.sichal, mobile: e.mobile, email: e.email, openChat: e.openChat || '' }));
+      }
       if (grp === 'SELECTED_DIR') {
         return d.directory.filter(x => selectedDirIds.has(x.id));
       }
@@ -6499,7 +7577,8 @@
       }
       if (grp === 'ALL_MEMBERS') {
         const seen = new Set();
-        return [...d.officers.map(o => ({ name: o.name, church: o.church, sichal: o.role, mobile: o.mobile, email: o.email })), ...d.directory]
+        const elderRecs = (d.elders || []).map(e => ({ name: `${e.name} 장로`, church: e.church, sichal: e.sichal, mobile: e.mobile, email: e.email }));
+        return [...d.officers.map(o => ({ name: o.name, church: o.church, sichal: o.role, mobile: o.mobile, email: o.email })), ...d.directory, ...elderRecs]
           .filter(x => {
             const dig = (x.mobile || '').replace(/[^0-9]/g, '');
             if (dig.length < 10 || seen.has(dig)) return false;
@@ -7187,10 +8266,13 @@ function doPost(e) {
         list = d.officers.map(o => ({ name: `${o.name} ${o.title}`, mobile: o.mobile || '' }));
       } else if (scope === 'ALL_PASTORS') {
         list = d.directory.filter(x => x.role === '목사').map(x => ({ name: x.name, mobile: x.mobile || '' }));
+      } else if (scope === 'ALL_ELDERS') {
+        list = (d.elders || []).map(e => ({ name: `${e.name} 장로`, mobile: e.mobile || '' }));
       } else {
         const fromDir = d.directory.map(x => ({ name: x.name, mobile: x.mobile || '' }));
         const fromOff = d.officers.map(o => ({ name: `${o.name} ${o.title}`, mobile: o.mobile || '' }));
-        list = [...fromOff, ...fromDir];
+        const fromEld = (d.elders || []).map(e => ({ name: `${e.name} 장로`, mobile: e.mobile || '' }));
+        list = [...fromOff, ...fromDir, ...fromEld];
       }
       const seen = new Set();
       return list.filter(item => {
@@ -7415,6 +8497,18 @@ function doPost(e) {
           added++;
         });
         renderDirectory();
+      } else if (target === 'elders') {
+        const extracted = extractEldersFromRows(parsedImportBatch.rows, parsedImportBatch.fileName, 0, null, 'AUTO');
+        if (extracted.length > 0) {
+          d.elders = extracted;
+          d.elderMeta = {
+            source: parsedImportBatch.fileName,
+            updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+            isSample: false
+          };
+          added = extracted.length;
+          renderElders();
+        }
       } else if (target === 'settlements') {
         const extracted = extractSettlementsFromRows(parsedImportBatch.rows, '');
         if (extracted.length > 0) {
@@ -7790,6 +8884,13 @@ function doPost(e) {
         copyTextSafe(cleanName);
         showToast(`'${cleanName}' 이름이 복사되었습니다. PC 카카오톡에서 Ctrl+F → Ctrl+V로 검색하세요.`, 'success');
       });
+      on('btn-kk-copy-list', 'click', () => {
+        const list = curKakaoRecipients.length ? curKakaoRecipients : (curKakaoTarget ? [curKakaoTarget.item] : []);
+        if (!list.length) return;
+        const lines = list.map((r, i) => `${i + 1}. ${r.name} (${r.church || r.sichal || '-'}) : ${r.mobile || '번호없음'}`).join('\n');
+        copyTextSafe(lines);
+        showToast(`수신자 ${list.length}명의 명단·연락처가 복사되었습니다.`, 'success');
+      });
       on('btn-kk-sdk-share', async () => {
         const text = document.getElementById('kk-msg-text').value;
         if (ensureKakaoSdkReady()) {
@@ -7879,6 +8980,25 @@ function doPost(e) {
       });
       on('dir-search', 'input', renderDirectory);
       on('dir-role-filter', 'change', renderDirectory);
+      on('btn-dir-select-filtered', 'click', () => {
+        window.toggleAllFilteredDir(true);
+        showToast(`현재 표시된 ${lastFilteredDirIds.length}명이 전체 선택되었습니다.`, 'success');
+      });
+      on('btn-dir-clear-select', 'click', () => {
+        selectedDirIds.clear();
+        renderDirectory();
+        showToast('선택이 모두 해제되었습니다.');
+      });
+      on('btn-dir-to-msg', 'click', () => {
+        if (selectedDirIds.size === 0) {
+          window.toggleAllFilteredDir(true);
+        }
+        switchTab('messaging');
+        const sel = document.getElementById('msg-group-select');
+        if (sel) sel.value = 'SELECTED_DIR';
+        renderMessaging();
+        showToast(`선택된 ${selectedDirIds.size}명을 발송 대상자로 불러왔습니다.`, 'success');
+      });
       document.querySelectorAll('[data-dirview]').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('[data-dirview]').forEach(b => b.classList.remove('active'));
@@ -7897,6 +9017,219 @@ function doPost(e) {
         a.click();
       });
       on('btn-dir-print', 'click', () => window.print());
+
+      // 시무 장로주소록 이벤트
+      on('input-elders-xlsx', 'change', async (e) => {
+        const file = e.target.files?.[0];
+        await processElderFile(file);
+        e.target.value = '';
+      });
+
+      const elderDropzone = document.getElementById('elder-dropzone');
+      if (elderDropzone) {
+        elderDropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          elderDropzone.classList.add('drag-over');
+        });
+        elderDropzone.addEventListener('dragleave', () => elderDropzone.classList.remove('drag-over'));
+        elderDropzone.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          elderDropzone.classList.remove('drag-over');
+          const file = e.dataTransfer?.files?.[0];
+          if (file) await processElderFile(file);
+        });
+      }
+
+      ['ex-mode', 'ex-sheet', 'ex-header-row', 'ex-col-church', 'ex-col-name', 'ex-col-mobile', 'ex-col-tel', 'ex-col-note'].forEach(id => {
+        on(id, 'change', updateElderXlsxPreview);
+        on(id, 'input', updateElderXlsxPreview);
+      });
+      on('btn-ex-copy-pipe', 'click', () => {
+        if (!pendingElderExtracted.length) { showToast('복사할 시무장로 명단이 없습니다.', 'error'); return; }
+        const text = pendingElderExtracted.map(x => `${x.sichal}|${x.church}|${x.name}|${x.mobile || ''}|${x.tel || ''}|${x.email || ''}|${x.note || ''}`).join('\n');
+        copyTextSafe(text);
+        showToast(`${pendingElderExtracted.length}명 시무장로 텍스트가 복사되었습니다. 채팅창에 붙여넣으면 코드 기본값으로 영구 내장해 드립니다.`, 'success');
+      });
+      on('btn-ex-apply', 'click', () => {
+        if (!pendingElderExtracted.length) return;
+        if (!hasPerm('directoryEdit')) {
+          showToast('시무 장로주소록 반영은 권한 계정 로그인 후 가능합니다.', 'error');
+          openLoginModal();
+          return;
+        }
+        curData().elders = pendingElderExtracted;
+        curData().eldersVersion = ELDERS_DATA_VERSION;
+        curData().elderMeta = {
+          source: `시찰별 분류 완료: ${pendingElderWorkbook?.fileName || '시무장로명단'} (${pendingElderExtracted.length}명)`,
+          updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          isSample: false
+        };
+        addAuditLog(`시무 장로주소록 엑셀 반영: ${pendingElderWorkbook?.fileName || '엑셀'} (${pendingElderExtracted.length}명)`);
+        saveState();
+        closeModal('elder-xlsx-modal');
+        renderElders();
+        renderMessaging();
+        showToast(`${pendingElderExtracted.length}명의 시무장로 명단이 4개 시찰별로 분류되어 반영되었습니다!`, 'success');
+      });
+
+      // 시무장로 엑셀 복사·붙여넣기 모달
+      let elderPasteCache = [];
+      const updateElderPastePreview = () => {
+        const raw = document.getElementById('ep-paste-text')?.value || '';
+        const defSichal = document.getElementById('ep-default-sichal')?.value || 'AUTO';
+        const rows = parseCsvLines(raw);
+        elderPasteCache = extractEldersFromRows(rows, '', 0, null, defSichal);
+        const prev = document.getElementById('ep-paste-preview');
+        const btn = document.getElementById('btn-ep-apply');
+        if (elderPasteCache.length > 0) {
+          const cnts = ['영북시찰', '영남시찰', '예천시찰', '봉화시찰'].map(s => `${s.replace('시찰', '')} ${elderPasteCache.filter(x => x.sichal === s).length}명`).join(' · ');
+          if (prev) prev.textContent = `✅ 총 ${elderPasteCache.length}명 시무장로 인식 완료 (${cnts})`;
+          if (btn) btn.disabled = false;
+        } else {
+          if (prev) prev.textContent = '교회명과 장로 성명이 포함된 엑셀 행을 붙여넣어 주세요.';
+          if (btn) btn.disabled = true;
+        }
+      };
+      on('btn-open-elders-paste', 'click', () => {
+        if (!hasPerm('directoryEdit')) {
+          showToast('시무 장로주소록 일괄 입력은 로그인 후 가능합니다.', 'error');
+          openLoginModal();
+          return;
+        }
+        const ta = document.getElementById('ep-paste-text');
+        if (ta) ta.value = '';
+        updateElderPastePreview();
+        openModal('elder-paste-modal');
+      });
+      on('ep-paste-text', 'input', updateElderPastePreview);
+      on('ep-default-sichal', 'change', updateElderPastePreview);
+      on('btn-ep-apply', 'click', () => {
+        if (!elderPasteCache.length) return;
+        const replaceAll = document.getElementById('ep-replace-all')?.checked !== false;
+        if (replaceAll) {
+          curData().elders = elderPasteCache;
+        } else {
+          const map = new Map(curData().elders.map(x => [`${x.sichal}__${x.church}__${x.name}`, x]));
+          elderPasteCache.forEach(item => map.set(`${item.sichal}__${item.church}__${item.name}`, item));
+          curData().elders = [...map.values()];
+        }
+        curData().eldersVersion = ELDERS_DATA_VERSION;
+        curData().elderMeta = {
+          source: `엑셀 붙여넣기 시찰별 분류 완료 (${elderPasteCache.length}명)`,
+          updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          isSample: false
+        };
+        addAuditLog(`시무 장로주소록 붙여넣기 반영 (${elderPasteCache.length}명)`);
+        saveState();
+        closeModal('elder-paste-modal');
+        renderElders();
+        renderMessaging();
+        showToast(`${elderPasteCache.length}명의 시무장로가 시찰별로 분류되어 저장되었습니다!`, 'success');
+      });
+
+      on('btn-elder-add', 'click', () => {
+        if (!hasPerm('directoryEdit')) { showToast('시무장로 등록 권한이 없습니다.', 'error'); return; }
+        document.getElementById('elder-form').reset();
+        document.getElementById('em-idx').value = '-1';
+        document.getElementById('elder-modal-title').textContent = '+ 시무장로 등록';
+        if (curElderSichal !== 'ALL') document.getElementById('em-sichal').value = curElderSichal;
+        openModal('elder-modal');
+      });
+      on('elder-form', 'submit', (e) => {
+        e.preventDefault();
+        if (!hasPerm('directoryEdit')) { showToast('시무장로 저장 권한이 없습니다.', 'error'); return; }
+        const idx = Number(document.getElementById('em-idx').value);
+        const churchVal = document.getElementById('em-church').value.trim();
+        const entry = {
+          id: idx >= 0 ? curData().elders[idx].id : 'ELD-' + Date.now(),
+          sichal: document.getElementById('em-sichal').value,
+          church: churchVal,
+          name: document.getElementById('em-name').value.trim(),
+          note: document.getElementById('em-note').value.trim(),
+          mobile: document.getElementById('em-mobile').value.trim(),
+          tel: document.getElementById('em-tel').value.trim(),
+          email: document.getElementById('em-email').value.trim(),
+          openChat: idx >= 0 ? (curData().elders[idx].openChat || '') : ''
+        };
+        if (idx >= 0) curData().elders[idx] = entry;
+        else curData().elders.unshift(entry);
+        addAuditLog(`시무장로 ${idx >= 0 ? '수정' : '등록'}: ${entry.name} (${entry.church})`);
+        saveState();
+        closeModal('elder-modal');
+        renderElders();
+        showToast(`${entry.name} 장로 정보가 저장되었습니다.`, 'success');
+      });
+      on('elder-search', 'input', renderElders);
+      on('elder-church-filter', 'change', renderElders);
+      on('elder-sort', 'change', renderElders);
+      on('btn-elder-select-filtered', 'click', () => {
+        window.toggleAllFilteredElders(true);
+        showToast(`현재 표시된 시무장로 ${lastFilteredElderIds.length}명이 전체 선택되었습니다.`, 'success');
+      });
+      on('btn-elder-clear-select', 'click', () => {
+        selectedElderIds.clear();
+        renderElders();
+        showToast('시무장로 선택이 모두 해제되었습니다.');
+      });
+      on('btn-elder-to-msg-bar', 'click', () => {
+        if (selectedElderIds.size === 0) {
+          window.toggleAllFilteredElders(true);
+        }
+        switchTab('messaging');
+        const sel = document.getElementById('msg-group-select');
+        if (sel) sel.value = 'SELECTED_ELDERS';
+        renderMessaging();
+        showToast(`선택된 시무장로 ${selectedElderIds.size}명을 발송 대상자로 불러왔습니다.`, 'success');
+      });
+      document.querySelectorAll('[data-elderview]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-elderview]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          curElderView = btn.dataset.elderview;
+          renderElders();
+        });
+      });
+      on('btn-elder-to-msg', 'click', () => {
+        switchTab('messaging');
+        const sel = document.getElementById('msg-group-select');
+        if (sel) {
+          if (selectedElderIds.size > 0) sel.value = 'SELECTED_ELDERS';
+          else if (curElderSichal !== 'ALL') sel.value = `ELDER_${curElderSichal}`;
+          else sel.value = 'ALL_ELDERS';
+        }
+        renderMessaging();
+      });
+      on('btn-elder-export', 'click', () => {
+        const rows = [['시찰', '소속교회', '성명', '휴대전화', '일반전화', '이메일', '장립일_비고'],
+          ...(curData().elders || []).map(x => [x.sichal, x.church, x.name, x.mobile, x.tel, x.email, x.note])];
+        const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = '영주노회_시무장로주소록_시찰별.csv';
+        a.click();
+      });
+      on('btn-elder-print', 'click', () => {
+        const all = curData().elders || [];
+        const sichalOrder = ['영북시찰', '영남시찰', '예천시찰', '봉화시찰'];
+        const sections = sichalOrder.map(sc => {
+          const list = all.filter(x => x.sichal === sc).sort((a, b) => (a.church || '').localeCompare(b.church || '', 'ko') || (a.name || '').localeCompare(b.name || '', 'ko'));
+          if (!list.length) return '';
+          return `
+            <h3 style="margin:14px 0 6px;font-family:'Noto Sans KR',sans-serif;font-size:1rem;">■ ${sc} (${list.length}명)</h3>
+            <table class="a4-table" style="font-size:0.82rem;margin-bottom:14px;">
+              <tr><th style="width:18%;">교회명</th><th style="width:16%;">성명</th><th style="width:22%;">휴대전화</th><th style="width:20%;">일반전화</th><th style="width:24%;">장립일 / 비고</th></tr>
+              ${list.map(x => `<tr><td>${x.church}</td><td>${x.name} 장로</td><td>${x.mobile || '-'}</td><td>${x.tel || '-'}</td><td>${x.note || '-'}</td></tr>`).join('')}
+            </table>`;
+        }).join('');
+        printA4Only(`
+          <div class="a4-paper">
+            <div>
+              <div class="a4-doc-title" style="font-size:1.45rem;letter-spacing:0.08em;">영주노회 시찰별 시무 장로주소록</div>
+              <div style="font-size:0.88rem;margin-bottom:10px;font-family:'Noto Sans KR',sans-serif;">총 ${all.length}명 · 영북/영남/예천/봉화 4개 시찰 분류</div>
+              ${sections || '<p>등록된 시무장로가 없습니다.</p>'}
+            </div>
+          </div>`);
+      });
 
       // 회계·상회비 이벤트
       on('btn-calc-dues', 'click', () => {
@@ -8391,13 +9724,14 @@ function doPost(e) {
           .replace(/\{교회명\}/g, first.church || '')
           .replace(/\{시찰\}/g, first.sichal || '');
         curKakaoTarget = { source: 'msg', idx: 0, item: first };
-        document.getElementById('kk-target-info').textContent = `수신 대상: ${first.name} 외 ${Math.max(0, recs.length - 1)}명`;
-        document.getElementById('kk-target-phone').textContent = `대표 연락처: ${first.mobile || '-'}`;
+        curKakaoRecipients = recs;
+        document.getElementById('kk-target-info').textContent = `수신 대상: ${first.name} 외 ${Math.max(0, recs.length - 1)}명 (총 ${recs.length}명)`;
+        document.getElementById('kk-target-phone').textContent = `대표 연락처: ${first.mobile || '-'} · 아래 [수신자 명단·번호 복사]로 전체 확인 가능`;
         document.getElementById('kk-msg-text').value = body;
         copyTextSafe(body);
         launchKakaoProtocol('kakaotalk://launch');
         openModal('kakao-send-modal');
-        showToast('메시지가 자동 복사되고 PC 카카오톡을 호출했습니다.', 'success');
+        showToast(`${recs.length}명 대상 메시지가 자동 복사되고 PC 카카오톡을 호출했습니다.`, 'success');
       });
 
       on('btn-send-alimtalk', async () => {
@@ -8459,6 +9793,13 @@ function doPost(e) {
         copyTextSafe(nums);
         showToast(`${recs.length}명의 번호가 복사되었습니다.`, 'success');
       });
+      on('btn-copy-names-phones', 'click', () => {
+        const recs = getCheckedMsgRecipients();
+        if (!recs.length) { showToast('선택된 대상자가 없습니다.', 'error'); return; }
+        const lines = recs.map((r, i) => `${i + 1}. ${r.name} (${r.church || r.sichal || '-'}) : ${r.mobile || '번호없음'}`).join('\n');
+        copyTextSafe(lines);
+        showToast(`${recs.length}명의 명단·연락처가 복사되었습니다.`, 'success');
+      });
 
       // 관리자 페이지 이벤트
       document.querySelectorAll('[data-adminsub]').forEach(btn => {
@@ -8516,7 +9857,7 @@ function doPost(e) {
         showToast('카카오톡·문자·알림톡 연동 설정이 저장되었습니다.', 'success');
       });
 
-      on('btn-test-webhook', async () => {
+      on('btn-test-webhook', 'click', async () => {
         const url = (document.getElementById('set-sms-webhook')?.value || '').trim();
         if (!url) {
           showToast('먼저 Google Apps Script 중계 웹훅 URL을 입력해 주세요.', 'error');
@@ -8538,7 +9879,7 @@ function doPost(e) {
         }
       });
 
-      on('btn-copy-gas-code', () => {
+      on('btn-copy-gas-code', 'click', () => {
         copyTextSafe(getGoogleAppsScriptRelayTemplate());
         showToast('📋 구글 무료 중계서버(Apps Script) 코드가 복사되었습니다! script.google.com에 붙여넣어 배포하세요.', 'success');
       });
