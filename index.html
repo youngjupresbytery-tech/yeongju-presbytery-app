@@ -1534,72 +1534,390 @@
       background: #0f2147;
       color: #ffffff;
       border-color: #0f2147;
-      box-shadow: var(--shadow-xs);
     }
     .dept-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 11px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .dept-card {
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px;
-      background: #f8fafc;
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       transition: all 0.16s ease;
     }
-    .dept-card.active, .dept-card:hover {
+    .dept-card:hover, .dept-card.active {
       border-color: #2563eb;
       background: #eff6ff;
-      box-shadow: var(--shadow-xs);
+      box-shadow: var(--shadow-sm);
     }
     .dept-card-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
     }
-    .dept-card-name { font-size: 0.94rem; font-weight: 900; color: #0f2147; }
+    .dept-card-name {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #0f2147;
+    }
     .dept-count-badge {
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 0.74rem;
       font-weight: 800;
-      background: #dbeafe;
-      color: #1d4ed8;
     }
-    .dept-card-officer { font-size: 0.79rem; color: #475569; line-height: 1.45; }
-    .dept-card-btns { display: flex; gap: 6px; margin-top: auto; }
-
+    .dept-card-officer {
+      font-size: 0.8rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .dept-card-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: auto;
+    }
     .minute-item-card {
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 15px 17px;
+      padding: 15px 16px;
       background: #ffffff;
       margin-bottom: 12px;
     }
     .minute-resolution-box {
       margin-top: 10px;
-      padding: 12px 14px;
+      padding: 11px 13px;
+      border-radius: 10px;
       background: #f8fafc;
-      border-left: 4px solid #2563eb;
-      border-radius: 8px;
+      border: 1px solid #e2e8f0;
       white-space: pre-line;
       font-size: 0.88rem;
       line-height: 1.65;
-      color: #1e293b;
+      color: #0f172a;
     }
-
     .split-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1.15fr;
       gap: 18px;
+      align-items: start;
     }
     @media (max-width: 960px) { .split-2 { grid-template-columns: 1fr; } }
+
+    /* 노회규칙 상세 검색 뷰어 (상단 네이비 테마 통일 + 인터랙티브 효과) */
+    .rules-hero {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #16336d 0%, #0e224b 52%, #071124 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 24px 26px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1fr minmax(280px, 440px);
+      gap: 18px;
+      align-items: center;
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      box-shadow: 0 14px 32px -10px rgba(9, 19, 38, 0.42);
+      transition: box-shadow 0.25s ease, transform 0.2s ease;
+    }
+    .rules-hero:hover {
+      box-shadow: 0 20px 38px -10px rgba(15, 33, 71, 0.52);
+    }
+    #rules-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .rules-spotlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(340px circle at 25% 40%, rgba(56, 189, 248, 0.24), transparent 70%);
+      transition: opacity 0.25s ease;
+    }
+    @media (max-width: 900px) { .rules-hero { grid-template-columns: 1fr; padding: 20px; } }
+    .rules-rev-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(147, 197, 253, 0.16);
+      border: 1px solid rgba(147, 197, 253, 0.34);
+      color: #bfdbfe;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      backdrop-filter: blur(6px);
+    }
+    .rules-hero-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .rules-hero-desc {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+      opacity: 0.94;
+    }
+    .rules-search-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 6px 12px;
+      border: 2px solid transparent;
+      box-shadow: 0 8px 20px rgba(7, 17, 36, 0.28);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .rules-search-pill:focus-within {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.28), 0 10px 22px rgba(7, 17, 36, 0.32);
+      transform: translateY(-1px);
+    }
+    .rules-search-pill input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: transparent;
+      padding: 4px 2px;
+    }
+    .rules-search-clear {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      color: #475569;
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rules-search-clear:hover { background: #e2e8f0; color: #0f172a; }
+    .rules-hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #bfdbfe;
+      font-weight: 700;
+    }
+    .rules-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .rules-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f2147;
+      border: 1px solid rgba(147, 197, 253, 0.4);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(7, 17, 36, 0.24);
+      transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .rules-pill-btn:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.32);
+    }
+    .rules-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .rules-quick-row .rule-quick-kw {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(147, 197, 253, 0.3);
+      color: #e0f2fe;
+      font-size: 0.75rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .rules-quick-row .rule-quick-kw:hover {
+      background: rgba(59, 130, 246, 0.45);
+      border-color: #93c5fd;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .rules-quick-row .rule-quick-kw.active {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #0f2147;
+      box-shadow: 0 4px 10px rgba(7, 17, 36, 0.25);
+    }
+    .rules-layout {
+      display: grid;
+      grid-template-columns: 244px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .rules-layout { grid-template-columns: 1fr; } }
+    .rules-sidebar {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 18px;
+      padding: 12px 10px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    @media (max-width: 900px) {
+      .rules-sidebar {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 10px;
+      }
+      .rules-chap-btn { white-space: nowrap; flex-shrink: 0; }
+    }
+    .rules-chap-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+      text-align: left;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .rules-chap-btn:hover {
+      background: #eff6ff;
+      color: #1d4ed8;
+      transform: translateX(3px);
+    }
+    .rules-chap-btn.active {
+      background: linear-gradient(135deg, #0f2147 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(15, 33, 71, 0.26);
+      transform: none;
+    }
+    .rules-chap-cnt {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      font-weight: 800;
+    }
+    .rules-chap-btn.active .rules-chap-cnt {
+      background: rgba(255, 255, 255, 0.22);
+      color: #dbeafe;
+    }
+    .rules-doc-panel {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 18px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow-sm);
+      min-height: 460px;
+    }
+    @media (max-width: 640px) { .rules-doc-panel { padding: 18px 16px; } }
+    .rules-chapter-block {
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid #e2e8f0;
+      animation: fadeIn 0.22s ease;
+    }
+    .rules-chapter-block:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+    .rules-chapter-heading {
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: #0f2147;
+      margin-bottom: 16px;
+      padding-left: 12px;
+      border-left: 4px solid #2563eb;
+      letter-spacing: -0.02em;
+    }
+    .rules-article-item {
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background 0.18s ease;
+    }
+    .rules-article-item:hover {
+      border-color: #93c5fd;
+      background: #ffffff;
+      box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.22);
+      transform: translateY(-2px);
+    }
+    .rules-article-item:last-child { margin-bottom: 0; }
+    .rules-article-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .rules-article-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 0.94rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+    .rules-article-body {
+      font-size: 0.93rem;
+      color: #1e293b;
+      line-height: 1.85;
+      white-space: pre-line;
+      padding-left: 2px;
+    }
+    .rules-hl {
+      background: #fef08a;
+      color: #0f2147;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
 
     /* 공식 푸터 */
     .app-footer {
@@ -2744,7 +3062,7 @@
                 <tr>
                   <th>아이디</th>
                   <th>이름 / 직분</th>
-                  <th>권한 등급</th>
+                  <th>직책 권한</th>
                   <th>비밀번호</th>
                   <th>상태</th>
                   <th>관리</th>
@@ -2755,33 +3073,54 @@
           </div>
         </div>
 
-        <!-- 2) 노회규칙 검색 (단일 검색바 + 전 조항 상세 검색) -->
+        <!-- 2) 노회규칙 검색 (좌측 13장·세칙 목차 + 우측 조문 본문 상세 검색) -->
         <div id="adminsub-rules" class="adminsub-panel" style="display:none;">
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:16px;padding:16px;margin-bottom:16px;">
-            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-              <select id="rule-cat-filter" class="select" style="max-width:240px;font-weight:800;">
-                <option value="ALL">전체 (영주노회 규칙·세칙)</option>
-              </select>
-              <input type="text" id="rule-search-input" class="input" style="flex:1;min-width:240px;" placeholder="조항 번호(예: 제40조), 제목, 본문 키워드 검색 (띄어쓰기로 다중 조건 검색 가능)..." />
-              <button type="button" id="btn-rule-search" class="btn btn-primary">🔍 검색</button>
-              <button type="button" id="btn-rule-reset" class="btn">초기화</button>
-              <span id="rule-count-badge" style="font-weight:800;color:#1e3a8a;margin-left:auto;">검색된 조항 0건</span>
+          <div class="rules-hero" id="rules-hero">
+            <canvas id="rules-canvas"></canvas>
+            <div class="rules-spotlight" id="rules-spotlight"></div>
+            <div style="position:relative;z-index:2;">
+              <span class="rules-rev-badge" id="rules-rev-badge">제34차 개정 · 2026. 04. 07. · 제85회 기록</span>
+              <div class="rules-hero-title">노회 규칙</div>
+              <div class="rules-hero-desc">
+                제1장 총칙부터 제13장 규칙개정 및 별첨 시행세칙까지 조문 단위로 상세 검색합니다.<br/>
+                규칙 전문 파일(.docx / .txt)을 불러오면 장·조문별로 자동 분석되어 반영됩니다.
+              </div>
+              <div class="rules-quick-row">
+                <button type="button" class="rule-quick-kw" data-kw="목회지원">목회지원</button>
+                <button type="button" class="rule-quick-kw" data-kw="상회비">상회비</button>
+                <button type="button" class="rule-quick-kw" data-kw="총회총대">총회총대</button>
+                <button type="button" class="rule-quick-kw" data-kw="임원">임원·임기</button>
+                <button type="button" class="rule-quick-kw" data-kw="상임위원회">상임위원회</button>
+                <button type="button" class="rule-quick-kw" data-kw="시찰회">시찰회</button>
+                <button type="button" class="rule-quick-kw" data-kw="여비">여비기준</button>
+                <button type="button" class="rule-quick-kw" data-kw="장로고시">장로고시</button>
+                <button type="button" class="rule-quick-kw" data-kw="교회통폐합">교회통폐합</button>
+              </div>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;">
-              <span style="font-size:0.78rem;font-weight:700;color:#64748b;">빠른 키워드:</span>
-              <button type="button" class="chip rule-quick-kw" data-kw="상회비">상회비</button>
-              <button type="button" class="chip rule-quick-kw" data-kw="총회총대">총회총대</button>
-              <button type="button" class="chip rule-quick-kw" data-kw="임원">임원·임기</button>
-              <button type="button" class="chip rule-quick-kw" data-kw="정기노회">정기노회</button>
-              <button type="button" class="chip rule-quick-kw" data-kw="공로목사">공로목사</button>
-              <button type="button" class="chip rule-quick-kw" data-kw="장로고시">장로고시</button>
-              <button type="button" class="chip rule-quick-kw" data-kw="여비">여비기준</button>
-              <button type="button" class="chip rule-quick-kw" data-kw="자립">동반목회·자립</button>
-              <button type="button" class="chip rule-quick-kw" data-kw="장학금">장학금</button>
+            <div style="position:relative;z-index:2;">
+              <div class="rules-search-pill">
+                <span style="color:#64748b;font-size:1rem;">🔍</span>
+                <input type="text" id="rule-search-input" placeholder="조항 번호(예: 제21조) 또는 키워드 검색..." />
+                <button type="button" id="btn-rule-reset" class="rules-search-clear" title="검색어 지우기">✕</button>
+              </div>
+              <div class="rules-hero-meta">
+                <span id="rule-count-badge">일치 조문 0건</span>
+                <span id="rule-total-badge" style="opacity:0.82;">전체 조문 집계 중</span>
+              </div>
+              <div class="rules-hero-actions">
+                <label class="rules-pill-btn" title="노회규칙 전문(.docx 또는 .txt)을 올리면 장·조문별로 자동 분류됩니다">
+                  📂 규칙 전문 불러오기 (.docx/.txt)
+                  <input type="file" id="input-rules-file" accept=".docx,.txt" style="display:none;" />
+                </label>
+                <button type="button" id="btn-rule-print" class="rules-pill-btn">🖨️ 인쇄 보기</button>
+              </div>
             </div>
           </div>
 
-          <div id="rules-list-box" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div class="rules-layout">
+            <aside id="rules-chapter-sidebar" class="rules-sidebar" aria-label="노회규칙 장별 목차"></aside>
+            <div id="rules-list-box" class="rules-doc-panel"></div>
+          </div>
         </div>
 
         <!-- 3) 페이지 설정 및 백업·로그 -->
@@ -3668,7 +4007,7 @@
     const ELDERS_DATA_VERSION = 3;
     const SETTLEMENTS_DATA_VERSION = 5;
     const FINANCE_SCHEMA_VERSION = 4;
-
+    const RULES_DATA_VERSION = 2;
     const ROLE_DEFS = {
       super_admin: {
         label: '👑 최고관리자',
@@ -4113,19 +4452,90 @@
     }
 
     const DEFAULT_RULES = [
-      { id: 'R1', cat: '영주노회 규칙', title: '제1조~제3조 (명칭·구역·목적)', body: '본 회는 대한예수교장로회 영주노회라 칭하고, 구역은 경북 영주시, 봉화군, 예천군 일원 및 인근 산하 지교회로 한다. 본 회는 대한예수교장로회 헌법과 총회 규칙에 의하여 지교회를 지도·감독하며 복음 전파와 교회 발전을 도모함을 목적으로 한다.' },
-      { id: 'R2', cat: '영주노회 규칙', title: '제4조~제7조 (회원 자격 및 언권회원)', body: '노회 회원은 본 노회 소속 위임목사, 시무목사, 전도목사, 선교목사, 교육목사 및 각 당회에서 파송한 총대 장로로 한다. 공로목사·은퇴목사 및 전 노회장·부노회장 장로는 언권회원으로 정기노회에 참석하여 발언할 수 있다.' },
-      { id: 'R3', cat: '영주노회 규칙', title: '제8조~제12조 (정기노회 및 임시노회 소집)', body: '정기노회는 매년 4월(춘계)과 10월(추계)에 소집한다. 임시노회는 노회장이 필요하다고 인정할 때 또는 지교회 당회 3개처 이상의 청원이 있을 때 임원회 결의로 소집한다.' },
-      { id: 'R4', cat: '영주노회 규칙', title: '제13조~제18조 (임원 및 임기·직무)', body: '본 회는 노회장 1인, 부노회장 2인(목사 1인, 장로 1인), 서기 1인, 부서기 1인, 회록서기 1인, 부회록서기 1인, 회계 1인, 부회계 1인을 둔다. 임원의 임기는 1년으로 하며 추계 정기노회에서 개선한다.' },
-      { id: 'R5', cat: '영주노회 규칙', title: '제19조~제25조 (상임부서 및 위원회 조직)', body: '노회 업무를 효율적으로 처리하기 위하여 정치부, 규칙부, 재정부, 교육자원부, 국내선교부, 농어촌선교부, 세계선교부, 사회봉사부, 군·경교정선교부 및 공천·고시·감사·선거관리·장학·동반목회지원·역사·여성·기소·정책개발·교회통폐합위원회와 재판국을 둔다.' },
-      { id: 'R6', cat: '영주노회 규칙', title: '제26조~제32조 (시찰회 구역 및 직무)', body: '본 노회 산하 지교회를 효율적으로 시찰하기 위하여 영북시찰, 영남시찰, 예천시찰, 봉화시찰 등 4개 시찰회를 둔다. 각 시찰회는 소속 지교회의 청원 서류를 심의·경유하여 노회에 제출한다.' },
-      { id: 'R7', cat: '영주노회 규칙', title: '제33조~제38조 (총회 총대 선출)', body: '총회 총대는 춘계 정기노회에서 목사·장로 동수로 무기명 비밀투표에 의하여 선출하되, 노회장과 서기는 당연직 총대로 우선 선출한다.' },
-      { id: 'R8', cat: '영주노회 규칙', title: '제39조~제42조 (상회비 책정 및 납부 규정)', body: '제40조(상회비 요율): 지교회의 전년도 경상수입 결산액을 기준으로 1억 원 이상은 4%, 5천만 원 이상은 3%, 3천만 원 이상은 2%, 3천만 원 미만은 1%를 상회비로 책정한다. 상회비는 1기(60%)와 2기(40%)로 나누어 납부한다.' },
-      { id: 'R9', cat: '영주노회 규칙', title: '제43조~제47조 (공로목사 및 원로장로 추대)', body: '본 노회에서 20년 이상 시무하고 노회 발전에 현저한 공로가 있는 목사가 은퇴할 때 지교회 당회 또는 임원회의 청원으로 노회 결의를 거쳐 공로목사로 추대할 수 있다.' },
-      { id: 'R10', cat: '영주노회 규칙', title: '제48조~제52조 (규칙 개정 및 시행세칙)', body: '본 규칙을 개정하고자 할 때에는 정기노회에서 재적회원 과반수 출석과 출석회원 3분의 2 이상의 찬성으로 의결하며, 필요한 세부 사항은 시행세칙으로 정한다.' },
-      { id: 'R11', cat: '재무·회계 세칙', title: '제29조~제31조 (여비 및 회의비 지급 기준)', body: '타시도 현지교통비 30,000원, 도내 20,000원, 숙박비 80,000원, 식비 1식 15,000원. 노회 임원회·각부·위원회 회의 여비는 1인당 30,000원, 언권회원 정기노회 참석 여비는 1인당 50,000원을 노회가 부담한다.' },
-      { id: 'R12', cat: '고시·청원 세칙', title: '제5조~제9조 (장로고시 및 목사고시 응시자격)', body: '장로고시 응시자는 입교 후 7년 이상 무흠한 자로서 당회 결의와 시찰회 경유를 거쳐 소정의 구비서류를 고시위원회에 제출하여야 한다.' },
-      { id: 'R13', cat: '동반목회·장학 세칙', title: '제3조~제7조 (미자립교회 지원 및 장학금 지급)', body: '동반목회지원위원회는 자립대상교회 목회자 생활비 보조 및 수리비 청원을 심의하여 실행위원회 결의로 지원하며, 장학위원회는 노회 산하 목회자 자녀 및 신학생에게 장학금을 지급한다.' }
+      // 제1장 총 칙
+      { id: 'R01', cat: '제1장 총 칙', title: '제1조(명칭)', body: '본 회는 대한예수교장로회 영주노회라 칭한다.' },
+      { id: 'R02', cat: '제1장 총 칙', title: '제2조(구역)', body: '본 회의 구역은 경상북도 영주시, 봉화군, 예천군 일원 및 본 노회 산하 지교회로 한다.' },
+      { id: 'R03', cat: '제1장 총 칙', title: '제3조(목적)', body: '본 회는 대한예수교장로회 헌법과 총회 규칙에 의하여 관할 구역 내 지교회와 기관을 지도·감독하며, 복음 전파와 교회 연합 및 발전을 도모함을 목적으로 한다.' },
+
+      // 제2장 조직과 회원
+      { id: 'R04', cat: '제2장 조직과 회원', title: '제4조(조직)', body: '본 회는 구역 내 모든 지교회 당회와 소속 목사로 조직한다.' },
+      { id: 'R05', cat: '제2장 조직과 회원', title: '제5조(회원의 자격)', body: '1. 정회원: 본 노회 소속 위임목사, 시무목사, 전도목사, 선교목사, 기관목사, 교육목사 및 각 당회에서 파송한 총대 장로로 한다.\n2. 총대 장로는 각 당회 세례교인 수에 따라 헌법이 정한 비율대로 파송한다.' },
+      { id: 'R06', cat: '제2장 조직과 회원', title: '제6조(언권회원)', body: '1. 본 노회 공로목사, 원로목사, 은퇴목사 및 전 노회장·전 부노회장 장로는 언권회원이 된다.\n2. 언권회원은 정기노회 및 임시노회에 출석하여 발언할 수 있으나 가부권과 선거권은 없다.' },
+      { id: 'R07', cat: '제2장 조직과 회원', title: '제7조(회원의 의무)', body: '본 회 소속 모든 지교회와 회원은 헌법과 본 규칙 및 노회 결의를 준수하고, 상회비 납부와 제반 보고 의무를 성실히 이행하여야 한다.' },
+      { id: 'R08', cat: '제2장 조직과 회원', title: '제8조(회원의 권리 제한)', body: '정당한 사유 없이 연속 2회 이상 정기노회에 무단 결석하거나 상회비를 장기간 미납한 지교회 및 회원은 규칙과 결의에 따라 총대권 및 청원권이 제한될 수 있다.' },
+
+      // 제3장 임 원
+      { id: 'R09', cat: '제3장 임 원', title: '제9조(임원의 구성)', body: '본 회에 다음의 임원을 둔다.\n1. 노회장 1인 (목사)\n2. 부노회장 2인 (목사 1인, 장로 1인)\n3. 서기 1인, 부서기 1인\n4. 회록서기 1인, 부회록서기 1인\n5. 회계 1인, 부회계 1인' },
+      { id: 'R10', cat: '제3장 임 원', title: '제10조(임원의 선출)', body: '1. 노회장·부노회장은 추계 정기노회에서 무기명 비밀투표로 선출하며, 세부 사항은 선거조례에 따른다.\n2. 서기·부서기·회록서기·부회록서기·회계·부회계는 임원 선출 절차에 따라 선임한다.' },
+      { id: 'R11', cat: '제3장 임 원', title: '제11조(임원의 임기)', body: '임원의 임기는 1년으로 하며, 차기 추계 정기노회에서 신임원이 개선되어 인수인계할 때까지 직무를 수행한다.' },
+      { id: 'R12', cat: '제3장 임 원', title: '제12조(임원의 임무)', body: '1. 노회장: 본 회를 대표하며 모든 회의를 소집·주재하고 회무를 총괄한다.\n2. 부노회장: 노회장을 보좌하며 노회장 유고 시 목사 부노회장, 장로 부노회장 순으로 직무를 대행한다.\n3. 서기: 노회의 문서·공문·청원 접수·증명서 발급 및 회원 명부를 관리하며, 부서기는 서기를 보좌한다.\n4. 회록서기: 정기노회·임시노회 및 임원회 회의록을 작성·보관하며, 부회록서기는 회록서기를 보좌한다.\n5. 회계: 본 회의 일반회계·세외출납·상회비 수납 및 금전 출납을 담당하며, 부회계는 회계를 보좌한다.' },
+      { id: 'R13', cat: '제3장 임 원', title: '제13조(임원회)', body: '임원회는 노회 폐회 중 노회에서 위임된 사항과 긴급 행정 안건을 처리하며, 차기 정기노회에 보고하여 인준을 받는다.' },
+      { id: 'R14', cat: '제3장 임 원', title: '제14조(임원 보선)', body: '임원 중 결원이 생겼을 때에는 부임원이 승계함을 원칙으로 하고, 부임원 결원 시 임원회 결의로 보선하여 차기 노회에 보고한다.' },
+      { id: 'R15', cat: '제3장 임 원', title: '제15조(공로목사 추대)', body: '본 노회에서 20년 이상 시무하고 노회 발전에 현저한 공로가 있는 목사가 은퇴할 때, 지교회 당회 또는 임원회의 청원으로 정기노회 결의를 거쳐 공로목사로 추대할 수 있다.' },
+
+      // 제4장 부서 및 위원회
+      { id: 'R16', cat: '제4장 부서 및 위원회', title: '제16조(상임부서)', body: '본 회는 노회 업무를 효율적으로 처리하기 위하여 다음과 같은 상임부서를 둔다.\n정치부, 규칙부, 재정부, 교육자원부, 국내선교부, 농어촌선교부, 세계선교부, 사회봉사부, 군·경교정선교부' },
+      { id: 'R17', cat: '제4장 부서 및 위원회', title: '제17조(상임위원회)', body: '본 회는 다음과 같은 상임위원회를 둔다.\n고시위원회, 감사위원회, 동반목회지원위원회, 선거관리위원회, 장학위원회, 역사위원회, 여성위원회, 기소위원회, 재판국, 교회통폐합위원회' },
+      { id: 'R18', cat: '제4장 부서 및 위원회', title: '제18조(공천위원회 및 부원 배정)', body: '1. 각 부서와 위원회의 위원을 공천하기 위하여 공천위원회를 둔다.\n2. 공천위원회는 각 시찰 대표와 임원으로 구성하며, 회원의 은사와 지역 안배를 고려하여 각 부서에 배정한다.' },
+      { id: 'R19', cat: '제4장 부서 및 위원회', title: '제19조(부서·위원회의 임원 및 임기)', body: '각 부서에는 부장·서기·회계, 각 위원회에는 위원장·서기를 두며 임기는 1년으로 한다. 단, 전문성이 요구되는 위원회는 별도 세칙에 따라 조별 순환 임기를 적용한다.' },
+      { id: 'R20', cat: '제4장 부서 및 위원회', title: '제20조(상임부서의 임무)', body: '상임부서의 임무는 다음과 같다.\n1. 정치부: 지교회 설립·분립·합병, 목사 청빙·위임·연임·사임·은퇴, 장로 증선 및 교회 정치 전반에 관한 청원을 심의한다.\n2. 규칙부: 노회 규칙 및 제반 세칙의 제정·개정과 유권해석에 관한 사항을 심의한다.\n3. 재정부: 본 회의 세입·세출 예산안 편성, 결산 검토, 상회비 책정 및 지교회 재정 보조 청원을 심의한다.\n4. 교육자원부: 교회학교·교사 강습회 및 아동부·중고등부·청년부 연합회 교육 사업을 지도·지원한다.\n5. 국내선교부: 교회 개척, 전도 운동 및 국내 선교 기관 협력 사업을 담당한다.\n6. 농어촌선교부: 농어촌 교회의 목회 활성화, 생명농업 및 도농 교류 사업을 담당한다.\n7. 세계선교부: 해외 파송 선교사 후원, 선교지 협력 및 세계선교 동원 사업을 담당한다.\n8. 사회봉사부: 재해 구호, 목회자 긴급구호 사업, 지역사회 봉사 및 복지 사업을 담당한다.\n9. 군·경교정선교부: 군 선교, 경찰 선교 및 교정기관 복음화 사역을 담당한다.' },
+      { id: 'R21', cat: '제4장 부서 및 위원회', title: '제21조(상임위원회의 임무)', body: '상임 위원회의 임무는 다음과 같다.\n1. 고시위원회: 본 회의 각종 고시를 관장하며, 운영세칙은 별도로 정한다.\n2. 감사위원회: 노회 및 산하기관의 행정 및 재정을 감사하며 감사지침은 별도로 정한다.\n3. 선거관리위원회: 노회선거에 관한 업무를 담당하며 선거조례는 별도로 정한다.\n4. 장학위원회: 노회의 장학사업에 관한 업무를 담당하며, 운영세칙은 별도로 정한다.\n5. 동반목회지원위원회: 노회 산하 자립대상교회 교역자들의 생활평준화에 관한 일을 담당하며, 운영세칙은 별도로 정한다.\n6. 역사위원회: 한국기독교 사적지정에 관한 규정에 따라 본 노회 산하의 모든 문화재들을 효율적으로 관리, 보존, 활용하며 그 전통과 신앙을 계승 및 부흥·발전할 수 있도록 하며, 운영세칙은 별도로 정한다.\n7. 여성위원회: 노회 산하교회 및 각 기관 내 여성문제와 양성평등에 관한 문제를 다루며, 운영세칙은 별도로 정한다.\n8. 기소위원회: 회장에게 접수된 고소(고발)장을 심리하여 기소 여부를 결정하고, 기소를 제기하며, 총회 헌법에 정하여진 기소위원회의 직무를 수행한다.\n9. 재판국: 기소된 사건을 심리하여 처리한다.\n10. 교회통폐합위원회: 교회통폐합에 관한 업무를 주관한다.' },
+      { id: 'R22', cat: '제4장 부서 및 위원회', title: '제22조(특별위원회)', body: '본 회는 정책개발위원회 등 특별한 사안을 연구·처리하기 위하여 정기노회 또는 임원회 결의로 특별위원회를 둘 수 있다.' },
+
+      // 제5장 산하기관의 이사, 감사
+      { id: 'R23', cat: '제5장 산하기관의 이사, 감사', title: '제23조(이사 및 감사의 파송)', body: '본 회는 유지재단, 영주성서신학원 및 노회 산하·유관 기관에 정관이 정하는 바에 따라 이사 및 감사를 파송한다.' },
+      { id: 'R24', cat: '제5장 산하기관의 이사, 감사', title: '제24조(이사·감사의 임기 및 보고)', body: '파송된 이사 및 감사의 임기는 해당 기관의 정관에 따르며, 매 회기 정기노회에 기관 운영 및 감사 결과를 보고하여야 한다.' },
+      { id: 'R25', cat: '제5장 산하기관의 이사, 감사', title: '제25조(연합회 지도)', body: '남선교회연합회, 여전도회연합회, 청년회연합회, 중고등부연합회, 아동부연합회 등 산하 연합회는 해당 상임부서의 지도를 받으며 사업계획과 결산을 노회에 보고한다.' },
+
+      // 제6장 회 의
+      { id: 'R26', cat: '제6장 회 의', title: '제26조(정기노회)', body: '정기노회는 매년 2회로 하며, 춘계 정기노회는 4월, 추계 정기노회는 10월에 소집한다.' },
+      { id: 'R27', cat: '제6장 회 의', title: '제27조(임시노회)', body: '임시노회는 노회장이 필요하다고 인정할 때 또는 지교회 당회 3개처 이상의 청원이 있을 때 임원회 결의로 소집하며, 소집 통지서에 명기된 안건만 처리한다.' },
+      { id: 'R28', cat: '제6장 회 의', title: '제28조(개회 성수 및 의결)', body: '본 회의는 재적 정회원 과반수 출석(단, 헌법 기준에 따름)으로 개회하고, 별도 규정이 없는 한 출석회원 과반수 찬성으로 의결한다.' },
+      { id: 'R29', cat: '제6장 회 의', title: '제29조(헌의 및 청원 접수)', body: '1. 각 지교회와 시찰회 및 부서의 청원·헌의 서류는 정기노회 개회 15일 전까지 서기에게 제출하여야 한다.\n2. 헌의위원회는 접수된 서류를 분류하여 소관 부서로 배정한다.' },
+      { id: 'R30', cat: '제6장 회 의', title: '제30조(회의록 채택 및 보관)', body: '정기노회 및 임시노회 회의록은 회록서기가 기록하여 본 회의 또는 임원회 채택을 거쳐 영구 보존한다.' },
+
+      // 제7장 시찰회
+      { id: 'R31', cat: '제7장 시찰회', title: '제31조(시찰회 구역)', body: '본 노회 산하 지교회를 효율적으로 시찰하고 친목과 협력을 도모하기 위하여 다음의 4개 시찰회를 둔다.\n1. 영북시찰회 (영주시 북부·풍기 권역)\n2. 영남시찰회 (영주시 남부·이산·문수·평은 권역)\n3. 예천시찰회 (예천군 일원)\n4. 봉화시찰회 (봉화군 일원)' },
+      { id: 'R32', cat: '제7장 시찰회', title: '제32조(시찰회 임원)', body: '각 시찰회에는 시찰장 1인, 서기 1인, 회계 1인을 두며, 시찰회 정기회에서 선출하여 노회에 보고한다.' },
+      { id: 'R33', cat: '제7장 시찰회', title: '제33조(시찰회의 직무)', body: '1. 소속 지교회의 당회록 검사 및 목회·재정 현황 시찰\n2. 소속 지교회의 각종 청원 서류(청빙·증선·고시·수리비 보조 등) 심의 및 경유\n3. 미자립·자립대상교회 돌봄 및 시찰 내 연합 행사 주관' },
+      { id: 'R34', cat: '제7장 시찰회', title: '제34조(시찰회 경유 원칙)', body: '지교회가 노회에 제출하는 모든 청원 서류는 반드시 소속 시찰회의 심의·경유를 거쳐 제출함을 원칙으로 한다.' },
+
+      // 제8장 총회총대
+      { id: 'R35', cat: '제8장 총회총대', title: '제35조(총회총대 선출 시기)', body: '대한예수교장로회 총회에 파송할 총회총대는 매년 춘계 정기노회에서 선출한다.' },
+      { id: 'R36', cat: '제8장 총회총대', title: '제36조(선출 방법 및 동수 원칙)', body: '총회총대는 목사·장로 동수로 무기명 비밀투표에 의하여 선출하되, 노회장과 서기는 당연직 총대로 우선 선출한다.' },
+      { id: 'R37', cat: '제8장 총회총대', title: '제37조(부총대)', body: '총대 유고 시 승계할 부총대는 총대 투표 차점자 순으로 목사·장로 각 약간 명을 둔다.' },
+      { id: 'R38', cat: '제8장 총회총대', title: '제38조(총회 보고)', body: '총회에 참석한 총대는 총회 결의 사항과 교단 주요 정책을 추계 정기노회에 보고한다.' },
+
+      // 제9장 재 정
+      { id: 'R39', cat: '제9장 재 정', title: '제39조(회계연도 및 재원)', body: '본 회의 회계연도는 추계 정기노회로부터 차기 추계 정기노회 전일까지로 하며, 재원은 지교회 상회비, 헌금, 보조금 및 기타 수입으로 충당한다.' },
+      { id: 'R40', cat: '제9장 재 정', title: '제40조(상회비 책정 기준 및 납부)', body: '1. 지교회의 전년도 경상수입 결산액을 기준으로 다음의 요율에 따라 상회비를 책정한다.\n   - 결산액 1억 원 이상: 4%\n   - 결산액 5천만 원 이상 ~ 1억 원 미만: 3%\n   - 결산액 3천만 원 이상 ~ 5천만 원 미만: 2%\n   - 결산액 3천만 원 미만: 1%\n2. 상회비는 1기(60%)와 2기(40%)로 나누어 지정 기한 내에 납부한다.\n3. 결산액 25,000,000원 초과 교회는 자립교회, 이하 교회는 미자립(자립대상)교회로 구분하여 관리한다.' },
+      { id: 'R41', cat: '제9장 재 정', title: '제41조(예산 및 결산)', body: '재정부는 차기 회기 일반회계 예산안과 당해 회기 결산서(세외출납 포함)를 작성하여 감사위원회의 감사를 거친 후 정기노회의 승인을 받아야 한다.' },
+      { id: 'R42', cat: '제9장 재 정', title: '제42조(세외출납 및 특별기금)', body: '동반목회지원기금, 장학기금, 목회자 긴급구호기금 등 목적성 기금은 세외출납 계정으로 구분 관리하며, 지정 목적 외 전용을 금한다.' },
+
+      // 제10장 유지재단
+      { id: 'R43', cat: '제10장 유지재단', title: '제43조(유지재단의 설치)', body: '본 노회와 산하 지교회의 기본재산을 안전하게 보존·관리하기 위하여 재단법인 대한예수교장로회 영주노회 유지재단을 둔다.' },
+      { id: 'R44', cat: '제10장 유지재단', title: '제44조(재산 편입 및 관리)', body: '산하 지교회의 부동산은 가급적 영주노회 유지재단에 편입·등기함을 원칙으로 하며, 기본재산의 취득·처분·담보 제공은 노회와 유지재단 이사회의 결의를 거쳐야 한다.' },
+      { id: 'R45', cat: '제10장 유지재단', title: '제45조(유지재단 정관)', body: '유지재단의 조직, 임원 구성 및 운영에 관한 세부 사항은 유지재단 정관에 따른다.' },
+
+      // 제11장 영주성서신학원
+      { id: 'R46', cat: '제11장 영주성서신학원', title: '제46조(설치 목적)', body: '본 노회 산하 지교회의 평신도 지도자 양성 및 성경·신학 교육을 위하여 영주성서신학원을 둔다.' },
+      { id: 'R47', cat: '제11장 영주성서신학원', title: '제47조(운영 및 이사회)', body: '영주성서신학원의 원장 및 이사는 노회의 인준을 받아 선임하며, 학사 운영 및 재정 결산은 매 회기 정기노회에 보고한다.' },
+      { id: 'R48', cat: '제11장 영주성서신학원', title: '제48조(학칙)', body: '영주성서신학원의 입학 자격, 교과 과정 및 졸업 요건은 별도 학칙으로 정한다.' },
+
+      // 제12장 사무직원
+      { id: 'R49', cat: '제12장 사무직원', title: '제49조(사무실 및 직원)', body: '본 회의 일상 행정·문서·회계 실무를 원활히 처리하기 위하여 영주노회 사무실을 두고 필요한 유급 사무직원을 임용할 수 있다.' },
+      { id: 'R50', cat: '제12장 사무직원', title: '제50조(임면 및 복무)', body: '사무직원의 임면, 보수, 복무 규정 및 퇴직금에 관한 사항은 임원회의 결의와 별도 직원복무규정에 따른다.' },
+
+      // 제13장 규칙개정 및 준칙
+      { id: 'R51', cat: '제13장 규칙개정 및 준칙', title: '제51조(규칙 개정)', body: '본 규칙을 개정하고자 할 때에는 규칙부의 심의를 거쳐 정기노회에서 출석회원 3분의 2 이상의 찬성으로 의결한다.' },
+      { id: 'R52', cat: '제13장 규칙개정 및 준칙', title: '제52조(준칙 및 시행일)', body: '1. 본 규칙에 명시되지 아니한 사항은 대한예수교장로회 헌법, 총회 규칙 및 통상회의법에 준한다.\n2. 본 규칙은 정기노회에서 통과된 날로부터 시행한다.' },
+
+      // 별첨 시행세칙
+      { id: 'S01', cat: '별첨 시행세칙', title: '재무·여비 세칙 제29조~제31조(여비 및 회의비 기준)', body: '1. 출장 여비: 타시도 현지교통비 30,000원, 도내 20,000원, 숙박비 80,000원, 식비 1식 15,000원.\n2. 회의 여비: 노회 임원회·각 부·위원회 회의 여비는 1인당 30,000원으로 한다.\n3. 언권회원 여비: 언권회원 정기노회 참석 여비는 1인당 50,000원을 노회가 부담한다.' },
+      { id: 'S02', cat: '별첨 시행세칙', title: '고시위원회 운영세칙 제5조~제9조(장로·목사후보생 고시)', body: '1. 장로고시 응시자격: 입교 후 7년 이상 무흠한 자로서 당회 결의와 공동의회 피택(2/3 이상 득표) 및 시찰회 경유를 거친 자.\n2. 목사후보생 고시: 소정의 구비서류와 당회장 추천서를 고시위원회에 제출하여 면접 및 필기 고시에 응시한다.' },
+      { id: 'S03', cat: '별첨 시행세칙', title: '동반목회지원위원회 운영세칙(자립대상교회 지원)', body: '1. 동반목회지원위원회는 노회 산하 자립대상교회(지정 28개처 등) 교역자들의 생활평준화와 목회 안정을 위하여 매월 생활비 보조 및 긴급 수리비를 심의·지원한다.\n2. 지원 대상 교회 및 지원 금액은 시찰회 추천과 위원회 심의를 거쳐 정기노회 및 실행위원회 결의로 확정한다.' },
+      { id: 'S04', cat: '별첨 시행세칙', title: '장학위원회 운영세칙(장학금 지급)', body: '1. 장학위원회는 본 노회 산하 목회자 자녀, 신학대학원생 및 지역 우수 학생을 선발하여 학기별 장학금을 지급한다.\n2. 장학생 선발 기준 및 지급액은 장학위원회 실행위원회에서 정한다.' },
+      { id: 'S05', cat: '별첨 시행세칙', title: '선거관리위원회 선거조례(임원 및 총대 선거)', body: '1. 노회 임원 및 총회총대 선거는 공정한 무기명 비밀투표로 실시한다.\n2. 선거관리위원회는 후보자 등록, 공보 발행, 투·개표 관리 및 선거법 준수 여부를 감독한다.' }
     ];
 
     const CHECKLIST_TEMPLATES = {
@@ -4620,7 +5030,9 @@
         execMinutes: createDefaultExecMinutes(),
         notices: createDefaultNotices(),
         msgLogs: [],
-        rules: JSON.parse(JSON.stringify(DEFAULT_RULES))
+        rules: JSON.parse(JSON.stringify(DEFAULT_RULES)),
+        rulesVersion: RULES_DATA_VERSION,
+        rulesMeta: { revLabel: '제34차 개정 · 2026. 04. 07. · 제85회 기록', isCustom: false }
       };
     }
 
@@ -4656,6 +5068,7 @@
     let curSettleBracket = 'ALL';
     let pendingSettleWorkbook = null;
     let pendingSettleExtracted = [];
+    let curRuleChapter = 'ALL';
     let splashAnimId = null;
     let splashRunning = false;
 
@@ -4775,7 +5188,13 @@
       if (!Array.isArray(d.execMinutes)) d.execMinutes = fallback.execMinutes;
       if (!Array.isArray(d.notices)) d.notices = fallback.notices;
       if (!Array.isArray(d.msgLogs)) d.msgLogs = [];
-      if (!Array.isArray(d.rules) || d.rules.length === 0) d.rules = fallback.rules;
+      if (!Array.isArray(d.rules) || d.rules.length === 0 || (!d.rulesMeta?.isCustom && Number(d.rulesVersion || 0) < RULES_DATA_VERSION)) {
+        d.rules = fallback.rules;
+        d.rulesVersion = RULES_DATA_VERSION;
+        d.rulesMeta = fallback.rulesMeta;
+        pendingSchemaUpgrade = true;
+      }
+      if (!d.rulesMeta) d.rulesMeta = fallback.rulesMeta;
       return d;
     }
 
@@ -5217,158 +5636,156 @@
       }
     }
 
+    function initRulesHeroInteractive() {
+      const hero = document.getElementById('rules-hero');
+      const canvas = document.getElementById('rules-canvas');
+      const spot = document.getElementById('rules-spotlight');
+      if (hero && canvas) {
+        createParticleField(canvas, hero, {
+          count: 28,
+          maxDist: 105,
+          color: '147, 197, 253',
+          spotlightEl: spot,
+          rippleOnClick: true
+        });
+      }
+    }
+
     /* ---------------------------------------------------------
-       7. 3D 입체 그래픽 빌더 (3D 프리즘 막대 & 원근 3D 도넛)
+       7. 모달·로그인 유틸리티 & 3D SVG 차트·카카오톡 연동 헬퍼
     --------------------------------------------------------- */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+
+    function clearLoginInputs() {
+      const idEl = document.getElementById('login-id');
+      const pwEl = document.getElementById('login-pw');
+      const errEl = document.getElementById('login-err');
+      const resetWrap = document.getElementById('login-reset-wrap');
+      if (idEl) idEl.value = '';
+      if (pwEl) {
+        pwEl.value = '';
+        pwEl.type = 'password';
+        pwEl.setAttribute('readonly', 'readonly');
+      }
+      const toggleBtn = document.getElementById('btn-toggle-pw');
+      if (toggleBtn) toggleBtn.textContent = '👁️ 보기';
+      if (errEl) errEl.style.display = 'none';
+      if (resetWrap) resetWrap.style.display = 'none';
+    }
+
+    function openLoginModal() {
+      clearLoginInputs();
+      openModal('login-modal');
+      setTimeout(() => {
+        const idEl = document.getElementById('login-id');
+        if (idEl) idEl.focus();
+      }, 60);
+    }
+
+    window.fillLogin = (id) => {
+      const idEl = document.getElementById('login-id');
+      const pwEl = document.getElementById('login-pw');
+      const errEl = document.getElementById('login-err');
+      if (idEl) idEl.value = id;
+      if (errEl) errEl.style.display = 'none';
+      if (pwEl) {
+        pwEl.removeAttribute('readonly');
+        pwEl.value = '';
+        pwEl.focus();
+      }
+    };
+
     function make3DBarSvg(items, opts = {}) {
-      const W = opts.width || 300;
-      const H = opts.height || 138;
-      const padL = 14, padR = 14, padT = 26, padB = 28;
+      const W = opts.width || 280;
+      const H = opts.height || 124;
+      const barW = opts.barWidth || 26;
+      const dx = 6;
+      const dy = 5;
+      const padT = 24;
+      const padB = 26;
       const chartH = H - padT - padB;
       const maxVal = Math.max(1, ...items.map(i => Number(i.val) || 0));
-      const count = items.length || 1;
-      const slotW = (W - padL - padR) / count;
-      const barW = Math.min(opts.barWidth || 32, slotW * 0.56);
-      const dx = 7, dy = 5;
+      const step = (W - 20) / Math.max(1, items.length);
 
-      const bars = items.map((item, idx) => {
-        const val = Number(item.val) || 0;
-        const h = Math.max(6, Math.round((val / maxVal) * chartH));
-        const x = padL + slotW * idx + (slotW - barW) / 2 - dx / 2;
-        const y = padT + (chartH - h);
-        const cFront = item.color || '#2563eb';
-        const cTop = item.topColor || '#60a5fa';
-        const cSide = item.sideColor || '#1e40af';
-        const tip = String(item.tip || `${item.label}: ${val.toLocaleString()}`).replace(/'/g, '');
-        const clickAttr = item.onClick ? `onclick="${item.onClick}" style="cursor:pointer;"` : 'style="cursor:pointer;"';
-
+      const body = items.map((it, idx) => {
+        const v = Number(it.val) || 0;
+        const h = Math.max(6, Math.round((v / maxVal) * chartH));
+        const x = Math.round(10 + idx * step + (step - barW) / 2);
+        const y = padT + chartH - h;
+        const valText = it.valLabel || v.toLocaleString();
+        const tip = (it.tip || `${it.label}: ${valText}`).replace(/'/g, "\\'");
+        const clickAttr = it.onClick ? `onclick="${it.onClick}" style="cursor:pointer;"` : '';
         return `
           <g ${clickAttr} onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()">
             <ellipse cx="${x + barW / 2 + 2}" cy="${padT + chartH + 4}" rx="${barW * 0.62}" ry="4" fill="rgba(15,23,42,0.1)"/>
-            <rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${cFront}" rx="2"/>
-            <polygon points="${x},${y} ${x + dx},${y - dy} ${x + barW + dx},${y - dy} ${x + barW},${y}" fill="${cTop}"/>
-            <polygon points="${x + barW},${y} ${x + barW + dx},${y - dy} ${x + barW + dx},${y + h - dy} ${x + barW},${y + h}" fill="${cSide}"/>
-            <text x="${x + barW / 2 + dx / 2}" y="${y - dy - 5}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f2147">${item.valLabel ?? val.toLocaleString()}</text>
-            <text x="${x + barW / 2 + 2}" y="${H - 8}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#475569">${item.label}</text>
+            <rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${it.color || '#2563eb'}" rx="2"/>
+            <polygon points="${x},${y} ${x + dx},${y - dy} ${x + barW + dx},${y - dy} ${x + barW},${y}" fill="${it.topColor || '#60a5fa'}"/>
+            <polygon points="${x + barW},${y} ${x + barW + dx},${y - dy} ${x + barW + dx},${y + h - dy} ${x + barW},${y + h}" fill="${it.sideColor || '#1e40af'}"/>
+            <text x="${x + barW / 2 + 2}" y="${y - 7}" text-anchor="middle" font-size="10" font-weight="900" fill="#0f2147">${valText}</text>
+            <text x="${x + barW / 2 + 2}" y="${H - 7}" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">${it.label}</text>
           </g>`;
       }).join('');
-
-      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${bars}</svg>`;
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${body}</svg>`;
     }
 
-    function make3DDonutSvg(slices, opts = {}) {
-      const W = opts.width || 240;
-      const H = opts.height || 156;
-      const cx = W * 0.5;
-      const cy = H * 0.44;
-      const rx = opts.rx || 64;
-      const ry = opts.ry || 38;
-      const depth = opts.depth || 14;
-      const innerRatio = 0.54;
-      const total = slices.reduce((s, x) => s + (Number(x.val) || 0), 0) || 1;
+    function make3DDonutSvg(items, opts = {}) {
+      const W = opts.width || 220;
+      const H = opts.height || 130;
+      const cx = W / 2;
+      const cy = H / 2 - 4;
+      const rx = opts.rx || 56;
+      const ry = opts.ry || 32;
+      const irx = rx * 0.56;
+      const iry = ry * 0.56;
+      const depth = opts.depth || 12;
+      const total = items.reduce((s, x) => s + Math.max(0, Number(x.val) || 0), 0) || 1;
 
-      const arcPt = (ang, rX, rY, yOff = 0) => [
-        cx + Math.cos(ang) * rX,
-        cy + yOff + Math.sin(ang) * rY
-      ];
-
-      let start = -Math.PI / 2;
-      const wallPaths = [];
-      const topPaths = [];
-
-      slices.forEach(sl => {
-        const val = Number(sl.val) || 0;
-        if (val <= 0) return;
-        const sweep = (val / total) * Math.PI * 2;
-        const end = start + sweep;
-        const large = sweep > Math.PI ? 1 : 0;
-
-        const [ox1, oy1] = arcPt(start, rx, ry);
-        const [ox2, oy2] = arcPt(end, rx, ry);
-        const [ix1, iy1] = arcPt(start, rx * innerRatio, ry * innerRatio);
-        const [ix2, iy2] = arcPt(end, rx * innerRatio, ry * innerRatio);
-
-        const tip = String(sl.tip || `${sl.label}: ${val.toLocaleString()} (${((val / total) * 100).toFixed(1)}%)`).replace(/'/g, '');
-
-        // 3D 하단 압출 외벽
-        wallPaths.push(`
-          <path d="M ${ox1} ${oy1} A ${rx} ${ry} 0 ${large} 1 ${ox2} ${oy2} L ${ox2} ${oy2 + depth} A ${rx} ${ry} 0 ${large} 0 ${ox1} ${oy1 + depth} Z"
-                fill="${sl.sideColor || sl.color}" opacity="0.92"/>`);
-
-        // 3D 상단 면
-        topPaths.push(`
-          <path d="M ${ox1} ${oy1} A ${rx} ${ry} 0 ${large} 1 ${ox2} ${oy2} L ${ix2} ${iy2} A ${rx * innerRatio} ${ry * innerRatio} 0 ${large} 0 ${ix1} ${iy1} Z"
-                fill="${sl.color}" stroke="#ffffff" stroke-width="1.4" style="cursor:pointer;"
-                onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()"/>`);
-        start = end;
+      let startAngle = -Math.PI / 2;
+      const slices = items.filter(x => (Number(x.val) || 0) > 0).map(it => {
+        const frac = (Number(it.val) || 0) / total;
+        const angle = Math.min(Math.PI * 1.999, frac * Math.PI * 2);
+        const endAngle = startAngle + angle;
+        const s = { ...it, start: startAngle, end: endAngle, pct: (frac * 100).toFixed(1) };
+        startAngle = endAngle;
+        return s;
       });
 
-      const centerTop = opts.centerTop || '';
-      const centerSub = opts.centerSub || '';
-      const legendHtml = slices.map(sl => {
-        const pct = ((Number(sl.val) / total) * 100).toFixed(1);
-        return `<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.74rem;font-weight:700;color:#334155;">
-          <span style="width:9px;height:9px;border-radius:3px;background:${sl.color};display:inline-block;"></span>
-          ${sl.label} ${pct}%
-        </span>`;
+      const arcPath = (a1, a2, rX, rY, cY, iRX, iRY) => {
+        const x1 = cx + rX * Math.cos(a1), y1 = cY + rY * Math.sin(a1);
+        const x2 = cx + rX * Math.cos(a2), y2 = cY + rY * Math.sin(a2);
+        const ix2 = cx + iRX * Math.cos(a2), iy2 = cY + iRY * Math.sin(a2);
+        const ix1 = cx + iRX * Math.cos(a1), iy1 = cY + iRY * Math.sin(a1);
+        const lg = (a2 - a1) > Math.PI ? 1 : 0;
+        return `M ${x1} ${y1} A ${rX} ${rY} 0 ${lg} 1 ${x2} ${y2} L ${ix2} ${iy2} A ${iRX} ${iRY} 0 ${lg} 0 ${ix1} ${iy1} Z`;
+      };
+
+      const sideLayers = slices.map(s =>
+        `<path d="${arcPath(s.start, s.end, rx, ry, cy + depth, irx, iry)}" fill="${s.sideColor || '#1e3a8a'}" opacity="0.92"/>`
+      ).join('');
+
+      const topLayers = slices.map(s => {
+        const tip = (s.tip || `${s.label}: ${Number(s.val).toLocaleString()} (${s.pct}%)`).replace(/'/g, "\\'");
+        return `<path d="${arcPath(s.start, s.end, rx, ry, cy, irx, iry)}" fill="${s.color || '#2563eb'}" stroke="#ffffff" stroke-width="1.2"
+          onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()"/>`;
       }).join('');
 
       return `
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
-          <ellipse cx="${cx}" cy="${cy + depth + 6}" rx="${rx * 0.98}" ry="${ry * 0.85}" fill="rgba(15,23,42,0.09)"/>
-          ${wallPaths.join('')}
-          ${topPaths.join('')}
-          <ellipse cx="${cx}" cy="${cy + depth * 0.3}" rx="${rx * innerRatio}" ry="${ry * innerRatio}" fill="#f8fbff"/>
-          <text x="${cx}" y="${cy + 1}" text-anchor="middle" font-size="13" font-weight="900" fill="#0f2147">${centerTop}</text>
-          <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">${centerSub}</text>
-        </svg>
-        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin-top:4px;">${legendHtml}</div>`;
-    }
-
-    /* ---------------------------------------------------------
-       8. 전체 렌더링 통합 & 홈 대시보드 (3D 입체 지도 포함)
-    --------------------------------------------------------- */
-    function renderAll() {
-      const d = curData();
-
-      // 회기 선택기 동기화
-      const termSel = document.getElementById('term-select');
-      if (termSel) {
-        termSel.innerHTML = Object.keys(store.terms).map(k =>
-          `<option value="${k}" ${k === store.currentTerm ? 'selected' : ''}>${k}</option>`
-        ).join('');
-      }
-
-      // 헤더 사이트 제목 & 푸터 주소
-      const hdrTitle = document.getElementById('hdr-site-title');
-      if (hdrTitle) hdrTitle.textContent = d.settings.siteTitle || '영주노회 제86회기 행정관리 포털';
-      const footAddr = document.getElementById('footer-addr-text');
-      if (footAddr) footAddr.textContent = d.settings.footerAddr || '';
-
-      // 로그인 상태 표시
-      const roleBadge = document.getElementById('hdr-role-badge');
-      const adminRoleBadge = document.getElementById('admin-cur-role-badge');
-      const logoutBtn = document.getElementById('btn-logout');
-      if (store.currentUser) {
-        const rLabel = ROLE_DEFS[store.currentUser.role]?.label || store.currentUser.role;
-        const txt = `${rLabel} · ${store.currentUser.name}`;
-        if (roleBadge) roleBadge.textContent = txt;
-        if (adminRoleBadge) adminRoleBadge.textContent = `현재 권한: ${rLabel}`;
-        if (logoutBtn) logoutBtn.style.display = 'inline-flex';
-      } else {
-        if (roleBadge) roleBadge.textContent = '비로그인 (열람전용)';
-        if (adminRoleBadge) adminRoleBadge.textContent = '현재 권한: 비로그인 (열람전용)';
-        if (logoutBtn) logoutBtn.style.display = 'none';
-      }
-
-      renderDashboard();
-      renderDirectory();
-      renderElders();
-      renderFinance();
-      renderDocuments();
-      renderMinutes();
-      renderMessaging();
-      renderAdminPage();
+          <ellipse cx="${cx}" cy="${cy + depth + 6}" rx="${rx * 0.96}" ry="${ry * 0.88}" fill="rgba(15,23,42,0.09)"/>
+          ${sideLayers}
+          ${topLayers}
+          <text x="${cx}" y="${cy + 2}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#0f2147">${opts.centerTop || ''}</text>
+          <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">${opts.centerSub || ''}</text>
+        </svg>`;
     }
 
     window.goDirectorySichal = (sichal) => {
@@ -5377,163 +5794,159 @@
       renderDirectory();
     };
 
-    window.openKakaoModal = (source, idx) => {
-      if (!hasPerm('message')) {
-        showToast('카카오톡 발송 권한이 없습니다. 로그인 후 이용해 주세요.', 'error');
-        return;
-      }
-      const d = curData();
-      const item = source === 'officer'
-        ? d.officers[idx]
-        : (source === 'elder' ? d.elders[idx] : d.directory[idx]);
-      if (!item) return;
-      curKakaoTarget = { source, idx, item };
-      const roleLabel = source === 'elder' ? `${item.sichal} · ${item.church}` : item.role;
-      const nameStr = source === 'officer'
-        ? `${item.name} ${item.title}`
-        : item.name;
-      curKakaoRecipients = [{ name: nameStr, church: item.church || '', sichal: item.sichal || roleLabel, mobile: item.mobile || item.tel || '' }];
-      document.getElementById('kk-target-info').textContent = `수신 대상: ${nameStr} (${roleLabel})`;
-      document.getElementById('kk-target-phone').textContent = `연락처: ${item.mobile || item.tel || '번호 미등록'}`;
-      document.getElementById('kk-msg-text').value = `[대한예수교장로회 영주노회]\n${item.name}님, 주님의 평안을 전합니다.\n노회 행정 안내 사항을 전달해 드립니다.`;
-      const linkInput = document.getElementById('kk-openchat-url');
-      const openBtn = document.getElementById('btn-kk-open-link');
-      if (linkInput) linkInput.value = item.openChat || '';
-      if (openBtn) openBtn.style.display = item.openChat ? 'inline-flex' : 'none';
-      openModal('kakao-send-modal');
-    };
-
     window.deleteNoticeItem = (idx) => {
-      if (!hasPerm('doc') && !hasPerm('editPage')) {
-        showToast('공지·공문 삭제 권한이 없습니다.', 'error');
+      if (!hasPerm('doc') && !hasPerm('editPage') && !hasPerm('message')) {
+        showToast('삭제 권한이 없습니다.', 'error');
         return;
       }
-      const n = curData().notices[idx];
-      if (!n) return;
       curData().notices.splice(idx, 1);
-      addAuditLog(`공지·공문 삭제: [${n.cat}] ${n.title}`);
       saveState();
       renderDashboard();
-      showToast('해당 공지·공문이 삭제되었습니다.', 'success');
+      showToast('공지사항이 삭제되었습니다.', 'success');
     };
 
     function renderRegion3DMap() {
       const regions = [
-        { id: '영주', label: '영주 지역', sub: '영주시내·면부 (65개처)', sichal: '영북시찰', total: 9242, baptized: 8011, pct: 55.9, color: '#1e3a8a', badgeBg: '#dbeafe', badgeColor: '#1d4ed8', barGrad: 'linear-gradient(90deg,#1e3a8a,#3b82f6)' },
-        { id: '예천', label: '예천 지역', sub: '예천군 전역 (50개처)', sichal: '예천시찰', total: 2470, baptized: 2141, pct: 14.9, color: '#0284c7', badgeBg: '#e0f2fe', badgeColor: '#0369a1', barGrad: 'linear-gradient(90deg,#0284c7,#38bdf8)' },
-        { id: '봉화', label: '봉화 지역', sub: '봉화군 전역 (45개처)', sichal: '봉화시찰', total: 3414, baptized: 2959, pct: 20.7, color: '#d97706', badgeBg: '#fef3c7', badgeColor: '#b45309', barGrad: 'linear-gradient(90deg,#b45309,#f59e0b)' },
-        { id: '풍기', label: '풍기 지역', sub: '풍기읍 권역 (4개처)', sichal: '영북시찰', total: 1398, baptized: 1212, pct: 8.5, color: '#059669', badgeBg: '#dcfce7', badgeColor: '#047857', barGrad: 'linear-gradient(90deg,#059669,#34d399)' }
+        { name: '영주 권역', sichal: '영남시찰', churches: 36, members: 6840, color: '#2563eb', side: '#1e3a8a', x: 118, y: 88, h: 48 },
+        { name: '풍기·영북', sichal: '영북시찰', churches: 33, members: 4120, color: '#4f46e5', side: '#312e81', x: 64, y: 54, h: 36 },
+        { name: '예천 권역', sichal: '예천시찰', churches: 50, members: 3290, color: '#0284c7', side: '#075985', x: 76, y: 126, h: 30 },
+        { name: '봉화 권역', sichal: '봉화시찰', churches: 45, members: 2274, color: '#059669', side: '#065f46', x: 204, y: 74, h: 24 }
       ];
+      const totalMem = regions.reduce((s, r) => s + r.members, 0);
 
       const mapEl = document.getElementById('svg-3d-region-map');
       if (mapEl) {
+        const pillars = regions.map(r => {
+          const tip = `${r.name} (${r.sichal})\\n소속 교회: ${r.churches}개처 / 교인: ${r.members.toLocaleString()}명`;
+          return `
+            <g style="cursor:pointer;" onclick="goDirectorySichal('${r.sichal}')" onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()">
+              <ellipse cx="${r.x + 12}" cy="${r.y + 6}" rx="18" ry="7" fill="rgba(15,23,42,0.16)"/>
+              <rect x="${r.x}" y="${r.y - r.h}" width="22" height="${r.h}" fill="${r.color}" rx="3"/>
+              <polygon points="${r.x},${r.y - r.h} ${r.x + 7},${r.y - r.h - 6} ${r.x + 29},${r.y - r.h - 6} ${r.x + 22},${r.y - r.h}" fill="#ffffff" opacity="0.45"/>
+              <polygon points="${r.x + 22},${r.y - r.h} ${r.x + 29},${r.y - r.h - 6} ${r.x + 29},${r.y - 6} ${r.x + 22},${r.y}" fill="${r.side}"/>
+              <text x="${r.x + 14}" y="${r.y - r.h - 10}" text-anchor="middle" font-size="10" font-weight="900" fill="#0f2147">${r.members.toLocaleString()}명</text>
+              <text x="${r.x + 14}" y="${r.y + 20}" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">${r.name}</text>
+            </g>`;
+        }).join('');
+
         mapEl.innerHTML = `
-          <svg viewBox="0 0 540 272" style="width:100%;height:auto;display:block;">
-            <defs>
-              <pattern id="grid-bg-3d" width="20" height="20" patternUnits="userSpaceOnUse">
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.7" opacity="0.65"/>
-              </pattern>
-            </defs>
-            <rect width="540" height="272" rx="12" fill="url(#grid-bg-3d)"/>
-
-            <!-- 우측 상단 나침반 -->
-            <g transform="translate(476, 36)">
-              <circle r="17" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
-              <text x="0" y="-10" text-anchor="middle" font-size="8" font-weight="900" fill="#0f2147">N</text>
-              <polygon points="0,-8 3.5,1 -3.5,1" fill="#e11d48"/>
-              <polygon points="0,10 3.5,1 -3.5,1" fill="#64748b"/>
-            </g>
-
-            <!-- 1. 풍기 권역 (좌상단 초록 지형) -->
-            <g style="cursor:pointer;" onclick="goDirectorySichal('영북시찰')"
-               onmousemove="showChartTooltip(event,'풍기 지역 (4개처)\\n전체 교인: 1,398명 (8.5%)\\n세례교인: 1,212명')" onmouseleave="hideChartTooltip()">
-              <polygon points="102,126 190,82 276,118 188,162" fill="#059669" transform="translate(0,11)"/>
-              <polygon points="102,126 190,82 276,118 188,162" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
-              <!-- 3D 사각 프리즘 기둥 -->
-              <rect x="172" y="92" width="22" height="28" fill="#059669"/>
-              <polygon points="172,92 182,86 204,86 194,92" fill="#34d399"/>
-              <polygon points="194,92 204,86 204,114 194,120" fill="#047857"/>
-              <rect x="155" y="61" width="66" height="20" rx="10" fill="#0f2147"/>
-              <text x="188" y="75" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">1,398명</text>
-            </g>
-
-            <!-- 2. 봉화 권역 (우측 골드 지형) -->
-            <g style="cursor:pointer;" onclick="goDirectorySichal('봉화시찰')"
-               onmousemove="showChartTooltip(event,'봉화 지역 (45개처)\\n전체 교인: 3,414명 (20.7%)\\n세례교인: 2,959명')" onmouseleave="hideChartTooltip()">
-              <polygon points="282,116 392,98 486,154 398,214 352,162" fill="#b45309" transform="translate(0,12)"/>
-              <polygon points="282,116 392,98 486,154 398,214 352,162" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-              <!-- 3D 사각 프리즘 기둥 -->
-              <rect x="376" y="106" width="24" height="44" fill="#d97706"/>
-              <polygon points="376,106 386,100 410,100 400,106" fill="#fbbf24"/>
-              <polygon points="400,106 410,100 410,144 400,150" fill="#92400e"/>
-              <rect x="359" y="75" width="68" height="20" rx="10" fill="#0f2147"/>
-              <text x="393" y="89" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">3,414명</text>
-            </g>
-
-            <!-- 3. 영주 권역 (중앙 네이비 지형) -->
-            <g style="cursor:pointer;" onclick="goDirectorySichal('영북시찰')"
-               onmousemove="showChartTooltip(event,'영주 지역 (65개처)\\n전체 교인: 9,242명 (55.9%)\\n세례교인: 8,011명')" onmouseleave="hideChartTooltip()">
-              <polygon points="196,164 282,120 364,162 276,214" fill="#1e3a8a" transform="translate(0,12)"/>
-              <polygon points="196,164 282,120 364,162 276,214" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
-              <!-- 3D 대형 사각 프리즘 기둥 -->
-              <rect x="260" y="64" width="26" height="106" fill="#0f2147"/>
-              <polygon points="260,64 271,57 297,57 286,64" fill="#3b82f6"/>
-              <polygon points="286,64 297,57 297,163 286,170" fill="#091326"/>
-              <rect x="242" y="31" width="72" height="21" rx="10.5" fill="#0f2147"/>
-              <text x="278" y="45.5" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">9,242명</text>
-            </g>
-
-            <!-- 4. 예천 권역 (좌하단 스카이블루 지형) -->
-            <g style="cursor:pointer;" onclick="goDirectorySichal('예천시찰')"
-               onmousemove="showChartTooltip(event,'예천 지역 (50개처)\\n전체 교인: 2,470명 (14.9%)\\n세례교인: 2,141명')" onmouseleave="hideChartTooltip()">
-              <polygon points="58,182 106,144 268,214 186,250 100,226" fill="#0369a1" transform="translate(0,12)"/>
-              <polygon points="58,182 106,144 268,214 186,250 100,226" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
-              <!-- 3D 사각 프리즘 기둥 -->
-              <rect x="132" y="176" width="24" height="34" fill="#0284c7"/>
-              <polygon points="132,176 142,170 166,170 156,176" fill="#38bdf8"/>
-              <polygon points="156,176 166,170 166,204 156,210" fill="#0369a1"/>
-              <rect x="115" y="147" width="68" height="20" rx="10" fill="#0f2147"/>
-              <text x="149" y="161" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">2,470명</text>
-            </g>
-
-            <!-- 최상단 레이어 권역 텍스트 (풍기 포함 4개 권역 모두 가림 없이 선명 표기) -->
-            <g pointer-events="none">
-              <text x="146" y="133" text-anchor="middle" font-size="13" font-weight="900" fill="#065f46">풍기</text>
-              <text x="146" y="146" text-anchor="middle" font-size="10" font-weight="800" fill="#047857">8.5%</text>
-
-              <text x="278" y="191" text-anchor="middle" font-size="13.5" font-weight="900" fill="#0f2147">영주</text>
-              <text x="278" y="205" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8">55.9%</text>
-
-              <text x="415" y="174" text-anchor="middle" font-size="13.5" font-weight="900" fill="#78350f">봉화</text>
-              <text x="415" y="188" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">20.7%</text>
-
-              <text x="180" y="229" text-anchor="middle" font-size="13.5" font-weight="900" fill="#0c4a6e">예천</text>
-              <text x="180" y="243" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0284c7">14.9%</text>
-            </g>
+          <svg viewBox="0 0 300 165" style="width:100%;height:auto;display:block;">
+            <path d="M24,62 L92,26 L186,28 L272,56 L262,118 L184,142 L94,154 L36,124 Z" fill="#dbeafe" stroke="#93c5fd" stroke-width="2"/>
+            <path d="M24,68 L92,32 L186,34 L272,62 L262,124 L184,148 L94,160 L36,130 Z" fill="rgba(37,99,235,0.1)"/>
+            ${pillars}
           </svg>`;
       }
 
       const cardsEl = document.getElementById('region-cards-row');
       if (cardsEl) {
-        cardsEl.innerHTML = regions.map(r => `
-          <div class="region-detail-card" style="border-left-color:${r.color};" onclick="goDirectorySichal('${r.sichal}')">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
-              <div>
-                <div style="font-size:0.95rem;font-weight:900;color:#0f172a;">${r.label}</div>
-                <div style="font-size:0.75rem;color:#64748b;">${r.sub}</div>
+        cardsEl.innerHTML = regions.map(r => {
+          const pct = ((r.members / totalMem) * 100).toFixed(1);
+          return `
+            <div class="region-detail-card" style="border-left-color:${r.color};" onclick="goDirectorySichal('${r.sichal}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:0.9rem;color:#0f2147;">${r.name}</strong>
+                <span style="font-size:0.75rem;font-weight:800;color:${r.color};">${r.churches}개처</span>
               </div>
-              <span style="padding:3px 9px;border-radius:999px;font-size:0.76rem;font-weight:800;background:${r.badgeBg};color:${r.badgeColor};">${r.pct}%</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;">
-              <strong style="font-size:1.18rem;color:#0f2147;">${r.total.toLocaleString()}명</strong>
-              <span style="font-size:0.77rem;color:#475569;font-weight:700;">세례 ${r.baptized.toLocaleString()}명</span>
-            </div>
-            <div class="region-bar-track">
-              <div class="region-bar-fill" style="width:${r.pct}%;background:${r.barGrad};"></div>
-            </div>
-          </div>`).join('');
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;">
+                <strong style="font-size:1.05rem;color:#0f172a;">${r.members.toLocaleString()}명</strong>
+                <span style="font-size:0.76rem;color:#64748b;font-weight:700;">전체의 ${pct}%</span>
+              </div>
+              <div class="region-bar-track"><div class="region-bar-fill" style="width:${pct}%;background:${r.color};"></div></div>
+            </div>`;
+        }).join('');
       }
     }
+
+    function launchKakaoProtocol(url) {
+      try {
+        const a = document.createElement('a');
+        a.href = url;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 300);
+      } catch (e) {}
+    }
+
+    function ensureKakaoSdkReady() {
+      const key = (curData().settings?.kakaoJsKey || '').trim();
+      if (!key || typeof window.Kakao === 'undefined') return false;
+      try {
+        if (!window.Kakao.isInitialized()) window.Kakao.init(key);
+        return window.Kakao.isInitialized();
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function sendViaRelayWebhook({ channel, recipients, subject, templateText }) {
+      const st = curData().settings || {};
+      const url = (st.smsWebhook || '').trim();
+      if (!url) return { ok: false, reason: '중계 웹훅 미설정' };
+      const list = (recipients || []).map(r => ({
+        name: r.name || '',
+        church: r.church || '',
+        sichal: r.sichal || '',
+        mobile: (r.mobile || r.cleanMobile || '').replace(/[^0-9]/g, ''),
+        text: String(templateText || '')
+          .replace(/\{성명\}/g, r.name || '')
+          .replace(/\{교회명\}/g, r.church || '')
+          .replace(/\{시찰\}/g, r.sichal || '')
+      })).filter(r => r.mobile.length >= 10);
+
+      if (!list.length) return { ok: false, reason: '유효한 휴대전화 번호 없음' };
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            provider: st.msgProvider || 'SOLAPI',
+            channel,
+            sender: (st.smsSender || '').replace(/[^0-9]/g, ''),
+            templateCode: st.alimtalkTpl || '',
+            subject,
+            messages: list
+          })
+        });
+        return { ok: true, count: list.length };
+      } catch (err) {
+        return { ok: false, reason: err.message || '네트워크 오류' };
+      }
+    }
+
+    function getGoogleAppsScriptRelayTemplate() {
+      return `// 대한예수교장로회 영주노회 문자·알림톡 무료 중계서버 (Google Apps Script)
+function doPost(e) {
+  var data = JSON.parse(e.postData.contents || '{}');
+  // 여기에 솔라피(Solapi) 또는 알리고(Aligo) API 키를 입력하고 웹 앱(모든 사용자)으로 배포하세요.
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: (data.messages || []).length }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+    }
+
+    window.openKakaoModal = (source, idx) => {
+      const d = curData();
+      let item = null;
+      if (source === 'officer') item = d.officers[idx];
+      else if (source === 'dir') item = d.directory[idx];
+      else if (source === 'elder') item = d.elders[idx];
+      if (!item) return;
+
+      curKakaoTarget = { source, idx, item };
+      const roleLabel = source === 'elder' ? `${item.sichal} · ${item.church}` : (item.role || '');
+      const nameStr = source === 'officer' ? `${item.name} ${item.title}` : item.name;
+      curKakaoRecipients = [{ name: nameStr, church: item.church || '', sichal: item.sichal || roleLabel, mobile: item.mobile || item.tel || '' }];
+
+      document.getElementById('kk-target-info').textContent = `수신 대상: ${nameStr} (${roleLabel})`;
+      document.getElementById('kk-target-phone').textContent = `연락처: ${item.mobile || item.tel || '미등록'}`;
+      document.getElementById('kk-msg-text').value = `[대한예수교장로회 영주노회]\n${nameStr}님, 주님의 평안을 전합니다.\n`;
+      const urlInput = document.getElementById('kk-openchat-url');
+      const openBtn = document.getElementById('btn-kk-open-link');
+      if (urlInput) urlInput.value = item.openChat || '';
+      if (openBtn) openBtn.style.display = item.openChat ? 'inline-flex' : 'none';
+      openModal('kakao-send-modal');
+    };
 
     function renderDashboard() {
       const d = curData();
@@ -8254,46 +8667,41 @@
           return;
         }
 
-        const matchedAccount = findAccountByInput(idRaw);
-        if (!matchedAccount) {
-          showLoginErr(`'${idRaw}' 아이디를 찾을 수 없습니다. 위의 직책 카드를 클릭하여 아이디를 선택해 주세요.`, true);
+        const matched = findAccountByInput(idRaw);
+        if (!matched) {
+          showLoginErr(`등록되지 않은 아이디('${idRaw}')입니다. 상단의 직책 카드를 클릭해 선택해 주세요.`, true);
           return;
         }
-        if (matchedAccount.active === false) {
-          showLoginErr(`'${matchedAccount.name}' 계정은 현재 사용 중지 상태입니다. 최고관리자에게 문의해 주세요.`, false);
+        if (matched.active === false) {
+          showLoginErr('사용 중지된 계정입니다. 최고관리자에게 문의해 주세요.', false);
           return;
         }
-
-        const storedPw = normalizePasswordInput(matchedAccount.pw ?? matchedAccount.password ?? matchedAccount.pwd ?? '');
-        if (!storedPw || storedPw !== pwRaw) {
-          showLoginErr('비밀번호가 일치하지 않습니다. 우측 [👁️ 보기] 버튼으로 입력값을 확인하시거나, 기존 저장 계정과 충돌 시 아래 [🔄 기본 계정·비번 복구]를 눌러주세요.', true);
+        if (normalizePasswordInput(matched.pw) !== pwRaw) {
+          showLoginErr('비밀번호가 일치하지 않습니다. 초기 비밀번호(0051) 또는 변경된 비밀번호를 확인해 주세요.', true);
           return;
         }
-
-        if (errEl) errEl.style.display = 'none';
-        if (resetWrap) resetWrap.style.display = 'none';
 
         store.currentUser = {
-          id: matchedAccount.id,
-          name: matchedAccount.name,
-          role: ROLE_DEFS[matchedAccount.role] ? matchedAccount.role : 'manager'
+          id: matched.id,
+          name: matched.name,
+          role: matched.role
         };
-        addAuditLog(`로그인 성공: ${matchedAccount.name}`);
+        addAuditLog(`로그인 성공: ${matched.name} (${ROLE_DEFS[matched.role]?.label || matched.role})`);
         saveState();
         clearLoginInputs();
         closeModal('login-modal');
         dismissSplashToMain();
         renderAll();
-        showToast(`${matchedAccount.name}님 환영합니다!`, 'success');
+        showToast(`${matched.name}님으로 로그인되었습니다.`, 'success');
       } catch (err) {
-        showLoginErr(`로그인 처리 중 오류가 발생했습니다. 아래 [기본 계정·비번 복구]를 눌러 다시 시도해 주세요. (${err.message})`, true);
+        showLoginErr('로그인 처리 중 오류가 발생했습니다: ' + err.message, true);
       }
     }
 
     function handleNewAccountSubmit(e) {
       e.preventDefault();
       if (!hasPerm('admin')) {
-        showToast('최고관리자만 새 계정을 추가할 수 있습니다.', 'error');
+        showToast('최고관리자만 계정을 추가할 수 있습니다.', 'error');
         return;
       }
       const id = (document.getElementById('na-id')?.value || '').trim();
@@ -8304,41 +8712,41 @@
         showToast('아이디, 비밀번호, 이름을 모두 입력해 주세요.', 'error');
         return;
       }
-      const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, '');
-      if (store.accounts.some(a => norm(a.id) === norm(id))) {
-        showToast('이미 등록된 아이디입니다. 다른 아이디를 입력해 주세요.', 'error');
+      if (store.accounts.some(a => a.id.toLowerCase() === id.toLowerCase())) {
+        showToast('이미 존재하는 아이디입니다.', 'error');
         return;
       }
       store.accounts.push({ id, pw, name, role, active: true });
-      addAuditLog(`새 사용자 계정 추가: ${name} (${id})`);
+      addAuditLog(`계정 추가: ${id} (${name})`);
       saveState();
       e.target.reset();
       renderAdminPage();
-      showToast(`${name} 계정이 추가되었습니다.`, 'success');
+      showToast(`'${id}' 계정이 추가되었습니다.`, 'success');
     }
 
-    window.changeAcctRole = (idx, newRole) => {
+    window.toggleAdminPwReveal = (idx) => {
+      if (!hasPerm('admin')) return;
+      if (revealedAcctIdxSet.has(idx)) revealedAcctIdxSet.delete(idx);
+      else revealedAcctIdxSet.add(idx);
+      renderAdminPage();
+    };
+
+    window.changeAcctRole = (idx, nextRole) => {
       if (!hasPerm('admin')) {
-        showToast('최고관리자만 권한 등급을 변경할 수 있습니다.', 'error');
+        showToast('최고관리자만 직책 권한을 변경할 수 있습니다.', 'error');
         renderAdminPage();
         return;
       }
-      const acct = store.accounts[idx];
-      if (!acct) return;
-      const activeAdmins = store.accounts.filter(a => a.role === 'super_admin' && a.active !== false);
-      if (acct.role === 'super_admin' && newRole !== 'super_admin' && activeAdmins.length <= 1) {
-        showToast('최소 1명의 활성 최고관리자 계정이 유지되어야 합니다.', 'error');
-        renderAdminPage();
-        return;
+      const acc = store.accounts[idx];
+      if (!acc || !ROLE_DEFS[nextRole]) return;
+      acc.role = nextRole;
+      if (store.currentUser && store.currentUser.id === acc.id) {
+        store.currentUser.role = nextRole;
       }
-      acct.role = newRole;
-      if (store.currentUser && store.currentUser.id === acct.id) {
-        store.currentUser.role = newRole;
-      }
-      addAuditLog(`계정 권한 변경: ${acct.name} → ${ROLE_DEFS[newRole]?.label || newRole}`);
+      addAuditLog(`계정 권한 변경: ${acc.id} → ${ROLE_DEFS[nextRole].label}`);
       saveState();
       renderAll();
-      showToast(`${acct.name} 권한이 변경되었습니다.`, 'success');
+      showToast(`${acc.name}님의 권한이 변경되었습니다.`, 'success');
     };
 
     window.changeAcctPw = (idx) => {
@@ -8346,31 +8754,20 @@
         showToast('최고관리자만 비밀번호를 변경할 수 있습니다.', 'error');
         return;
       }
-      const acct = store.accounts[idx];
-      if (!acct) return;
-      const nextPw = window.prompt(`${acct.name} (${acct.id}) 계정의 새 비밀번호를 입력하세요:`, '');
+      const acc = store.accounts[idx];
+      if (!acc) return;
+      const nextPw = window.prompt(`${acc.name} (${acc.id}) 계정의 새 비밀번호를 입력하세요:`, '');
       if (nextPw === null) return;
-      const cleaned = normalizePasswordInput(nextPw);
-      if (!cleaned) {
-        showToast('유효한 비밀번호를 입력해 주세요.', 'error');
+      const cleanPw = normalizePasswordInput(nextPw);
+      if (!cleanPw) {
+        showToast('비밀번호를 비워둘 수 없습니다.', 'error');
         return;
       }
-      acct.pw = cleaned;
-      store.accountsVersion = ACCOUNTS_SCHEMA_VERSION;
-      addAuditLog(`계정 비밀번호 변경: ${acct.name} (${acct.id})`);
+      acc.pw = cleanPw;
+      addAuditLog(`비밀번호 변경: ${acc.id}`);
       saveState();
       renderAdminPage();
-      showToast(`${acct.name} 비밀번호가 변경되었습니다.`, 'success');
-    };
-
-    window.toggleAdminPwReveal = (idx) => {
-      if (!hasPerm('admin')) {
-        showToast('최고관리자 로그인 후 비밀번호를 확인할 수 있습니다.', 'error');
-        return;
-      }
-      if (revealedAcctIdxSet.has(idx)) revealedAcctIdxSet.delete(idx);
-      else revealedAcctIdxSet.add(idx);
-      renderAdminPage();
+      showToast(`${acc.id} 계정의 비밀번호가 변경되었습니다.`, 'success');
     };
 
     window.toggleAcctActive = (idx) => {
@@ -8378,18 +8775,17 @@
         showToast('최고관리자만 계정 상태를 변경할 수 있습니다.', 'error');
         return;
       }
-      const acct = store.accounts[idx];
-      if (!acct) return;
-      const activeAdmins = store.accounts.filter(a => a.role === 'super_admin' && a.active !== false);
-      if (acct.role === 'super_admin' && acct.active && activeAdmins.length <= 1) {
-        showToast('마지막 활성 최고관리자 계정은 중지할 수 없습니다.', 'error');
+      const acc = store.accounts[idx];
+      if (!acc) return;
+      if (acc.id === 'admin') {
+        showToast('기본 최고관리자 계정은 중지할 수 없습니다.', 'error');
         return;
       }
-      acct.active = !acct.active;
-      addAuditLog(`계정 상태 변경: ${acct.name} (${acct.active ? '활성' : '중지'})`);
+      acc.active = !acc.active;
+      addAuditLog(`계정 상태 변경: ${acc.id} (${acc.active ? '활성' : '중지'})`);
       saveState();
       renderAdminPage();
-      showToast(`${acct.name} 계정이 ${acct.active ? '활성화' : '중지'}되었습니다.`, 'success');
+      showToast(`${acc.id} 계정이 ${acc.active ? '활성화' : '중지'}되었습니다.`, 'success');
     };
 
     window.deleteAcct = (idx) => {
@@ -8397,122 +8793,236 @@
         showToast('최고관리자만 계정을 삭제할 수 있습니다.', 'error');
         return;
       }
-      const acct = store.accounts[idx];
-      if (!acct) return;
-      if (acct.id === 'admin' || (store.currentUser && store.currentUser.id === acct.id)) {
-        showToast('기본 최고관리자 또는 현재 로그인 중인 계정은 삭제할 수 없습니다.', 'error');
+      const acc = store.accounts[idx];
+      if (!acc) return;
+      if (acc.id === 'admin') {
+        showToast('기본 최고관리자 계정은 삭제할 수 없습니다.', 'error');
         return;
       }
       store.accounts.splice(idx, 1);
-      addAuditLog(`계정 삭제: ${acct.name} (${acct.id})`);
+      revealedAcctIdxSet.delete(idx);
+      addAuditLog(`계정 삭제: ${acc.id} (${acc.name})`);
       saveState();
       renderAdminPage();
-      showToast(`${acct.name} 계정이 삭제되었습니다.`, 'success');
+      showToast(`${acc.id} 계정이 삭제되었습니다.`, 'success');
+    };
+
+    window.selectRuleChapter = (chap) => {
+      curRuleChapter = chap;
+      renderRulesList();
+      const docPanel = document.getElementById('rules-list-box');
+      if (docPanel && window.innerWidth <= 900) {
+        docPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     };
 
     function renderRulesList() {
-      const all = curData().rules || [];
-      const catSel = document.getElementById('rule-cat-filter');
-      if (catSel) {
-        const prevCat = catSel.value || 'ALL';
-        const cats = [...new Set(all.map(r => r.cat).filter(Boolean))];
-        catSel.innerHTML = `<option value="ALL">전체 (영주노회 규칙·세칙)</option>` +
-          cats.map(c => `<option value="${c}">${c}</option>`).join('');
-        catSel.value = cats.includes(prevCat) ? prevCat : 'ALL';
-      }
-
-      const catF = catSel?.value || 'ALL';
+      const d = curData();
+      const allRules = d.rules || [];
       const rawQ = (document.getElementById('rule-search-input')?.value || '').trim();
       const tokens = rawQ.toLowerCase().split(/\s+/).filter(Boolean);
 
-      const filtered = all.filter(r => {
-        if (catF !== 'ALL' && r.cat !== catF) return false;
-        if (tokens.length > 0) {
-          const hay = `${r.cat} ${r.title} ${r.body}`.toLowerCase();
-          const hayCompact = hay.replace(/\s+/g, '');
-          return tokens.every(tk => hay.includes(tk) || hayCompact.includes(tk.replace(/\s+/g, '')));
-        }
-        return true;
+      document.querySelectorAll('.rule-quick-kw').forEach(btn => {
+        btn.classList.toggle('active', rawQ !== '' && btn.dataset.kw === rawQ);
       });
 
-      const badgeEl = document.getElementById('rule-count-badge');
-      if (badgeEl) badgeEl.textContent = `검색된 조항 ${filtered.length}건 / 전체 ${all.length}건`;
+      const revBadge = document.getElementById('rules-rev-badge');
+      if (revBadge) revBadge.textContent = d.rulesMeta?.revLabel || '제34차 개정 · 2026. 04. 07. · 제85회 기록';
 
-      const escReg = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const highlight = (text) => {
-        let out = String(text || '');
+      const matchesRule = (r) => {
+        if (!tokens.length) return true;
+        const hay = `${r.cat || ''} ${r.title || ''} ${r.body || ''}`.toLowerCase();
+        return tokens.every(tk => hay.includes(tk));
+      };
+
+      const matchedAll = allRules.filter(matchesRule);
+      const chapters = [...new Set(allRules.map(r => r.cat || '기타'))];
+
+      if (curRuleChapter !== 'ALL' && !chapters.includes(curRuleChapter)) {
+        curRuleChapter = 'ALL';
+      }
+
+      const sidebar = document.getElementById('rules-chapter-sidebar');
+      if (sidebar) {
+        const allBtn = `
+          <button type="button" class="rules-chap-btn ${curRuleChapter === 'ALL' ? 'active' : ''}" onclick="selectRuleChapter('ALL')">
+            <span>전체 장 보기</span>
+            <span class="rules-chap-cnt">${matchedAll.length}</span>
+          </button>`;
+        const chapBtns = chapters.map(ch => {
+          const cnt = matchedAll.filter(r => (r.cat || '기타') === ch).length;
+          return `
+            <button type="button" class="rules-chap-btn ${curRuleChapter === ch ? 'active' : ''}" onclick="selectRuleChapter('${ch.replace(/'/g, "\\'")}')">
+              <span>${ch}</span>
+              <span class="rules-chap-cnt">${cnt}</span>
+            </button>`;
+        }).join('');
+        sidebar.innerHTML = allBtn + chapBtns;
+      }
+
+      const visible = curRuleChapter === 'ALL'
+        ? matchedAll
+        : matchedAll.filter(r => (r.cat || '기타') === curRuleChapter);
+
+      const cntBadge = document.getElementById('rule-count-badge');
+      const totBadge = document.getElementById('rule-total-badge');
+      if (cntBadge) cntBadge.textContent = `일치 조문 ${visible.length}건`;
+      if (totBadge) totBadge.textContent = `전체 ${allRules.length}개 조문 (${chapters.length}개 장)`;
+
+      const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      const hl = (txt) => {
+        let out = escHtml(txt);
         tokens.forEach(tk => {
-          if (!tk) return;
-          out = out.replace(new RegExp(`(${escReg(tk)})`, 'gi'), '<mark style="background:#fef08a;padding:0 2px;border-radius:3px;">$1</mark>');
+          const safe = tk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          out = out.replace(new RegExp(`(${safe})`, 'gi'), '<mark class="rules-hl">$1</mark>');
         });
         return out;
       };
 
       const box = document.getElementById('rules-list-box');
       if (!box) return;
-      if (filtered.length === 0) {
-        box.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b;font-weight:700;background:#f8fafc;border-radius:12px;">검색 조건에 일치하는 규정 조항이 없습니다.</div>';
+      if (!visible.length) {
+        box.innerHTML = `<div style="padding:36px 16px;text-align:center;color:#64748b;font-weight:700;">"${escHtml(rawQ)}"에 일치하는 조문이 없습니다. 다른 키워드로 검색하거나 [✕]를 눌러 전체 조문을 확인해 주세요.</div>`;
         return;
       }
-      box.innerHTML = filtered.map(r => `
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:15px 17px;box-shadow:var(--shadow-xs);">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="notice-badge">${r.cat}</span>
-              <strong style="font-size:0.98rem;color:#0f2147;">${highlight(r.title)}</strong>
-            </div>
-            <button type="button" class="btn btn-sm" onclick="copyRuleArticle('${r.id}')">📋 조항 복사</button>
-          </div>
-          <div style="font-size:0.89rem;color:#334155;line-height:1.7;white-space:pre-line;">${highlight(r.body)}</div>
+
+      const grouped = {};
+      visible.forEach(r => {
+        const ch = r.cat || '기타';
+        if (!grouped[ch]) grouped[ch] = [];
+        grouped[ch].push(r);
+      });
+
+      box.innerHTML = Object.entries(grouped).map(([ch, list]) => `
+        <div class="rules-chapter-block">
+          <h3 class="rules-chapter-heading">${hl(ch)}</h3>
+          ${list.map(r => `
+            <article class="rules-article-item">
+              <div class="rules-article-head">
+                <span class="rules-article-pill">${hl(r.title)}</span>
+                <button type="button" class="btn btn-sm" onclick="copyRuleArticle('${r.id}')">📋 조항 복사</button>
+              </div>
+              <div class="rules-article-body">${hl(r.body)}</div>
+            </article>`).join('')}
         </div>`).join('');
     }
 
+    async function handleRulesFileUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!hasPerm('editPage') && !hasPerm('admin')) {
+        showToast('노회규칙 전문 교체는 최고관리자 로그인 후 가능합니다.', 'error');
+        e.target.value = '';
+        return;
+      }
+      try {
+        const ext = file.name.split('.').pop().toLowerCase();
+        let rawText = '';
+        if (ext === 'docx' && typeof mammoth !== 'undefined') {
+          const res = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+          rawText = res.value || '';
+        } else {
+          rawText = await file.text();
+        }
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const parsed = [];
+        let curChap = '제1장 총 칙';
+        let curArt = null;
+
+        lines.forEach(line => {
+          if (/^제\s*\d+\s*장/.test(line) || /^(별첨|부칙|세칙)/.test(line)) {
+            curChap = line;
+            return;
+          }
+          const artMatch = line.match(/^(제\s*\d+\s*조(?:\([^)]*\))?)\s*(.*)$/);
+          if (artMatch) {
+            if (curArt) parsed.push(curArt);
+            curArt = {
+              id: 'RC-' + (parsed.length + 1),
+              cat: curChap,
+              title: artMatch[1].replace(/\s+/g, ''),
+              body: (artMatch[2] || '').trim()
+            };
+          } else if (curArt) {
+            curArt.body = curArt.body ? `${curArt.body}\n${line}` : line;
+          }
+        });
+        if (curArt) parsed.push(curArt);
+
+        if (!parsed.length) {
+          showToast('파일에서 "제N조" 형식의 조문을 찾지 못했습니다.', 'error');
+          return;
+        }
+        curData().rules = parsed;
+        curData().rulesVersion = RULES_DATA_VERSION;
+        curData().rulesMeta = {
+          revLabel: `업로드 반영: ${file.name} (${parsed.length}개 조문)`,
+          isCustom: true
+        };
+        curRuleChapter = 'ALL';
+        addAuditLog(`노회규칙 전문 업로드: ${file.name} (${parsed.length}개 조문)`);
+        saveState();
+        renderRulesList();
+        showToast(`${parsed.length}개 조문이 장·조별로 자동 분석되어 반영되었습니다!`, 'success');
+      } catch (err) {
+        showToast('규칙 파일 분석 오류: ' + err.message, 'error');
+      }
+      e.target.value = '';
+    }
+
     function renderAdminPage() {
+      const badge = document.getElementById('admin-cur-role-badge');
+      if (badge) {
+        badge.textContent = store.currentUser
+          ? `현재 권한: ${ROLE_DEFS[store.currentUser.role]?.label || store.currentUser.role}`
+          : '현재 권한: 비로그인 (열람전용)';
+      }
+
       const rbacBody = document.getElementById('rbac-matrix-tbody');
       if (rbacBody) {
-        const mark = (v) => v ? '<span style="color:#059669;font-weight:900;">⭕ 허용</span>' : '<span style="color:#94a3b8;">❌ 불가</span>';
-        rbacBody.innerHTML = Object.values(ROLE_DEFS).map(r => `
+        const mark = (v) => v ? '<span style="color:#059669;font-weight:900;">✅</span>' : '<span style="color:#cbd5e1;">—</span>';
+        rbacBody.innerHTML = Object.entries(ROLE_DEFS).map(([, def]) => `
           <tr>
-            <td><strong>${r.label}</strong></td>
-            <td style="text-align:center;">${mark(r.perms.view)}</td>
-            <td style="text-align:center;">${mark(r.perms.message)}</td>
-            <td style="text-align:center;">${mark(r.perms.doc)}</td>
-            <td style="text-align:center;">${mark(r.perms.directoryEdit)}</td>
-            <td style="text-align:center;">${mark(r.perms.finance)}</td>
-            <td style="text-align:center;">${mark(r.perms.editPage)}</td>
+            <td><strong>${def.label}</strong></td>
+            <td style="text-align:center;">${mark(def.perms.view)}</td>
+            <td style="text-align:center;">${mark(def.perms.message)}</td>
+            <td style="text-align:center;">${mark(def.perms.doc)}</td>
+            <td style="text-align:center;">${mark(def.perms.directoryEdit)}</td>
+            <td style="text-align:center;">${mark(def.perms.finance)}</td>
+            <td style="text-align:center;">${mark(def.perms.editPage)}</td>
           </tr>`).join('');
       }
 
       const acctBody = document.getElementById('accounts-tbody');
       if (acctBody) {
-        const isSuperAdmin = hasPerm('admin');
-        acctBody.innerHTML = store.accounts.map((a, idx) => {
-          const isShown = isSuperAdmin && revealedAcctIdxSet.has(idx);
-          const pwDisplay = isShown ? `<code style="font-weight:800;color:#1d4ed8;background:#eff6ff;padding:2px 7px;border-radius:6px;">${a.pw}</code>` : '<span style="letter-spacing:2px;color:#64748b;">••••</span>';
+        const isAdmin = hasPerm('admin');
+        acctBody.innerHTML = (store.accounts || []).map((a, idx) => {
+          const revealed = isAdmin && revealedAcctIdxSet.has(idx);
+          const roleOpts = Object.entries(ROLE_DEFS).map(([rk, rv]) =>
+            `<option value="${rk}" ${a.role === rk ? 'selected' : ''}>${rv.label}</option>`
+          ).join('');
           return `
-          <tr>
-            <td><strong>${a.id}</strong></td>
-            <td>${a.name}</td>
-            <td>
-              <select class="select" style="padding:4px 8px;font-size:0.82rem;max-width:150px;" onchange="changeAcctRole(${idx}, this.value)">
-                ${Object.entries(ROLE_DEFS).map(([k, v]) => `<option value="${k}" ${a.role === k ? 'selected' : ''}>${v.label}</option>`).join('')}
-              </select>
-            </td>
-            <td style="white-space:nowrap;">
-              ${pwDisplay}
-              ${isSuperAdmin ? `<button type="button" class="btn btn-sm" style="margin-left:4px;padding:2px 7px;" title="비밀번호 확인" onclick="toggleAdminPwReveal(${idx})">${isShown ? '🙈' : '👁️'}</button>` : ''}
-            </td>
-            <td><span class="notice-badge ${a.active ? '' : 'urgent'}">${a.active ? '활성' : '중지'}</span></td>
-            <td style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm" onclick="changeAcctPw(${idx})">🔑 비번변경</button>
-              <button type="button" class="btn btn-sm" onclick="toggleAcctActive(${idx})">${a.active ? '중지' : '활성화'}</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteAcct(${idx})">삭제</button>
-            </td>
-          </tr>`;
+            <tr>
+              <td><strong>${a.id}</strong></td>
+              <td>${a.name}</td>
+              <td>
+                <select class="select" style="padding:4px 8px;font-size:0.82rem;" ${isAdmin ? '' : 'disabled'} onchange="changeAcctRole(${idx}, this.value)">${roleOpts}</select>
+              </td>
+              <td>
+                <span style="font-family:monospace;">${revealed ? a.pw : '••••'}</span>
+                ${isAdmin ? `<button type="button" class="btn btn-sm" style="margin-left:4px;" onclick="toggleAdminPwReveal(${idx})">${revealed ? '숨김' : '보기'}</button>` : ''}
+              </td>
+              <td><span class="notice-badge ${a.active ? '' : 'urgent'}">${a.active ? '활성' : '중지'}</span></td>
+              <td style="white-space:nowrap;">
+                ${isAdmin ? `
+                  <button type="button" class="btn btn-sm" onclick="changeAcctPw(${idx})">비번변경</button>
+                  <button type="button" class="btn btn-sm" onclick="toggleAcctActive(${idx})">${a.active ? '중지' : '활성'}</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteAcct(${idx})">삭제</button>
+                ` : '<span style="font-size:0.78rem;color:#94a3b8;">최고관리자 전용</span>'}
+              </td>
+            </tr>`;
         }).join('');
       }
-
-      renderRulesList();
 
       const s = curData().settings || {};
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
@@ -8523,238 +9033,64 @@
       setVal('set-kakao-js-key', s.kakaoJsKey);
       setVal('set-msg-provider', s.msgProvider || 'SOLAPI');
       setVal('set-sms-webhook', s.smsWebhook);
-      setVal('set-sms-sender', s.smsSender);
+      setVal('set-sms-sender', s.smsSender || '054-638-0051');
       setVal('set-alimtalk-tpl', s.alimtalkTpl);
 
       const apiBadge = document.getElementById('sms-api-badge');
       if (apiBadge) {
-        const parts = ['PC카톡 활성'];
-        if ((s.kakaoJsKey || '').trim()) parts.push('카카오JS 연결됨');
-        parts.push((s.smsWebhook || '').trim() ? `${s.msgProvider || 'API'} 웹훅 연결됨` : '2단계 웹훅 대기');
-        apiBadge.textContent = parts.join(' · ');
-        apiBadge.style.background = (s.smsWebhook || '').trim() ? '#dcfce7' : '#e0e7ff';
-        apiBadge.style.color = (s.smsWebhook || '').trim() ? '#166534' : '#3730a3';
+        apiBadge.textContent = (s.smsWebhook || '').trim()
+          ? `✅ 1단계 PC카톡 + 2단계 ${s.msgProvider || 'API'} 웹훅 연결됨`
+          : '1단계 PC카톡 활성 · 2단계 웹훅 대기';
       }
 
-      const logBox = document.getElementById('audit-logs-box');
-      if (logBox) {
-        logBox.innerHTML = (store.auditLogs || []).length
+      const auditBox = document.getElementById('audit-logs-box');
+      if (auditBox) {
+        auditBox.innerHTML = (store.auditLogs || []).length
           ? store.auditLogs.map(l => `<div style="padding:5px 6px;border-bottom:1px solid #f1f5f9;"><strong>[${l.time}]</strong> ${l.who} — ${l.action}</div>`).join('')
-          : '<div style="padding:14px;text-align:center;color:#64748b;">기록된 감사 로그가 없습니다.</div>';
+          : '<div style="padding:12px;text-align:center;color:#64748b;">기록된 감사 로그가 없습니다.</div>';
       }
+
+      renderRulesList();
     }
 
-    function launchKakaoProtocol(url = 'kakaotalk://launch') {
-      try {
-        const iframe = document.createElement('iframe');
-        iframe.style.display = 'none';
-        iframe.src = url;
-        document.body.appendChild(iframe);
-        setTimeout(() => iframe.remove(), 1500);
-      } catch (e) {}
-    }
-
-    function ensureKakaoSdkReady() {
-      const key = (curData().settings?.kakaoJsKey || '').trim();
-      if (!key || typeof window.Kakao === 'undefined') return false;
-      try {
-        if (!window.Kakao.isInitialized()) {
-          window.Kakao.init(key);
-        }
-        return window.Kakao.isInitialized();
-      } catch (e) {
-        return false;
+    function renderAll() {
+      const d = curData();
+      const termSel = document.getElementById('term-select');
+      if (termSel) {
+        const keys = Object.keys(store.terms || {});
+        termSel.innerHTML = keys.map(k => `<option value="${k}" ${k === store.currentTerm ? 'selected' : ''}>${k}</option>`).join('');
       }
-    }
 
-    async function sendViaRelayWebhook({ channel, recipients, subject, templateText }) {
-      const st = curData().settings || {};
-      const webhook = (st.smsWebhook || '').trim();
-      if (!webhook) return { ok: false, reason: 'NO_WEBHOOK' };
+      const hdrTitle = document.getElementById('hdr-site-title');
+      if (hdrTitle) hdrTitle.textContent = d.settings?.siteTitle || '영주노회 제86회기 행정관리 포털';
+      const fAddr = document.getElementById('footer-addr-text');
+      if (fAddr && d.settings?.footerAddr) fAddr.textContent = d.settings.footerAddr;
 
-      const messages = recipients
-        .map(r => {
-          const to = String(r.cleanMobile || r.mobile || '').replace(/[^0-9]/g, '');
-          if (to.length < 10) return null;
-          const text = String(templateText || '')
-            .replace(/\{성명\}/g, r.name || '')
-            .replace(/\{교회명\}/g, r.church || '')
-            .replace(/\{시찰\}/g, r.sichal || '');
-          return {
-            to,
-            name: r.name || '',
-            church: r.church || '',
-            text
-          };
-        })
-        .filter(Boolean);
-
-      if (messages.length === 0) return { ok: false, reason: 'NO_RECIPIENTS' };
-
-      try {
-        await fetch(webhook, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            provider: st.msgProvider || 'SOLAPI',
-            channel: channel || 'SMS',
-            sender: (st.smsSender || '054-638-0051').replace(/[^0-9]/g, ''),
-            templateCode: (st.alimtalkTpl || '').trim(),
-            subject: subject || '[대한예수교장로회 영주노회] 행정 안내',
-            messages
-          })
-        });
-        return { ok: true, count: messages.length };
-      } catch (err) {
-        return { ok: false, reason: err.message };
+      const roleBadge = document.getElementById('hdr-role-badge');
+      const logoutBtn = document.getElementById('btn-logout');
+      if (roleBadge) {
+        roleBadge.textContent = store.currentUser
+          ? `${ROLE_DEFS[store.currentUser.role]?.label || ''} · ${store.currentUser.name}`
+          : '비로그인 (열람전용)';
       }
+      if (logoutBtn) logoutBtn.style.display = store.currentUser ? 'inline-flex' : 'none';
+
+      renderDashboard();
+      renderDirectory();
+      renderElders();
+      renderFinance();
+      renderDocuments();
+      renderMinutes();
+      renderMessaging();
+      renderAdminPage();
     }
-
-    function getGoogleAppsScriptRelayTemplate() {
-      return `/**
- * 대한예수교장로회 영주노회 행정포털 - 무료 문자(SMS)·카카오 알림톡 중계 서버 (Google Apps Script)
- * 사용법:
- * 1. https://script.google.com 접속 → [새 프로젝트] 생성 후 아래 코드 전체 붙여넣기
- * 2. 아래 API_KEY, API_SECRET, PFID(카카오채널ID) 값을 본인 솔라피 또는 알리고 값으로 입력
- * 3. 우측 상단 [배포] → [새 배포] → 유형: [웹 앱] → 액세스 권한: [모든 사용자] 선택 후 배포
- * 4. 생성된 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 영주노회 관리자 설정에 입력
- */
-const CONFIG = {
-  // 솔라피(Solapi) 사용 시 입력
-  SOLAPI_API_KEY: '여기에_솔라피_API_KEY',
-  SOLAPI_API_SECRET: '여기에_솔라피_API_SECRET',
-  KAKAO_PFID: '여기에_카카오채널_PFID(알림톡용)',
-  // 알리고(Aligo) 사용 시 입력
-  ALIGO_API_KEY: '여기에_알리고_API_KEY',
-  ALIGO_USER_ID: '여기에_알리고_아이디',
-  ALIGO_SENDER_KEY: '여기에_알리고_카카오센더키(알림톡용)'
-};
-
-function doPost(e) {
-  try {
-    const data = JSON.parse(e.postData.contents || '{}');
-    const provider = data.provider || 'SOLAPI';
-    const channel = data.channel || 'SMS'; // 'SMS' 또는 'ALIMTALK'
-    const sender = data.sender || '0546380051';
-    const messages = data.messages || [];
-
-    if (provider === 'ALIGO') {
-      messages.forEach(function(m) {
-        const isAlim = channel === 'ALIMTALK' && data.templateCode;
-        const url = isAlim
-          ? 'https://kakaoapi.aligo.in/akv10/alimtalk/send/'
-          : 'https://apis.aligo.in/send/';
-        const payload = isAlim ? {
-          apikey: CONFIG.ALIGO_API_KEY,
-          userid: CONFIG.ALIGO_USER_ID,
-          senderkey: CONFIG.ALIGO_SENDER_KEY,
-          tpl_code: data.templateCode,
-          sender: sender,
-          receiver_1: m.to,
-          subject_1: data.subject || '영주노회 안내',
-          message_1: m.text,
-          failover: 'Y',
-          fsubject_1: data.subject || '영주노회 안내',
-          fmessage_1: m.text
-        } : {
-          key: CONFIG.ALIGO_API_KEY,
-          user_id: CONFIG.ALIGO_USER_ID,
-          sender: sender,
-          receiver: m.to,
-          msg: m.text
-        };
-        UrlFetchApp.fetch(url, { method: 'post', payload: payload, muteHttpExceptions: true });
-      });
-    } else {
-      // 솔라피(Solapi) 단건/대량 발송 규격
-      const dateStr = new Date().toISOString();
-      const salt = Utilities.getUuid().replace(/-/g, '');
-      const sigBytes = Utilities.computeHmacSha256Signature(dateStr + salt, CONFIG.SOLAPI_API_SECRET);
-      const signature = sigBytes.map(function(b) { return ('0' + (b & 0xFF).toString(16)).slice(-2); }).join('');
-      const authHeader = 'HMAC-SHA256 apiKey=' + CONFIG.SOLAPI_API_KEY + ', date=' + dateStr + ', salt=' + salt + ', signature=' + signature;
-
-      const body = {
-        messages: messages.map(function(m) {
-          const item = { to: m.to, from: sender, text: m.text };
-          if (channel === 'ALIMTALK' && data.templateCode && CONFIG.KAKAO_PFID) {
-            item.kakaoOptions = { pfId: CONFIG.KAKAO_PFID, templateId: data.templateCode };
-          }
-          return item;
-        })
-      };
-      UrlFetchApp.fetch('https://api.solapi.com/messages/v4/send-many', {
-        method: 'post',
-        contentType: 'application/json',
-        headers: { Authorization: authHeader },
-        payload: JSON.stringify(body),
-        muteHttpExceptions: true
-      });
-    }
-
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, sent: messages.length }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}`;
-    }
-
-    function clearLoginInputs() {
-      const idEl = document.getElementById('login-id');
-      const pwEl = document.getElementById('login-pw');
-      const toggleBtn = document.getElementById('btn-toggle-pw');
-      const errEl = document.getElementById('login-err');
-      const resetWrap = document.getElementById('login-reset-wrap');
-      if (idEl) idEl.value = '';
-      if (pwEl) {
-        pwEl.value = '';
-        pwEl.type = 'password';
-        pwEl.setAttribute('readonly', 'readonly');
-      }
-      if (toggleBtn) toggleBtn.textContent = '👁️ 보기';
-      if (errEl) errEl.style.display = 'none';
-      if (resetWrap) resetWrap.style.display = 'none';
-    }
-
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('open');
-    }
-
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('open');
-    }
-    window.openModal = openModal;
-    window.closeModal = closeModal;
-
-    function openLoginModal() {
-      clearLoginInputs();
-      openModal('login-modal');
-    }
-
-    window.fillLogin = (idVal) => {
-      const idEl = document.getElementById('login-id');
-      const pwEl = document.getElementById('login-pw');
-      const errEl = document.getElementById('login-err');
-      const resetWrap = document.getElementById('login-reset-wrap');
-      if (errEl) errEl.style.display = 'none';
-      if (resetWrap) resetWrap.style.display = 'none';
-      if (idEl) idEl.value = idVal;
-      if (pwEl) {
-        pwEl.removeAttribute('readonly');
-        pwEl.value = '';
-        pwEl.focus();
-      }
-    };
 
     function switchTab(tabName) {
       const targetTab = tabName === 'rules' ? 'admin' : tabName;
       document.querySelectorAll('.nav-tab').forEach(btn => {
-        const isActive = btn.dataset.tab === targetTab;
-        btn.classList.toggle('active', isActive);
-        if (isActive && typeof btn.scrollIntoView === 'function') {
+        const active = btn.dataset.tab === targetTab;
+        btn.classList.toggle('active', active);
+        if (active) {
           btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         }
       });
@@ -8769,7 +9105,10 @@ function doPost(e) {
           p.style.display = p.id === 'adminsub-rules' ? 'block' : 'none';
         });
         renderRulesList();
-        setTimeout(() => document.getElementById('rule-search-input')?.focus(), 80);
+        setTimeout(() => {
+          window.dispatchEvent(new Event('resize'));
+          document.getElementById('rule-search-input')?.focus();
+        }, 80);
       }
     }
     window.switchTab = switchTab;
@@ -10437,21 +10776,41 @@ function doPost(e) {
           document.querySelectorAll('.adminsub-panel').forEach(p => {
             p.style.display = p.id === 'adminsub-' + btn.dataset.adminsub ? 'block' : 'none';
           });
+          if (btn.dataset.adminsub === 'rules') {
+            setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+          }
         });
       });
 
       on('new-account-form', 'submit', handleNewAccountSubmit);
-      on('rule-cat-filter', 'change', renderRulesList);
       on('rule-search-input', 'input', renderRulesList);
-      on('btn-rule-search', 'click', renderRulesList);
       on('btn-rule-reset', 'click', () => {
-        document.getElementById('rule-cat-filter').value = 'ALL';
-        document.getElementById('rule-search-input').value = '';
+        curRuleChapter = 'ALL';
+        const inp = document.getElementById('rule-search-input');
+        if (inp) { inp.value = ''; inp.focus(); }
         renderRulesList();
+      });
+      on('input-rules-file', 'change', handleRulesFileUpload);
+      on('btn-rule-print', 'click', () => {
+        const box = document.getElementById('rules-list-box');
+        if (!box) { window.print(); return; }
+        const kw = (document.getElementById('rule-search-input')?.value || '').trim();
+        printA4Only(`
+          <div class="a4-paper" style="font-family:'Noto Sans KR',sans-serif;">
+            <div>
+              <div class="a4-doc-title" style="font-size:1.5rem;letter-spacing:0.08em;">대한예수교장로회 영주노회 규칙</div>
+              <div style="font-size:0.84rem;color:#475569;margin-bottom:16px;">
+                ${curData().rulesMeta?.revLabel || '영주노회 규칙'}${kw ? ` · 검색어: "${kw}"` : ''}${curRuleChapter !== 'ALL' ? ` · ${curRuleChapter}` : ''}
+              </div>
+              ${box.innerHTML}
+            </div>
+          </div>`);
       });
       document.querySelectorAll('.rule-quick-kw').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.getElementById('rule-search-input').value = btn.dataset.kw;
+          curRuleChapter = 'ALL';
+          const inp = document.getElementById('rule-search-input');
+          if (inp) inp.value = btn.dataset.kw;
           renderRulesList();
         });
       });
@@ -10586,6 +10945,7 @@ function doPost(e) {
       initSplashScreen();
       initHeaderInteractive();
       initMottoBannerInteractive();
+      initRulesHeroInteractive();
       bindEvents();
       renderAll();
       initCloudSync();
