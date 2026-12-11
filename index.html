@@ -1308,6 +1308,15 @@
       border-radius: 12px;
       margin-bottom: 10px;
     }
+    .elder-3d-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 1120px) { .elder-3d-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 720px) { .elder-3d-grid { grid-template-columns: 1fr; } }
     .doc-workspace {
       display: grid;
       grid-template-columns: 360px 1fr;
@@ -1960,6 +1969,60 @@
         </div>
 
         <div id="elder-content-area"></div>
+      </div>
+
+      <!-- 시무 장로주소록 하단: 시찰별 장로 분포도 (3D 입체 그래픽) -->
+      <div class="bento-card" id="elder-3d-distribution-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📊 시찰별 시무장로 분포도 (3D 입체 그래픽 현황)</div>
+            <div class="card-sub">영북·영남·예천·봉화 4개 시찰회 시무장로 인원 · 비율 · 소속 교회 수 입체 비교 (기둥 클릭 시 해당 시찰 필터)</div>
+          </div>
+          <span id="elder-dist-total-badge" class="notice-badge" style="background:#dbeafe;color:#1e3a8a;">전체 0명 · 0개 교회</span>
+        </div>
+
+        <div class="elder-3d-grid">
+          <div class="settlement-chart-card">
+            <div class="sub-chart-title" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>🍩 시찰별 시무장로 비율 (원근 3D 도넛)</span>
+              <span id="elder-donut-top-badge" style="font-size:0.74rem;color:#2563eb;font-weight:800;">4개 시찰 구성비</span>
+            </div>
+            <div id="svg-3d-elder-donut"></div>
+          </div>
+
+          <div class="settlement-chart-card">
+            <div class="sub-chart-title" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>🏛️ 시찰별 시무장로 인원 (3D 프리즘 · 클릭 필터)</span>
+              <span style="font-size:0.72rem;color:#64748b;">기둥 클릭 시 필터 전환</span>
+            </div>
+            <div id="svg-3d-elder-bars"></div>
+          </div>
+
+          <div class="settlement-chart-card">
+            <div class="sub-chart-title" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>🏘️ 시무장로 · 소속 교회 비교 (3D 듀얼)</span>
+              <span style="font-size:0.72rem;color:#64748b;">진한색: 장로 / 연한색: 교회</span>
+            </div>
+            <div id="svg-3d-elder-church-bars"></div>
+          </div>
+        </div>
+
+        <div class="sichal-summary-wrap" style="margin-bottom:0;">
+          <table class="sichal-summary-table">
+            <thead>
+              <tr>
+                <th>소속 시찰</th>
+                <th style="text-align:center;">시무장로 인원</th>
+                <th style="text-align:center;">전체 점유 비율</th>
+                <th style="text-align:center;">소속 교회 수</th>
+                <th style="text-align:center;">교회당 평균 장로</th>
+                <th style="text-align:center;">휴대전화 등록</th>
+                <th style="text-align:center;">빠른 작업</th>
+              </tr>
+            </thead>
+            <tbody id="elder-dist-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -5769,6 +5832,158 @@
               </tbody>
             </table>
           </div>`;
+      }
+
+      renderElderDistribution3D(all, sichals);
+    }
+
+    function renderElderDistribution3D(all, sichals) {
+      const palette = {
+        '영북시찰': { color: '#2563eb', topColor: '#60a5fa', sideColor: '#1e40af', light: '#93c5fd', lightTop: '#dbeafe', lightSide: '#3b82f6' },
+        '영남시찰': { color: '#4f46e5', topColor: '#818cf8', sideColor: '#3730a3', light: '#a5b4fc', lightTop: '#e0e7ff', lightSide: '#6366f1' },
+        '예천시찰': { color: '#0284c7', topColor: '#38bdf8', sideColor: '#0369a1', light: '#7dd3fc', lightTop: '#e0f2fe', lightSide: '#0ea5e9' },
+        '봉화시찰': { color: '#059669', topColor: '#34d399', sideColor: '#047857', light: '#6ee7b7', lightTop: '#d1fae5', lightSide: '#10b981' }
+      };
+
+      const stats = sichals.map(sc => {
+        const sub = all.filter(x => x.sichal === sc.name);
+        const churches = new Set(sub.map(x => x.church).filter(Boolean)).size;
+        const mobileCnt = sub.filter(x => (x.mobile || '').replace(/[^0-9]/g, '').length >= 10).length;
+        const pct = all.length ? ((sub.length / all.length) * 100).toFixed(1) : '0.0';
+        return {
+          name: sc.name,
+          short: sc.name.replace('시찰', ''),
+          count: sub.length,
+          churches,
+          mobileCnt,
+          pct,
+          pal: palette[sc.name] || palette['영북시찰']
+        };
+      });
+
+      const totalChurches = new Set(all.map(x => x.church).filter(Boolean)).size;
+      const totalMobile = all.filter(x => (x.mobile || '').replace(/[^0-9]/g, '').length >= 10).length;
+
+      const totBadge = document.getElementById('elder-dist-total-badge');
+      if (totBadge) totBadge.textContent = `전체 ${all.length}명 · ${totalChurches}개 교회`;
+
+      const topLeader = [...stats].sort((a, b) => b.count - a.count)[0];
+      const donutTop = document.getElementById('elder-donut-top-badge');
+      if (donutTop && topLeader && all.length > 0) {
+        donutTop.textContent = `최다: ${topLeader.short} ${topLeader.count}명 (${topLeader.pct}%)`;
+      }
+
+      // 1. 원근 3D 도넛 차트
+      const donutEl = document.getElementById('svg-3d-elder-donut');
+      if (donutEl) {
+        donutEl.innerHTML = make3DDonutSvg(
+          stats.map(st => ({
+            label: `${st.short}(${st.count}명)`,
+            val: st.count,
+            color: st.pal.color,
+            sideColor: st.pal.sideColor,
+            tip: `${st.name}: ${st.count}명 (${st.pct}%) · 소속 ${st.churches}개 교회`
+          })),
+          { width: 250, height: 156, rx: 64, ry: 37, depth: 15, centerTop: `${all.length}명`, centerSub: '시무장로 합계' }
+        );
+      }
+
+      // 2. 시찰별 시무장로 인원 3D 프리즘 기둥 차트
+      const barEl = document.getElementById('svg-3d-elder-bars');
+      if (barEl) {
+        barEl.innerHTML = make3DBarSvg(
+          stats.map(st => ({
+            label: st.short,
+            val: st.count,
+            valLabel: `${st.count}명`,
+            color: st.pal.color,
+            topColor: st.pal.topColor,
+            sideColor: st.pal.sideColor,
+            tip: `${st.name} 시무장로: ${st.count}명 (${st.pct}%)\\n소속 교회: ${st.churches}개처 (클릭 시 필터)`,
+            onClick: `setElderSichal('${curElderSichal === st.name ? 'ALL' : st.name}')`
+          })),
+          { width: 310, height: 162, barWidth: 32 }
+        );
+      }
+
+      // 3. 시찰별 시무장로 인원 vs 소속 교회 수 3D 듀얼 비교 기둥 차트
+      const dualEl = document.getElementById('svg-3d-elder-church-bars');
+      if (dualEl) {
+        const maxVal = Math.max(1, ...stats.map(st => Math.max(st.count, st.churches)));
+        const W = 320, H = 162, padT = 26, padB = 28, chartH = H - padT - padB;
+        const grpW = (W - 20) / 4;
+        const barsSvg = stats.map((st, idx) => {
+          const bx = 14 + idx * grpW;
+          const bw = 18, dx = 5, dy = 4;
+          const h1 = Math.max(5, Math.round((st.count / maxVal) * chartH));
+          const h2 = Math.max(5, Math.round((st.churches / maxVal) * chartH));
+          const y1 = padT + chartH - h1;
+          const y2 = padT + chartH - h2;
+          const x2 = bx + bw + 7;
+          const tip = `${st.name} 비교\\n시무장로: ${st.count}명 / 소속 교회: ${st.churches}개처`;
+          return `
+            <g style="cursor:pointer;" onclick="setElderSichal('${curElderSichal === st.name ? 'ALL' : st.name}')"
+               onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()">
+              <ellipse cx="${bx + bw + 4}" cy="${padT + chartH + 4}" rx="23" ry="4" fill="rgba(15,23,42,0.09)"/>
+              <rect x="${bx}" y="${y1}" width="${bw}" height="${h1}" fill="${st.pal.color}" rx="2"/>
+              <polygon points="${bx},${y1} ${bx + dx},${y1 - dy} ${bx + bw + dx},${y1 - dy} ${bx + bw},${y1}" fill="${st.pal.topColor}"/>
+              <polygon points="${bx + bw},${y1} ${bx + bw + dx},${y1 - dy} ${bx + bw + dx},${y1 + h1 - dy} ${bx + bw},${y1 + h1}" fill="${st.pal.sideColor}"/>
+              <text x="${bx + bw / 2 + 2}" y="${y1 - 6}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f2147">${st.count}명</text>
+
+              <rect x="${x2}" y="${y2}" width="${bw}" height="${h2}" fill="${st.pal.light}" rx="2"/>
+              <polygon points="${x2},${y2} ${x2 + dx},${y2 - dy} ${x2 + bw + dx},${y2 - dy} ${x2 + bw},${y2}" fill="${st.pal.lightTop}"/>
+              <polygon points="${x2 + bw},${y2} ${x2 + bw + dx},${y2 - dy} ${x2 + bw + dx},${y2 + h2 - dy} ${x2 + bw},${y2 + h2}" fill="${st.pal.lightSide}"/>
+              <text x="${x2 + bw / 2 + 2}" y="${y2 - 6}" text-anchor="middle" font-size="9" font-weight="800" fill="#475569">${st.churches}처</text>
+
+              <text x="${bx + bw + 3}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">${st.short}</text>
+            </g>`;
+        }).join('');
+        dualEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${barsSvg}</svg>`;
+      }
+
+      // 4. 하단 시찰별 시무장로 분포 요약표
+      const tbody = document.getElementById('elder-dist-tbody');
+      if (tbody) {
+        const rowsHtml = stats.map(st => {
+          const avgPerChurch = st.churches ? (st.count / st.churches).toFixed(1) : '0.0';
+          const isSelected = curElderSichal === st.name;
+          return `
+            <tr class="${isSelected ? 'highlight-row' : ''}" style="cursor:pointer;" onclick="setElderSichal('${isSelected ? 'ALL' : st.name}')">
+              <td>
+                <span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${st.pal.color};margin-right:6px;"></span>
+                <strong>${st.name}</strong>
+              </td>
+              <td style="text-align:center;font-weight:900;color:#0f2147;">${st.count}명</td>
+              <td style="text-align:center;">
+                <div style="display:inline-flex;align-items:center;gap:7px;">
+                  <div style="width:104px;height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+                    <div style="width:${st.pct}%;height:100%;background:${st.pal.color};border-radius:999px;"></div>
+                  </div>
+                  <span style="font-size:0.8rem;font-weight:800;color:#1e3a8a;">${st.pct}%</span>
+                </div>
+              </td>
+              <td style="text-align:center;font-weight:700;">${st.churches}개처</td>
+              <td style="text-align:center;color:#475569;">${avgPerChurch}명</td>
+              <td style="text-align:center;color:#059669;font-weight:700;">${st.mobileCnt}명 / ${st.count}명</td>
+              <td style="text-align:center;" onclick="event.stopPropagation();">
+                <button type="button" class="btn btn-kakao btn-sm" onclick="sendElderGroupMsg('${st.name}')">📣 일괄발송</button>
+              </td>
+            </tr>`;
+        }).join('');
+
+        const totalAvg = totalChurches ? (all.length / totalChurches).toFixed(1) : '0.0';
+        tbody.innerHTML = rowsHtml + `
+          <tr class="total-row">
+            <td>전체 합계 (4개 시찰)</td>
+            <td style="text-align:center;">${all.length}명</td>
+            <td style="text-align:center;">100.0%</td>
+            <td style="text-align:center;">${totalChurches}개처</td>
+            <td style="text-align:center;">${totalAvg}명</td>
+            <td style="text-align:center;color:#059669;">${totalMobile}명 / ${all.length}명</td>
+            <td style="text-align:center;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="setElderSichal('ALL')">전체 보기</button>
+            </td>
+          </tr>`;
       }
     }
 
