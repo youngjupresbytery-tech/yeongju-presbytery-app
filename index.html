@@ -1318,6 +1318,39 @@
       font-size: 1.02rem;
       font-weight: 800;
       color: #0f766e;
+      white-space: nowrap;
+    }
+    .dir-tel-cell {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #334155;
+      word-break: break-word;
+    }
+    .dir-email-cell {
+      font-size: 0.86rem;
+      color: #475569;
+      word-break: break-all;
+    }
+    table.data-table.dir-table {
+      table-layout: fixed;
+      min-width: 1100px;
+    }
+    table.data-table.dir-table th,
+    table.data-table.dir-table td {
+      padding: 11px 12px;
+    }
+    table.data-table.dir-table th.col-mobile,
+    table.data-table.dir-table td.col-mobile {
+      padding-right: 22px;
+    }
+    table.data-table.dir-table th.col-tel,
+    table.data-table.dir-table td.col-tel {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    table.data-table.dir-table th.col-email,
+    table.data-table.dir-table td.col-email {
+      padding-left: 14px;
     }
 
     /* 시무 장로주소록 시찰별 요약 카드 */
@@ -6549,7 +6582,10 @@
               <span class="dir-name-lg">${item.name}</span>
               <span class="dir-church-lg" style="margin-left:8px;">${item.church || '-'}</span>
             </div>
-            <div class="dir-phone-lg">📱 ${item.mobile || '-'} &nbsp; ☎️ ${item.tel || '-'}</div>
+            <div class="dir-phone-lg" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;">
+              <span>📱 ${item.mobile || '-'}</span>
+              <span class="dir-tel-cell">☎️ ${item.tel || '-'}</span>
+            </div>
             ${item.email ? `<div style="font-size:0.86rem;color:#475569;">✉️ ${item.email}</div>` : ''}
             <div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed #e2e8f0;">
               ${item.mobile ? `<a href="sms:${item.mobile.replace(/[^0-9]/g, '')}" class="btn btn-sm" style="text-decoration:none;">💬 문자</a>` : ''}
@@ -6580,17 +6616,26 @@
               <button type="button" class="btn btn-kakao btn-sm" onclick="sendDirGroupMsg('${gName}')">📣 ${gName} 일괄발송</button>
             </div>
             <div class="table-wrap">
-              <table class="data-table">
+              <table class="data-table dir-table" style="min-width:860px;">
+                <colgroup>
+                  <col style="width:42px;" />
+                  <col style="width:12%;" />
+                  <col style="width:11%;" />
+                  <col style="width:19%;" />
+                  <col style="width:20%;" />
+                  <col style="width:19%;" />
+                  <col style="width:19%;" />
+                </colgroup>
                 <thead>
                   <tr>
-                    <th style="width:42px;text-align:center;">
+                    <th style="text-align:center;">
                       <input type="checkbox" ${grpAllChecked ? 'checked' : ''} onchange="toggleDirGroupSelect('${gName}', this.checked)" title="${gName} 전체 선택/해제"/>
                     </th>
                     <th>구분</th>
                     <th>성명</th>
                     <th>교회·시무처</th>
-                    <th>휴대전화</th>
-                    <th>일반전화</th>
+                    <th class="col-mobile">휴대전화</th>
+                    <th class="col-tel">일반전화</th>
                     <th>연락·관리</th>
                   </tr>
                 </thead>
@@ -6601,8 +6646,8 @@
                       <td><span class="notice-badge">${item.role}</span></td>
                       <td class="dir-name-lg">${item.name}</td>
                       <td class="dir-church-lg">${item.church || '-'}</td>
-                      <td class="dir-phone-lg">${item.mobile || '-'}</td>
-                      <td>${item.tel || '-'}</td>
+                      <td class="dir-phone-lg col-mobile">${item.mobile || '-'}</td>
+                      <td class="dir-tel-cell col-tel">${item.tel || '-'}</td>
                       <td style="display:flex;gap:5px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-kakao btn-sm" onclick="openKakaoModal('dir', ${origIdx})">💛 카톡</button>
                         <button type="button" class="btn btn-sm" onclick="editDirItem(${origIdx})">수정</button>
@@ -6617,19 +6662,30 @@
         const tblAllChecked = lastFilteredDirIds.length > 0 && lastFilteredDirIds.every(id => selectedDirIds.has(id));
         area.innerHTML = `
           <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table dir-table">
+              <colgroup>
+                <col style="width:4%;" />
+                <col style="width:8.5%;" />
+                <col style="width:9.5%;" />
+                <col style="width:8%;" />
+                <col style="width:12.5%;" />
+                <col style="width:14.5%;" />
+                <col style="width:12%;" />
+                <col style="width:17%;" />
+                <col style="width:14%;" />
+              </colgroup>
               <thead>
                 <tr>
-                  <th style="width:42px;text-align:center;">
+                  <th style="text-align:center;">
                     <input type="checkbox" id="dir-chk-all-table" ${tblAllChecked ? 'checked' : ''} onchange="toggleAllFilteredDir(this.checked)" title="현재 목록 전체 선택/해제"/>
                   </th>
                   <th>시찰</th>
                   <th>구분</th>
                   <th>성명</th>
                   <th>교회 / 시무처</th>
-                  <th>휴대전화</th>
-                  <th>일반전화</th>
-                  <th>이메일</th>
+                  <th class="col-mobile">휴대전화</th>
+                  <th class="col-tel">일반전화</th>
+                  <th class="col-email">이메일</th>
                   <th>연락 / 관리</th>
                 </tr>
               </thead>
@@ -6641,9 +6697,9 @@
                     <td>${item.role}</td>
                     <td class="dir-name-lg">${item.name}</td>
                     <td class="dir-church-lg">${item.church || '-'}</td>
-                    <td class="dir-phone-lg">${item.mobile || '-'}</td>
-                    <td>${item.tel || '-'}</td>
-                    <td style="font-size:0.86rem;color:#475569;">${item.email || '-'}</td>
+                    <td class="dir-phone-lg col-mobile">${item.mobile || '-'}</td>
+                    <td class="dir-tel-cell col-tel">${item.tel || '-'}</td>
+                    <td class="dir-email-cell col-email">${item.email || '-'}</td>
                     <td style="white-space:nowrap;">
                       ${item.mobile ? `<a href="sms:${item.mobile.replace(/[^0-9]/g, '')}" class="btn btn-sm" style="text-decoration:none;">💬</a>` : ''}
                       <button type="button" class="btn btn-kakao btn-sm" onclick="openKakaoModal('dir', ${origIdx})">💛</button>
