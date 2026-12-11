@@ -10,6 +10,7 @@
   <!-- 엑셀(.xlsx/.xls) 및 워드(.docx) 파일 파싱 라이브러리 (오프라인 시에도 앱 UI는 100% 정상 작동) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --font-scale: 1;
@@ -2530,10 +2531,10 @@
   <!-- =========================================================
        애플리케이션 로직 & Firebase 클라우드 실시간 동기화
   ========================================================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <script>
+    const SUPABASE_URL = 'https://xubojcknpykpwxynazak.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1Ym9qY2tucHlrcHd4eW5hemFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzQxODMsImV4cCI6MjExMjUxMDE4M30.S4g5ZSV_enSivp5o8THkKnYFQWonI4aZPVcicBWaPuQ';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     /* ---------------------------------------------------------
        1. 예장통합(PCK) 공식 로고 SVG (초록 두루마리 + 붉은 십자가)
@@ -3254,8 +3255,17 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
       } catch (e) {}
-      if (dbRef && !isRemoteApplying) {
-        setDoc(dbRef, { payload: JSON.stringify(store), updatedAt: Date.now() }).catch(() => {});
+      if (supabaseClient && !isRemoteApplying) {
+        supabaseClient
+          .from('app_state')
+          .upsert({
+            id: 'main',
+            payload: JSON.stringify(store),
+            updated_at: new Date().toISOString()
+          })
+          .then(({ error }) => {
+            if (error) console.error('Supabase 저장 오류:', error.message);
+          });
       }
     }
 
@@ -3270,42 +3280,38 @@
 
     async function initCloudSync() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          setSyncBadge(false, '로컬 자동저장');
-          return;
-        }
-        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        const app = initializeApp(cfg);
-        const auth = getAuth(app);
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        const db = getFirestore(app);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'yeongju-presbytery-86';
-        dbRef = doc(db, 'artifacts', appId, 'public', 'data', 'presbytery_state', 'main');
-        setSyncBadge(true, '클라우드 실시간 동기화');
+        const { data, error } = await supabaseClient
+          .from('app_state')
+          .select('payload')
+          .eq('id', 'main')
+          .maybeSingle();
 
-        onSnapshot(dbRef, (snap) => {
-          if (snap.exists() && snap.data().payload) {
-            try {
-              isRemoteApplying = true;
-              const remote = JSON.parse(snap.data().payload);
-              const keepUser = store.currentUser;
-              if (remote && remote.terms) {
-                store = { ...store, ...remote, currentUser: keepUser };
-                ensureDefaultAccounts();
-                normalizeDirectoryRoles();
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-                renderAll();
-              }
-            } catch (err) {} finally {
-              isRemoteApplying = false;
-            }
+        if (error) throw error;
+
+        if (data && data.payload) {
+          isRemoteApplying = true;
+          const remote = JSON.parse(data.payload);
+          const keepUser = store.currentUser;
+          if (remote && remote.terms) {
+            store = { ...store, ...remote, currentUser: keepUser };
+            ensureDefaultAccounts();
+            normalizeDirectoryRoles();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+            renderAll();
           }
-        });
+          isRemoteApplying = false;
+        } else {
+          await supabaseClient
+            .from('app_state')
+            .upsert({
+              id: 'main',
+              payload: JSON.stringify(store),
+              updated_at: new Date().toISOString()
+            });
+        }
+        setSyncBadge(true, 'Supabase 클라우드 동기화');
       } catch (e) {
+        console.error('Supabase 연결 오류:', e);
         setSyncBadge(false, '로컬 자동저장');
       }
     }
