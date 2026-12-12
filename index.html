@@ -2975,26 +2975,106 @@
       <div id="finsub-ledger" class="finsub-panel" style="display:none;">
       <div class="bento-card" id="fin-ledger-card">
         <div class="card-header">
-          <div class="card-title">📒 노회 회계 전표 입출금 장부</div>
+          <div>
+            <div class="card-title">📒 노회 회계 전표 입출금 장부</div>
+            <div class="card-sub">수입·지출 전표 관리, 계정과목별 필터링, 전표 수정 및 A4 장부 출력</div>
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" id="btn-add-tx" class="btn btn-primary btn-sm">+ 전표 등록</button>
             <button type="button" class="btn btn-emerald btn-sm" onclick="openSmartImportModal('finance')">📥 엑셀·워드·CSV 불러오기</button>
             <button type="button" id="btn-export-tx" class="btn btn-sm">📤 CSV 내보내기</button>
+            <button type="button" id="btn-print-ledger" class="btn btn-sm">🖨️ A4 장부 인쇄</button>
           </div>
         </div>
-        <div class="table-wrap">
+
+        <!-- 입출금 장부 4대 재정 요약 KPI -->
+        <div class="stat-4-row" id="ledger-kpi-row"></div>
+
+        <!-- 구분·계정과목·검색·정렬 실무 툴바 -->
+        <div id="ledger-type-chips" class="chip-row"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
+          <select id="ledger-cat-filter" class="select" style="max-width:200px;">
+            <option value="ALL">계정과목: 전체</option>
+          </select>
+          <input type="text" id="ledger-search" class="input" style="max-width:240px;" placeholder="일자, 계정과목, 적요 검색..." />
+          <select id="ledger-sort" class="select" style="max-width:170px;">
+            <option value="DATE_DESC">정렬: 최신일자순</option>
+            <option value="DATE_ASC">정렬: 오래된순</option>
+            <option value="AMT_DESC">정렬: 금액 높은순</option>
+            <option value="AMT_ASC">정렬: 금액 낮은순</option>
+          </select>
+          <button type="button" id="btn-ledger-reset" class="btn btn-sm" style="display:none;">🔄 필터 초기화</button>
+          <span id="ledger-filter-summary" style="margin-left:auto;font-size:0.84rem;font-weight:800;color:#1e3a8a;"></span>
+        </div>
+
+        <div class="table-wrap" style="max-height:380px;">
           <table class="data-table">
             <thead>
               <tr>
-                <th>일자</th>
-                <th>구분</th>
-                <th>계정과목</th>
+                <th style="width:110px;">일자</th>
+                <th style="width:82px;text-align:center;">구분</th>
+                <th style="width:160px;">계정과목</th>
                 <th>적요 / 내용</th>
-                <th>금액</th>
-                <th>관리</th>
+                <th style="text-align:right;width:145px;">금액</th>
+                <th style="text-align:center;width:125px;">관리</th>
               </tr>
             </thead>
             <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 하단: 항목(계정과목)별 입출금 현황 3D 그래픽 & 집계표 -->
+      <div class="bento-card" id="ledger-analytics-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📊 입출금 장부 항목별 현황 (3D 그래픽 분석)</div>
+            <div class="card-sub">계정과목별 구성비·금액 비교·월별 추이 · 그래프 기둥이나 항목을 클릭하면 위 장부가 즉시 필터링됩니다</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="chip active" data-ledgerchart="ALL">⚖️ 전체 항목</button>
+            <button type="button" class="chip" data-ledgerchart="수입">📥 수입 항목별</button>
+            <button type="button" class="chip" data-ledgerchart="지출">📤 지출 항목별</button>
+          </div>
+        </div>
+
+        <div class="settlement-3d-grid">
+          <div class="settlement-chart-card">
+            <div class="sub-chart-title" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>🍩 항목별 구성비 (3D 도넛)</span>
+              <span id="ledger-donut-badge" style="font-size:0.74rem;color:#2563eb;font-weight:800;"></span>
+            </div>
+            <div id="svg-3d-ledger-donut"></div>
+          </div>
+          <div class="settlement-chart-card">
+            <div class="sub-chart-title" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>🏙️ 항목별 금액 비교 (3D · 클릭 필터)</span>
+              <span style="font-size:0.72rem;color:#64748b;">상위 5개 계정과목</span>
+            </div>
+            <div id="svg-3d-ledger-cat-bars"></div>
+          </div>
+          <div class="settlement-chart-card">
+            <div class="sub-chart-title" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>📅 월별 수입·지출 추이 (3D 듀얼)</span>
+              <span style="font-size:0.72rem;color:#64748b;">초록: 수입 / 빨강: 지출</span>
+            </div>
+            <div id="svg-3d-ledger-monthly"></div>
+          </div>
+        </div>
+
+        <div class="sichal-summary-wrap" style="margin-bottom:0;">
+          <table class="sichal-summary-table">
+            <thead>
+              <tr>
+                <th style="width:90px;text-align:center;">구분</th>
+                <th>계정과목 (항목명)</th>
+                <th style="text-align:center;width:95px;">전표 건수</th>
+                <th style="text-align:right;width:155px;">합계 금액</th>
+                <th style="text-align:center;width:190px;">항목 비중</th>
+                <th style="text-align:center;width:110px;">장부 보기</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-cat-summary-tbody"></tbody>
           </table>
         </div>
       </div>
@@ -3965,30 +4045,46 @@
       </div>
 
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-        <button type="button" id="btn-ex-copy-pipe" class="btn btn-sm" title="추출된 시무장로 명단을 텍스트로 복사합니다 (채팅창에 붙여넣으면 코드에 영구 내장 가능)">
-          📋 추출 명단 텍스트 복사
-        </button>
+        <button type="button" id="btn-ex-copy-pipe" class="btn btn-sm">📋 추출 명단 텍스트 복사</button>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn" onclick="closeModal('elder-xlsx-modal')">취소</button>
-          <button type="button" id="btn-ex-apply" class="btn btn-primary" disabled>✅ 시찰별 분류 완료 · 주소록 일괄 반영</button>
+          <button type="button" id="btn-ex-apply" class="btn btn-primary" disabled>✅ 시찰별 분류 완료 · 일괄 반영</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 7. 회계 전표 등록 모달 -->
+  <!-- 7. 회계 전표 등록/수정 모달 -->
   <div id="tx-modal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title">+ 회계 전표 등록</div>
+        <div class="modal-title" id="tx-modal-title">+ 회계 전표 등록</div>
         <button type="button" class="btn btn-sm" onclick="closeModal('tx-modal')">✕</button>
       </div>
       <form id="tx-form" style="display:flex;flex-direction:column;gap:10px;">
+        <input type="hidden" id="tx-edit-idx" value="-1" />
         <div class="form-grid">
           <div class="form-group"><label class="form-label">일자</label><input type="date" id="tx-date" class="input" required /></div>
           <div class="form-group"><label class="form-label">구분</label><select id="tx-type" class="select"><option value="수입">수입</option><option value="지출">지출</option></select></div>
-          <div class="form-group"><label class="form-label">계정과목</label><input type="text" id="tx-cat" class="input" value="상회비 수입" required /></div>
-          <div class="form-group"><label class="form-label">금액 (원)</label><input type="number" id="tx-amount" class="input" required /></div>
+          <div class="form-group">
+            <label class="form-label">계정과목</label>
+            <input type="text" id="tx-cat" class="input" list="tx-cat-suggestions" value="상회비 수입" required />
+            <datalist id="tx-cat-suggestions">
+              <option value="상회비 수입"></option>
+              <option value="총회헌금 수입"></option>
+              <option value="노회주일헌금"></option>
+              <option value="고시료·수수료"></option>
+              <option value="동반목회지원비"></option>
+              <option value="회의·행정비"></option>
+              <option value="상임부서 사업비"></option>
+              <option value="사무실 운영비"></option>
+              <option value="총회 상회비"></option>
+              <option value="지교회 수리비 보조"></option>
+              <option value="장학금 지급"></option>
+              <option value="긴급구호비"></option>
+            </datalist>
+          </div>
+          <div class="form-group"><label class="form-label">금액 (원)</label><input type="number" id="tx-amount" class="input" min="0" required /></div>
         </div>
         <div class="form-group"><label class="form-label">적요 / 상세 내역</label><input type="text" id="tx-desc" class="input" required /></div>
         <button type="submit" class="btn btn-primary">전표 저장</button>
@@ -5682,6 +5778,9 @@
     let curFinanceSubtab = 'dues';
     let curDuesSichal = 'ALL';
     let curBudgetSection = 'ALL';
+    let curLedgerType = 'ALL';
+    let curLedgerCat = 'ALL';
+    let curLedgerChartMode = 'ALL';
     let pendingBudgetImportRaw = null;
     let pendingBudgetExtracted = [];
     let curRuleChapter = 'ALL';
@@ -6025,6 +6124,1287 @@
     }
 
     /* ---------------------------------------------------------
+       5. 공통 UI 유틸리티 (토스트 · 모달 · 클립보드 · 인쇄 · 툴팁)
+    --------------------------------------------------------- */
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = `toast-msg ${type === 'success' ? 'success' : (type === 'error' ? 'error' : '')}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function copyTextSafe(text) {
+      const val = String(text ?? '');
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+
+    function clearLoginInputs() {
+      const idEl = document.getElementById('login-id');
+      const pwEl = document.getElementById('login-pw');
+      const errEl = document.getElementById('login-err');
+      const rstEl = document.getElementById('login-reset-wrap');
+      if (idEl) idEl.value = '';
+      if (pwEl) {
+        pwEl.value = '';
+        pwEl.type = 'password';
+      }
+      if (errEl) errEl.style.display = 'none';
+      if (rstEl) rstEl.style.display = 'none';
+    }
+
+    function openLoginModal() {
+      clearLoginInputs();
+      openModal('login-modal');
+    }
+    window.openLoginModal = openLoginModal;
+
+    window.fillLogin = (idStr) => {
+      const idEl = document.getElementById('login-id');
+      const pwEl = document.getElementById('login-pw');
+      const errEl = document.getElementById('login-err');
+      if (idEl) idEl.value = idStr;
+      if (errEl) errEl.style.display = 'none';
+      if (pwEl) {
+        pwEl.removeAttribute('readonly');
+        pwEl.value = '';
+        pwEl.focus();
+      }
+    };
+
+    function printA4Only(htmlContent) {
+      const stage = document.getElementById('print-stage');
+      if (!stage) { window.print(); return; }
+      stage.innerHTML = htmlContent;
+      document.body.classList.add('print-a4-only');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove('print-a4-only');
+          stage.innerHTML = '';
+        }, 300);
+      }, 120);
+    }
+
+    window.showChartTooltip = (e, text) => {
+      const tip = document.getElementById('chart-tooltip');
+      if (!tip) return;
+      tip.textContent = String(text || '').replace(/\\n/g, '\n');
+      tip.style.display = 'block';
+      const x = Math.min(window.innerWidth - 220, (e?.clientX || 0) + 14);
+      const y = Math.max(12, (e?.clientY || 0) - 38);
+      tip.style.left = x + 'px';
+      tip.style.top = y + 'px';
+    };
+
+    window.hideChartTooltip = () => {
+      const tip = document.getElementById('chart-tooltip');
+      if (tip) tip.style.display = 'none';
+    };
+
+    /* ---------------------------------------------------------
+       6. 스플래시 인트로 · 인터랙티브 헤더 · 배너 파티클 캔버스
+    --------------------------------------------------------- */
+    function initParticleBanner(containerId, canvasId, spotlightId, count = 26) {
+      const wrap = document.getElementById(containerId);
+      const canvas = document.getElementById(canvasId);
+      const spot = spotlightId ? document.getElementById(spotlightId) : null;
+      if (!wrap || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0;
+      const mouse = { x: -999, y: -999 };
+      const pts = Array.from({ length: count }, () => ({
+        x: Math.random() * 1200,
+        y: Math.random() * 260,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: 1.5 + Math.random() * 1.8
+      }));
+
+      const resize = () => {
+        W = canvas.width = wrap.clientWidth || 800;
+        H = canvas.height = wrap.clientHeight || 160;
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      wrap.addEventListener('mousemove', (e) => {
+        const rect = wrap.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+        if (spot) {
+          spot.style.background = `radial-gradient(340px circle at ${mouse.x}px ${mouse.y}px, rgba(56, 189, 248, 0.24), transparent 70%)`;
+        }
+      });
+      wrap.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
+
+      const tick = () => {
+        if (W > 0 && H > 0) {
+          ctx.clearRect(0, 0, W, H);
+          pts.forEach((p, i) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > W) p.vx *= -1;
+            if (p.y < 0 || p.y > H) p.vy *= -1;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(147, 197, 253, 0.45)';
+            ctx.fill();
+            for (let j = i + 1; j < pts.length; j++) {
+              const q = pts[j];
+              const d = Math.hypot(p.x - q.x, p.y - q.y);
+              if (d < 110) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.strokeStyle = `rgba(147, 197, 253, ${(1 - d / 110) * 0.16})`;
+                ctx.stroke();
+              }
+            }
+          });
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function dismissSplashToMain() {
+      const sp = document.getElementById('splash-screen');
+      if (!sp || sp.classList.contains('hidden')) return;
+      sp.classList.add('leaving');
+      setTimeout(() => {
+        sp.classList.add('hidden');
+        splashRunning = false;
+        if (splashAnimId) cancelAnimationFrame(splashAnimId);
+      }, 520);
+    }
+
+    function initSplashScreen() {
+      const sSlot = document.getElementById('splash-logo-slot');
+      const hSlot = document.getElementById('header-logo-slot');
+      if (sSlot) sSlot.innerHTML = PCK_LOGO_SVG;
+      if (hSlot) hSlot.innerHTML = PCK_LOGO_SVG;
+
+      const startEntry = () => {
+        const pw = document.getElementById('splash-progress-wrap');
+        const pb = document.getElementById('splash-progress-bar');
+        if (pw) pw.classList.add('active');
+        if (pb) pb.style.width = '100%';
+        setTimeout(() => {
+          dismissSplashToMain();
+          if (!store.currentUser) openLoginModal();
+        }, 320);
+      };
+
+      const launcher = document.getElementById('splash-launcher');
+      const startBtn = document.getElementById('splash-start-btn');
+      if (launcher) launcher.addEventListener('click', startEntry);
+      if (startBtn) startBtn.addEventListener('click', startEntry);
+
+      const hdrLogo = document.getElementById('header-logo-trigger');
+      if (hdrLogo) {
+        hdrLogo.addEventListener('click', () => {
+          const sp = document.getElementById('splash-screen');
+          if (sp) {
+            sp.classList.remove('hidden', 'leaving');
+          }
+        });
+      }
+
+      const canvas = document.getElementById('splash-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+        resize();
+        window.addEventListener('resize', resize);
+        const stars = Array.from({ length: 42 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          r: 1.2 + Math.random() * 2.2
+        }));
+        splashRunning = true;
+        const loop = () => {
+          if (!splashRunning) return;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          stars.forEach(s => {
+            s.x = (s.x + s.vx + canvas.width) % canvas.width;
+            s.y = (s.y + s.vy + canvas.height) % canvas.height;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.45)';
+            ctx.fill();
+          });
+          splashAnimId = requestAnimationFrame(loop);
+        };
+        splashAnimId = requestAnimationFrame(loop);
+      }
+    }
+
+    function initHeaderInteractive() { initParticleBanner('app-header', 'header-canvas', 'header-spotlight', 28); }
+    function initMottoBannerInteractive() { initParticleBanner('motto-banner', 'motto-canvas', 'motto-spotlight', 22); }
+    function initRulesHeroInteractive() { initParticleBanner('rules-hero', 'rules-canvas', 'rules-spotlight', 22); }
+
+    /* ---------------------------------------------------------
+       7. 3D 입체 SVG 차트 엔진 (막대 · 도넛 · 지역 분포도)
+    --------------------------------------------------------- */
+    function make3DBarSvg(items, opts = {}) {
+      const W = opts.width || 300;
+      const H = opts.height || 140;
+      const bw = opts.barWidth || 28;
+      const dx = 6, dy = 5;
+      const padT = 24, padB = 26, chartH = H - padT - padB;
+      const maxVal = Math.max(1, ...items.map(x => Number(x.val) || 0));
+      const step = (W - 24) / Math.max(1, items.length);
+
+      const bars = items.map((it, i) => {
+        const val = Number(it.val) || 0;
+        const h = val > 0 ? Math.max(6, Math.round((val / maxVal) * chartH)) : 4;
+        const x = Math.round(12 + i * step + (step - bw) / 2);
+        const y = padT + chartH - h;
+        const c = it.color || '#2563eb';
+        const tc = it.topColor || '#60a5fa';
+        const sc = it.sideColor || '#1e40af';
+        const tip = String(it.tip || `${it.label}: ${it.valLabel || val.toLocaleString()}`).replace(/'/g, "\\'");
+        const clickAttr = it.onClick ? `style="cursor:pointer;" onclick="${it.onClick}"` : '';
+        return `
+          <g ${clickAttr} onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()">
+            <ellipse cx="${x + bw / 2 + 2}" cy="${padT + chartH + 4}" rx="${bw * 0.62}" ry="3.5" fill="rgba(15,23,42,0.09)"/>
+            <rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${c}" rx="2"/>
+            <polygon points="${x},${y} ${x + dx},${y - dy} ${x + bw + dx},${y - dy} ${x + bw},${y}" fill="${tc}"/>
+            <polygon points="${x + bw},${y} ${x + bw + dx},${y - dy} ${x + bw + dx},${y + h - dy} ${x + bw},${y + h}" fill="${sc}"/>
+            <text x="${x + bw / 2 + 2}" y="${y - 7}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f2147">${it.valLabel || val.toLocaleString()}</text>
+            <text x="${x + bw / 2 + 2}" y="${H - 7}" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">${it.label}</text>
+          </g>`;
+      }).join('');
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${bars}</svg>`;
+    }
+
+    function make3DDonutSvg(slices, opts = {}) {
+      const W = opts.width || 240;
+      const H = opts.height || 148;
+      const cx = W / 2, cy = H / 2 - 4;
+      const rx = opts.rx || 62, ry = opts.ry || 36, depth = opts.depth || 14;
+      const irx = rx * 0.54, iry = ry * 0.54;
+      const total = slices.reduce((s, x) => s + Math.max(0, Number(x.val) || 0), 0);
+      if (total <= 0) {
+        return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+          <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#e2e8f0"/>
+          <ellipse cx="${cx}" cy="${cy}" rx="${irx}" ry="${iry}" fill="#f8fafc"/>
+          <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#64748b">데이터 없음</text>
+        </svg>`;
+      }
+
+      let start = -Math.PI / 2;
+      const segs = slices.filter(s => (Number(s.val) || 0) > 0).map(s => {
+        const frac = (Number(s.val) || 0) / total;
+        const end = start + Math.min(Math.PI * 1.999, frac * Math.PI * 2);
+        const seg = { ...s, start, end, pct: (frac * 100).toFixed(1) };
+        start = end;
+        return seg;
+      });
+
+      const arcPath = (a0, a1, rX, rY, iRX, iRY, yOff = 0) => {
+        const lg = (a1 - a0) > Math.PI ? 1 : 0;
+        const x1 = cx + rX * Math.cos(a0), y1 = cy + yOff + rY * Math.sin(a0);
+        const x2 = cx + rX * Math.cos(a1), y2 = cy + yOff + rY * Math.sin(a1);
+        const x3 = cx + iRX * Math.cos(a1), y3 = cy + yOff + iRY * Math.sin(a1);
+        const x4 = cx + iRX * Math.cos(a0), y4 = cy + yOff + iRY * Math.sin(a0);
+        return `M${x1.toFixed(1)},${y1.toFixed(1)} A${rX},${rY} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${iRX},${iRY} 0 ${lg} 0 ${x4.toFixed(1)},${y4.toFixed(1)} Z`;
+      };
+
+      const sideLayers = segs.map(s => `<path d="${arcPath(s.start, s.end, rx, ry, irx, iry, depth)}" fill="${s.sideColor || '#1e3a8a'}" opacity="0.88"/>`).join('');
+      const topLayers = segs.map(s => {
+        const tip = String(s.tip || `${s.label}: ${Number(s.val).toLocaleString()} (${s.pct}%)`).replace(/'/g, "\\'");
+        return `<path d="${arcPath(s.start, s.end, rx, ry, irx, iry, 0)}" fill="${s.color || '#2563eb'}" stroke="#ffffff" stroke-width="1.2"
+          onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()"/>`;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+          <ellipse cx="${cx}" cy="${cy + depth + 6}" rx="${rx * 0.96}" ry="${ry * 0.85}" fill="rgba(15,23,42,0.08)"/>
+          ${sideLayers}
+          ${topLayers}
+          <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="13" font-weight="900" fill="#0f2147">${opts.centerTop || ''}</text>
+          <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">${opts.centerSub || ''}</text>
+        </svg>`;
+    }
+
+    function renderRegion3DMap() {
+      const regions = [
+        { name: '영주(영북·풍기)', sichal: '영북시찰', churches: 33, members: 4820, color: '#2563eb', x: 96, y: 58 },
+        { name: '영주(영남권)', sichal: '영남시찰', churches: 36, members: 5110, color: '#4f46e5', x: 170, y: 112 },
+        { name: '예천 권역', sichal: '예천시찰', churches: 50, members: 3680, color: '#0284c7', x: 64, y: 126 },
+        { name: '봉화 권역', sichal: '봉화시찰', churches: 45, members: 2914, color: '#059669', x: 254, y: 74 }
+      ];
+      const mapEl = document.getElementById('svg-3d-region-map');
+      if (mapEl) {
+        mapEl.innerHTML = `
+          <svg viewBox="0 0 340 185" style="width:100%;height:auto;display:block;">
+            <path d="M24,148 L56,56 L136,24 L292,34 L318,108 L230,158 L108,166 Z" fill="#dbeafe" stroke="#93c5fd" stroke-width="2"/>
+            <path d="M24,154 L108,172 L230,164 L318,114 L318,108 L230,158 L108,166 L24,148 Z" fill="#93c5fd"/>
+            ${regions.map(r => {
+              const h = Math.round((r.members / 5200) * 44) + 14;
+              return `
+                <g style="cursor:pointer;" onclick="curDirSichal='${r.sichal}';switchTab('directory');renderDirectory();"
+                   onmousemove="showChartTooltip(event,'${r.name} (${r.sichal})\\n소속 ${r.churches}개처 · 교인 약 ${r.members.toLocaleString()}명 (클릭 시 이동)')" onmouseleave="hideChartTooltip()">
+                  <ellipse cx="${r.x}" cy="${r.y + 4}" rx="16" ry="6" fill="rgba(15,23,42,0.14)"/>
+                  <rect x="${r.x - 10}" y="${r.y - h}" width="20" height="${h}" fill="${r.color}" rx="3"/>
+                  <text x="${r.x}" y="${r.y - h - 5}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f2147">${r.churches}처</text>
+                  <text x="${r.x}" y="${r.y + 16}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e293b">${r.sichal.replace('시찰', '')}</text>
+                </g>`;
+            }).join('')}
+          </svg>`;
+      }
+      const row = document.getElementById('region-cards-row');
+      if (row) {
+        const totMem = regions.reduce((s, r) => s + r.members, 0);
+        row.innerHTML = regions.map(r => {
+          const pct = ((r.members / totMem) * 100).toFixed(1);
+          return `
+            <div class="region-detail-card" style="border-left-color:${r.color};" onclick="curDirSichal='${r.sichal}';switchTab('directory');renderDirectory();">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:0.88rem;color:#0f2147;">${r.name}</strong>
+                <span style="font-size:0.76rem;font-weight:800;color:${r.color};">${r.churches}개처</span>
+              </div>
+              <div style="font-size:0.8rem;color:#475569;margin-top:3px;">교인 약 <strong>${r.members.toLocaleString()}명</strong> (${pct}%)</div>
+              <div class="region-bar-track"><div class="region-bar-fill" style="width:${pct}%;background:${r.color};"></div></div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    /* ---------------------------------------------------------
+       8. 홈 대시보드 렌더링 · 카카오톡/웹훅 연동 유틸리티
+    --------------------------------------------------------- */
+    window.deleteNoticeItem = (idx) => {
+      if (!hasPerm('doc') && !hasPerm('editPage')) { showToast('공지 삭제 권한이 없습니다.', 'error'); return; }
+      curData().notices.splice(idx, 1);
+      saveState();
+      renderDashboard();
+      showToast('공지·공문이 삭제되었습니다.', 'success');
+    };
+
+    function ensureKakaoSdkReady() {
+      const key = (curData().settings?.kakaoJsKey || '').trim();
+      if (!key || typeof window.Kakao === 'undefined') return false;
+      try {
+        if (!window.Kakao.isInitialized()) window.Kakao.init(key);
+        return window.Kakao.isInitialized();
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function launchKakaoProtocol(url) {
+      try {
+        const a = document.createElement('a');
+        a.href = url;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 300);
+      } catch (e) {}
+    }
+
+    window.openKakaoModal = (source, idx) => {
+      const d = curData();
+      let item = null;
+      if (source === 'officer') item = d.officers[idx];
+      else if (source === 'dir') item = d.directory[idx];
+      else if (source === 'elder') item = d.elders[idx];
+      if (!item) return;
+
+      curKakaoTarget = { source, idx, item };
+      curKakaoRecipients = [item];
+      document.getElementById('kk-target-info').textContent = `수신 대상: ${item.name}${item.title ? ' ' + item.title : ''} (${item.church || item.sichal || '-'})`;
+      document.getElementById('kk-target-phone').textContent = `휴대전화: ${item.mobile || '미등록'}`;
+      document.getElementById('kk-msg-text').value = `[대한예수교장로회 영주노회]\n${item.name}님, 주님의 평안을 전합니다.\n노회 행정 안내 말씀드립니다.`;
+      const urlInput = document.getElementById('kk-openchat-url');
+      const openBtn = document.getElementById('btn-kk-open-link');
+      if (urlInput) urlInput.value = item.openChat || '';
+      if (openBtn) openBtn.style.display = item.openChat ? 'inline-flex' : 'none';
+      openModal('kakao-send-modal');
+    };
+
+    async function sendViaRelayWebhook({ channel, recipients, subject, templateText }) {
+      const st = curData().settings || {};
+      const url = (st.smsWebhook || '').trim();
+      if (!url) return { ok: false, reason: '웹훅 URL 미설정' };
+      try {
+        const list = (recipients || []).map(r => ({
+          to: String(r.mobile || r.cleanMobile || '').replace(/[^0-9]/g, ''),
+          name: r.name || '',
+          text: String(templateText || '')
+            .replace(/\{성명\}/g, r.name || '')
+            .replace(/\{교회명\}/g, r.church || '')
+            .replace(/\{시찰\}/g, r.sichal || '')
+        })).filter(x => x.to.length >= 10);
+        if (!list.length) return { ok: false, reason: '유효한 휴대전화 번호 없음' };
+
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider: st.msgProvider || 'SOLAPI',
+            channel,
+            from: (st.smsSender || '0546380051').replace(/[^0-9]/g, ''),
+            templateCode: st.alimtalkTpl || '',
+            subject,
+            messages: list
+          })
+        });
+        return { ok: true, count: list.length };
+      } catch (err) {
+        return { ok: false, reason: err.message };
+      }
+    }
+
+    function getGoogleAppsScriptRelayTemplate() {
+      return `// Google Apps Script (script.google.com) -> 새 프로젝트에 붙여넣기 후 [웹 앱 배포(모든 사용자)]
+function doPost(e) {
+  var body = JSON.parse(e.postData.contents || '{}');
+  // 여기에 솔라피(Solapi) 또는 알리고(Aligo) API Key와 발송 로직을 연결하세요.
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: (body.messages || []).length }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+    }
+
+    function renderDashboard() {
+      const d = curData();
+      const k = d.kpi;
+      const mottoEl = document.getElementById('dash-motto-text');
+      const verseEl = document.getElementById('dash-motto-verse');
+      if (mottoEl) mottoEl.textContent = d.settings?.motto || '“생명의 하나님, 우리를 하나 되게 하소서”';
+      if (verseEl) verseEl.textContent = d.settings?.verse || '신명기 30:19-20 · 에베소서 4:1-6';
+
+      // 1. 소속 교회 3D 막대
+      const chEl = document.getElementById('svg-3d-churches');
+      if (chEl) {
+        chEl.innerHTML = make3DBarSvg([
+          { label: '영북', val: 33, valLabel: '33처', color: '#2563eb', topColor: '#60a5fa', sideColor: '#1e40af', onClick: "curDirSichal='영북시찰';switchTab('directory');renderDirectory();" },
+          { label: '영남', val: 36, valLabel: '36처', color: '#4f46e5', topColor: '#818cf8', sideColor: '#3730a3', onClick: "curDirSichal='영남시찰';switchTab('directory');renderDirectory();" },
+          { label: '예천', val: 50, valLabel: '50처', color: '#0284c7', topColor: '#38bdf8', sideColor: '#0369a1', onClick: "curDirSichal='예천시찰';switchTab('directory');renderDirectory();" },
+          { label: '봉화', val: 45, valLabel: '45처', color: '#059669', topColor: '#34d399', sideColor: '#047857', onClick: "curDirSichal='봉화시찰';switchTab('directory');renderDirectory();" }
+        ], { width: 260, height: 122, barWidth: 24 });
+      }
+
+      // 2. 목사·장로 현황
+      const clergyTotal = (k.pastorActive || 0) + (k.pastorRetire || 0) + (k.pastorUnassigned || 0) + (k.elderActive || 0) + (k.elderRetire || 0);
+      const clTotEl = document.getElementById('kpi-clergy-total');
+      if (clTotEl) clTotEl.textContent = `${clergyTotal.toLocaleString()}명`;
+      const clSubEl = document.getElementById('kpi-clergy-sub');
+      if (clSubEl) clSubEl.textContent = `시무·은퇴 구분 (무임 ${k.pastorUnassigned || 0}명 포함)`;
+      const clSvg = document.getElementById('svg-3d-clergy');
+      if (clSvg) {
+        clSvg.innerHTML = make3DBarSvg([
+          { label: '시무목사', val: k.pastorActive, color: '#2563eb', topColor: '#60a5fa', sideColor: '#1e40af' },
+          { label: '은퇴목사', val: k.pastorRetire, color: '#64748b', topColor: '#94a3b8', sideColor: '#475569' },
+          { label: '시무장로', val: k.elderActive, color: '#059669', topColor: '#34d399', sideColor: '#047857' },
+          { label: '은퇴장로', val: k.elderRetire, color: '#d97706', topColor: '#fbbf24', sideColor: '#b45309' }
+        ], { width: 260, height: 122, barWidth: 22 });
+      }
+      const clPills = document.getElementById('kpi-clergy-pills');
+      if (clPills) {
+        clPills.innerHTML = `
+          <div class="kpi-mini-pill"><span>목사(시무)</span><strong>${k.pastorActive}명</strong></div>
+          <div class="kpi-mini-pill"><span>목사(은퇴)</span><strong>${k.pastorRetire}명</strong></div>
+          <div class="kpi-mini-pill"><span>장로(시무)</span><strong>${k.elderActive}명</strong></div>
+          <div class="kpi-mini-pill"><span>장로(은퇴)</span><strong>${k.elderRetire}명</strong></div>`;
+      }
+
+      // 3. 예산안 3D 도넛
+      const bgSvg = document.getElementById('svg-3d-budget');
+      if (bgSvg) {
+        bgSvg.innerHTML = make3DDonutSvg([
+          { label: '사업비', val: 43.7, color: '#2563eb', sideColor: '#1e40af' },
+          { label: '운영비', val: 31.0, color: '#4f46e5', sideColor: '#3730a3' },
+          { label: '보조금', val: 20.3, color: '#059669', sideColor: '#047857' },
+          { label: '예비비', val: 5.0, color: '#d97706', sideColor: '#b45309' }
+        ], { width: 230, height: 122, rx: 56, ry: 30, depth: 12, centerTop: '5.19억', centerSub: '일반회계' });
+      }
+
+      // 4. 상회비 납입 현황
+      const dues = d.dues || [];
+      const tFee = dues.reduce((s, x) => s + (Number(x.fee) || 0), 0);
+      const tPaid = dues.reduce((s, x) => s + (Number(x.paid) || 0), 0);
+      const tGa = dues.reduce((s, x) => s + (Number(x.ga) || 0), 0);
+      const unpaid = Math.max(0, tFee - tPaid);
+      const pct = tFee > 0 ? ((tPaid / tFee) * 100).toFixed(1) : '0.0';
+      const drEl = document.getElementById('kpi-dues-rate');
+      if (drEl) drEl.textContent = `${pct}%`;
+      const dsEl = document.getElementById('kpi-dues-sub');
+      if (dsEl) dsEl.textContent = `납입 ${Math.round(tPaid / 1000).toLocaleString()}천 / 책정 ${Math.round(tFee / 1000).toLocaleString()}천`;
+      const duEl = document.getElementById('kpi-dues-unpaid');
+      if (duEl) duEl.textContent = `${Math.round(unpaid / 1000).toLocaleString()}천`;
+      const gaEl = document.getElementById('kpi-ga-offering');
+      if (gaEl) gaEl.textContent = `${Math.round(tGa / 1000).toLocaleString()}천`;
+      const duSvg = document.getElementById('svg-3d-dues');
+      if (duSvg) {
+        duSvg.innerHTML = make3DDonutSvg([
+          { label: '납입액', val: tPaid, color: '#059669', sideColor: '#047857' },
+          { label: '미납잔액', val: unpaid, color: '#e2e8f0', sideColor: '#94a3b8' }
+        ], { width: 230, height: 122, rx: 56, ry: 30, depth: 12, centerTop: `${pct}%`, centerSub: '납입률' });
+      }
+
+      // 5. 제86회기 임원 9명
+      const offGrid = document.getElementById('officers-grid');
+      if (offGrid) {
+        offGrid.innerHTML = (d.officers || []).map((o, idx) => `
+          <div class="officer-card">
+            <div class="officer-head">
+              <div class="officer-identity">
+                <span class="officer-role-badge ${o.role === '노회장' ? 'mod' : ''}">${o.role}</span>
+                <span class="officer-name">${o.name}</span>
+                <span class="officer-title">${o.title}</span>
+              </div>
+              <span class="officer-church">${o.church}</span>
+            </div>
+            <div class="officer-bottom">
+              <div class="officer-contact">
+                <span>📱 <strong>${o.mobile || '-'}</strong></span>
+                ${o.tel ? `<span>☎️ ${o.tel}</span>` : ''}
+              </div>
+              <div class="officer-actions">
+                ${o.mobile ? `<a href="sms:${o.mobile.replace(/[^0-9]/g, '')}" class="btn btn-xs" style="text-decoration:none;">💬</a>` : ''}
+                <button type="button" class="btn btn-kakao btn-xs" onclick="openKakaoModal('officer', ${idx})">💛</button>
+                <button type="button" class="btn btn-xs" onclick="promptOfficerContact(${idx})" title="연락처 수정">✏️</button>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+
+      // 6. 교세통계 & 지역별 3D 분포도
+      const stTiles = document.getElementById('stat-4-tiles');
+      if (stTiles) {
+        stTiles.innerHTML = `
+          <div class="stat-mini-box"><div class="lbl">전체 교인</div><div class="num">${(k.memTotal || 0).toLocaleString()}</div><div class="sub">164개처 통합</div></div>
+          <div class="stat-mini-box"><div class="lbl">세례(입교)</div><div class="num">${(k.memBaptized || 0).toLocaleString()}</div><div class="sub">${k.memTotal ? ((k.memBaptized / k.memTotal) * 100).toFixed(1) : 0}%</div></div>
+          <div class="stat-mini-box"><div class="lbl">주일장년 출석</div><div class="num">${(k.memAttend || 0).toLocaleString()}</div><div class="sub">평균 출석</div></div>
+          <div class="stat-mini-box"><div class="lbl">시무 제직</div><div class="num">${(k.deaconsTotal || 5264).toLocaleString()}</div><div class="sub">장로·안집·권사</div></div>`;
+      }
+      const agesEl = document.getElementById('svg-3d-ages');
+      if (agesEl) {
+        agesEl.innerHTML = make3DBarSvg([
+          { label: '유초등', val: 1120, color: '#38bdf8', topColor: '#7dd3fc', sideColor: '#0284c7' },
+          { label: '중고청', val: 1480, color: '#6366f1', topColor: '#a5b4fc', sideColor: '#4338ca' },
+          { label: '청장년', val: 5840, color: '#2563eb', topColor: '#60a5fa', sideColor: '#1e40af' },
+          { label: '실버', val: 8084, color: '#059669', topColor: '#34d399', sideColor: '#047857' }
+        ], { width: 250, height: 132, barWidth: 24 });
+      }
+      const deaEl = document.getElementById('svg-3d-deacons');
+      if (deaEl) {
+        deaEl.innerHTML = make3DDonutSvg([
+          { label: '시무장로', val: k.elderActive || 261, color: '#0f2147', sideColor: '#091326' },
+          { label: '안수집사', val: 1420, color: '#2563eb', sideColor: '#1e40af' },
+          { label: '권사', val: 3583, color: '#059669', sideColor: '#047857' }
+        ], { width: 210, height: 132, rx: 52, ry: 28, depth: 12, centerTop: '5,264', centerSub: '시무제직' });
+      }
+      renderRegion3DMap();
+
+      // 7. 최근 공지·공문·부고
+      const nList = document.getElementById('notice-list');
+      if (nList) {
+        nList.innerHTML = (d.notices || []).map((n, idx) => `
+          <div class="notice-item" onclick="openNoticeView(${idx})">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="notice-badge ${n.cat === '부고' || n.cat === '긴급' ? 'urgent' : ''}">${n.cat}</span>
+              <strong style="color:#0f2147;">${n.title}</strong>
+            </div>
+            <div style="font-size:0.8rem;color:#64748b;">${n.sender} · ${n.date}</div>
+          </div>`).join('') || '<div style="padding:18px;text-align:center;color:#64748b;">등록된 공지사항이 없습니다.</div>';
+      }
+    }
+
+    /* ---------------------------------------------------------
+       9. 교회·교역자 주소록 (상단 시찰별 교회 3D 그래픽·명단 + 본문)
+    --------------------------------------------------------- */
+    window.setDirSichal = (s) => {
+      curDirSichal = s;
+      renderDirectory();
+    };
+
+    window.selectDirRosterChurch = (sichalName, churchName) => {
+      curDirSichal = sichalName;
+      const inp = document.getElementById('dir-search');
+      if (inp) inp.value = churchName;
+      renderDirectory();
+      const area = document.getElementById('dir-content-area');
+      if (area) area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    window.toggleDirSelect = (id, checked) => {
+      if (checked) selectedDirIds.add(id);
+      else selectedDirIds.delete(id);
+      updateDirSelectionBar();
+    };
+
+    window.toggleAllFilteredDir = (checked) => {
+      lastFilteredDirIds.forEach(id => {
+        if (checked) selectedDirIds.add(id);
+        else selectedDirIds.delete(id);
+      });
+      renderDirectory();
+    };
+
+    window.editDirItem = (idx) => {
+      if (!hasPerm('directoryEdit')) { showToast('주소록 수정 권한이 없습니다.', 'error'); return; }
+      const item = curData().directory[idx];
+      if (!item) return;
+      document.getElementById('dir-modal-title').textContent = '✏️ 교역자·교회 정보 수정';
+      document.getElementById('dm-idx').value = String(idx);
+      document.getElementById('dm-sichal').value = item.sichal || '영북시찰';
+      document.getElementById('dm-role').value = item.role || '목사';
+      document.getElementById('dm-name').value = item.name || '';
+      document.getElementById('dm-church').value = item.church || '';
+      document.getElementById('dm-mobile').value = item.mobile || '';
+      document.getElementById('dm-tel').value = item.tel || '';
+      document.getElementById('dm-email').value = item.email || '';
+      openModal('dir-modal');
+    };
+
+    window.deleteDirItem = (idx) => {
+      if (!hasPerm('directoryEdit')) { showToast('주소록 삭제 권한이 없습니다.', 'error'); return; }
+      const item = curData().directory[idx];
+      if (!item) return;
+      selectedDirIds.delete(item.id);
+      curData().directory.splice(idx, 1);
+      addAuditLog(`주소록 삭제: ${item.name} (${item.church})`);
+      saveState();
+      renderDirectory();
+      showToast(`${item.name} 항목이 삭제되었습니다.`, 'success');
+    };
+
+    function updateDirSelectionBar() {
+      const all = curData().directory || [];
+      const selItems = all.filter(x => selectedDirIds.has(x.id));
+      const mobCnt = selItems.filter(x => (x.mobile || '').replace(/[^0-9]/g, '').length >= 10).length;
+      const badge = document.getElementById('dir-selected-badge');
+      if (badge) badge.textContent = `선택됨: ${selItems.length}명 (휴대전화 보유 ${mobCnt}명)`;
+      const selBtn = document.getElementById('btn-dir-select-filtered');
+      if (selBtn) selBtn.textContent = `☑️ 현재 목록 전체선택 (${lastFilteredDirIds.length}명)`;
+    }
+
+    function renderDirectoryChurchOverview(all) {
+      const sichals = [
+        { name: '영북시찰', short: '영북', color: '#2563eb', top: '#60a5fa', side: '#1e40af' },
+        { name: '영남시찰', short: '영남', color: '#4f46e5', top: '#818cf8', side: '#3730a3' },
+        { name: '예천시찰', short: '예천', color: '#0284c7', top: '#38bdf8', side: '#0369a1' },
+        { name: '봉화시찰', short: '봉화', color: '#059669', top: '#34d399', side: '#047857' }
+      ];
+      const curQ = (document.getElementById('dir-search')?.value || '').trim();
+      const stats = sichals.map(sc => {
+        const sub = all.filter(x => x.sichal === sc.name);
+        const churchMap = new Map();
+        sub.forEach(x => {
+          const ch = String(x.church || '').trim();
+          if (!ch) return;
+          const key = normalizeChurchKey(ch);
+          if (key && !churchMap.has(key)) churchMap.set(key, ch);
+        });
+        const churches = [...churchMap.values()].sort((a, b) => a.localeCompare(b, 'ko'));
+        return { ...sc, churches, churchCount: churches.length, memberCount: sub.length };
+      });
+      const totalChurches = stats.reduce((s, x) => s + x.churchCount, 0);
+      const totBadge = document.getElementById('dir-church-total-badge');
+      if (totBadge) totBadge.textContent = `4개 시찰 총 ${totalChurches}개처 (중복 제외)`;
+      const topSc = [...stats].sort((a, b) => b.churchCount - a.churchCount)[0];
+      const topBadge = document.getElementById('dir-church-top-badge');
+      if (topBadge && topSc) topBadge.textContent = `최다: ${topSc.short} ${topSc.churchCount}개처`;
+
+      const barEl = document.getElementById('svg-3d-dir-churches-bar');
+      if (barEl) {
+        barEl.innerHTML = make3DBarSvg(stats.map(st => ({
+          label: st.short,
+          val: st.churchCount,
+          valLabel: `${st.churchCount}처`,
+          color: st.color,
+          topColor: st.top,
+          sideColor: st.side,
+          tip: `${st.name}: 고유 교회 ${st.churchCount}개처 · 등록 인원 ${st.memberCount}명 (클릭 시 필터)`,
+          onClick: `setDirSichal('${curDirSichal === st.name ? 'ALL' : st.name}')`
+        })), { width: 310, height: 152, barWidth: 32 });
+      }
+      const donutEl = document.getElementById('svg-3d-dir-churches-donut');
+      if (donutEl) {
+        donutEl.innerHTML = make3DDonutSvg(stats.map(st => ({
+          label: `${st.short}(${st.churchCount}처)`,
+          val: st.churchCount,
+          color: st.color,
+          sideColor: st.side
+        })), { width: 240, height: 152, rx: 62, ry: 35, depth: 14, centerTop: `${totalChurches}처`, centerSub: '고유 교회 합계' });
+      }
+      const kpiList = document.getElementById('dir-sichal-kpi-list');
+      if (kpiList) {
+        kpiList.innerHTML = stats.map(st => {
+          const pct = totalChurches ? ((st.churchCount / totalChurches) * 100).toFixed(1) : '0.0';
+          return `
+            <div class="dir-sichal-kpi-row ${curDirSichal === st.name ? 'active' : ''}" style="border-left-color:${st.color};" onclick="setDirSichal('${curDirSichal === st.name ? 'ALL' : st.name}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.83rem;">
+                <strong>${st.name}</strong>
+                <span><strong style="color:${st.color};">${st.churchCount}개처</strong> <span style="color:#64748b;font-size:0.74rem;">(${pct}% · ${st.memberCount}명)</span></span>
+              </div>
+              <div class="region-bar-track" style="margin-top:5px;height:6px;">
+                <div class="region-bar-fill" style="width:${pct}%;background:${st.color};"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+      const resetBtn = document.getElementById('btn-dir-roster-reset');
+      if (resetBtn) resetBtn.style.display = (curDirSichal !== 'ALL' || curQ !== '') ? 'inline-flex' : 'none';
+      const rosterGrid = document.getElementById('dir-church-roster-grid');
+      if (rosterGrid) {
+        rosterGrid.innerHTML = stats.map(st => `
+          <div class="dir-roster-col" style="border-top-color:${st.color};">
+            <div class="dir-roster-col-head">
+              <strong style="font-size:0.9rem;color:#0f2147;">${st.name}</strong>
+              <span class="notice-badge" style="background:#ffffff;color:${st.color};border:1px solid ${st.color}33;">${st.churchCount}개처</span>
+            </div>
+            <div class="dir-roster-pills">
+              ${st.churches.map((ch, idx) => {
+                const isAct = curQ && normalizeChurchKey(curQ) === normalizeChurchKey(ch);
+                const escCh = ch.replace(/'/g, "\\'");
+                return `<button type="button" class="dir-church-pill ${isAct ? 'active' : ''}" onclick="selectDirRosterChurch('${st.name}','${escCh}')"><span class="dir-church-pill-num">${idx + 1}</span><span>${ch}</span></button>`;
+              }).join('')}
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    function renderDirectory() {
+      const all = curData().directory || [];
+      renderDirectoryChurchOverview(all);
+
+      const sichalList = ['ALL', '영북시찰', '영남시찰', '예천시찰', '봉화시찰', '선교·기관', '공로·은퇴', '무임·기타'];
+      const chipsEl = document.getElementById('dir-sichal-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML = sichalList.map(s => {
+          const cnt = s === 'ALL' ? all.length : all.filter(x => x.sichal === s).length;
+          return `<button type="button" class="chip ${curDirSichal === s ? 'active' : ''}" onclick="setDirSichal('${s}')">${s === 'ALL' ? '전체' : s} (${cnt})</button>`;
+        }).join('');
+      }
+
+      const q = (document.getElementById('dir-search')?.value || '').trim().toLowerCase();
+      const roleF = document.getElementById('dir-role-filter')?.value || 'ALL';
+      const indexed = all.map((item, origIdx) => ({ item, origIdx })).filter(({ item }) => {
+        if (curDirSichal !== 'ALL' && item.sichal !== curDirSichal) return false;
+        if (roleF !== 'ALL' && item.role !== roleF) return false;
+        if (q && !`${item.sichal} ${item.role} ${item.name} ${item.church} ${item.mobile} ${item.tel} ${item.email}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      lastFilteredDirIds = indexed.map(x => x.item.id);
+      updateDirSelectionBar();
+
+      const subEl = document.getElementById('dir-summary-sub');
+      if (subEl) subEl.textContent = `표시 ${indexed.length}명 / 전체 ${all.length}명 · 4개 시찰회 및 선교·공로·은퇴·무임 교역자 연락처`;
+
+      const area = document.getElementById('dir-content-area');
+      if (!area) return;
+      if (!indexed.length) {
+        area.innerHTML = '<div style="padding:26px;text-align:center;color:#64748b;font-weight:700;">검색 조건에 일치하는 교역자·교회가 없습니다.</div>';
+        return;
+      }
+
+      const colGroupHtml = `
+        <colgroup>
+          <col style="width:42px;"/>
+          <col style="width:9.5%;"/>
+          <col style="width:8.5%;"/>
+          <col style="width:9.5%;"/>
+          <col style="width:11.5%;"/>
+          <col style="width:15.5%;"/>
+          <col style="width:11%;"/>
+          <col style="width:17.5%;"/>
+          <col style="width:17%;"/>
+        </colgroup>`;
+
+      const renderRow = ({ item, origIdx }) => `
+        <tr>
+          <td style="text-align:center;"><input type="checkbox" ${selectedDirIds.has(item.id) ? 'checked' : ''} onchange="toggleDirSelect('${item.id}', this.checked)"/></td>
+          <td><span class="notice-badge">${item.sichal}</span></td>
+          <td class="dir-role-cell">${item.role}</td>
+          <td class="dir-name-lg">${item.name}</td>
+          <td class="dir-church-lg">${item.church || '-'}</td>
+          <td class="dir-phone-lg col-mobile">${item.mobile || '-'}</td>
+          <td class="dir-tel-cell col-tel">${item.tel || '-'}</td>
+          <td class="dir-email-cell col-email">${item.email || '-'}</td>
+          <td style="white-space:nowrap;">
+            ${item.mobile ? `<a href="sms:${item.mobile.replace(/[^0-9]/g, '')}" class="btn btn-sm" style="text-decoration:none;">💬</a>` : ''}
+            <button type="button" class="btn btn-kakao btn-sm" onclick="openKakaoModal('dir', ${origIdx})">💛</button>
+            <button type="button" class="btn btn-sm" onclick="editDirItem(${origIdx})">✏️</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteDirItem(${origIdx})">삭제</button>
+          </td>
+        </tr>`;
+
+      if (curDirView === 'card') {
+        area.innerHTML = `<div class="dir-cards-grid">${indexed.map(({ item, origIdx }) => `
+          <div class="dir-person-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="notice-badge">${item.sichal} · ${item.role}</span>
+              <input type="checkbox" ${selectedDirIds.has(item.id) ? 'checked' : ''} onchange="toggleDirSelect('${item.id}', this.checked)"/>
+            </div>
+            <div><span class="dir-name-lg">${item.name}</span> <span class="dir-church-lg" style="margin-left:6px;">${item.church || '-'}</span></div>
+            <div class="dir-phone-lg">📱 ${item.mobile || '-'}</div>
+            <div class="dir-tel-cell">☎️ ${item.tel || '-'}</div>
+            <div class="dir-email-cell">✉️ ${item.email || '-'}</div>
+            <div style="display:flex;gap:6px;padding-top:6px;border-top:1px dashed #e2e8f0;">
+              ${item.mobile ? `<a href="sms:${item.mobile.replace(/[^0-9]/g, '')}" class="btn btn-sm" style="text-decoration:none;">💬 문자</a>` : ''}
+              <button type="button" class="btn btn-kakao btn-sm" onclick="openKakaoModal('dir', ${origIdx})">💛 카톡</button>
+              <button type="button" class="btn btn-sm" onclick="editDirItem(${origIdx})">수정</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteDirItem(${origIdx})">삭제</button>
+            </div>
+          </div>`).join('')}</div>`;
+      } else if (curDirView === 'group') {
+        const grp = {};
+        indexed.forEach(e => { const g = e.item.sichal || '기타'; (grp[g] ||= []).push(e); });
+        area.innerHTML = Object.entries(grp).map(([gName, rows]) => `
+          <div style="margin-bottom:18px;">
+            <div class="elder-group-banner"><strong style="color:#0f2147;">🏘️ ${gName} (${rows.length}명)</strong></div>
+            <div class="table-wrap">
+              <table class="data-table dir-table">
+                ${colGroupHtml}
+                <thead><tr><th></th><th>시찰</th><th>구분</th><th>성명</th><th>교회 / 시무처</th><th class="col-mobile">휴대전화</th><th class="col-tel">일반전화</th><th class="col-email">이메일</th><th>연락 / 관리</th></tr></thead>
+                <tbody>${rows.map(renderRow).join('')}</tbody>
+              </table>
+            </div>
+          </div>`).join('');
+      } else {
+        const allChecked = lastFilteredDirIds.length > 0 && lastFilteredDirIds.every(id => selectedDirIds.has(id));
+        area.innerHTML = `
+          <div class="table-wrap">
+            <table class="data-table dir-table">
+              ${colGroupHtml}
+              <thead>
+                <tr>
+                  <th style="text-align:center;"><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleAllFilteredDir(this.checked)"/></th>
+                  <th>시찰</th><th>구분</th><th>성명</th><th>교회 / 시무처</th><th class="col-mobile">휴대전화</th><th class="col-tel">일반전화</th><th class="col-email">이메일</th><th>연락 / 관리</th>
+                </tr>
+              </thead>
+              <tbody>${indexed.map(renderRow).join('')}</tbody>
+            </table>
+          </div>`;
+      }
+    }
+
+    /* ---------------------------------------------------------
+       9-3. 제85회기 결산 · 제86-87회기 예산 & 상회비 종합 렌더링
+    --------------------------------------------------------- */
+    window.setBudgetSection = (sec) => {
+      curBudgetSection = sec;
+      renderBudgetTab();
+    };
+
+    window.openBudgetModal = (idx = -1) => {
+      if (!hasPerm('finance')) { showToast('예·결산 수정 권한이 없습니다.', 'error'); return; }
+      document.getElementById('budget-form')?.reset();
+      document.getElementById('bg-edit-idx').value = String(idx);
+      if (idx >= 0 && curData().budgetItems[idx]) {
+        const it = curData().budgetItems[idx];
+        document.getElementById('budget-modal-title').textContent = '✏️ 예·결산 항목 수정';
+        document.getElementById('bg-section').value = it.section || '세출';
+        document.getElementById('bg-category').value = it.category || '';
+        document.getElementById('bg-item').value = it.item || '';
+        document.getElementById('bg-actual85').value = it.actual85 || 0;
+        document.getElementById('bg-budget86').value = it.budget86 || 0;
+        document.getElementById('bg-note').value = it.note || '';
+      } else {
+        document.getElementById('budget-modal-title').textContent = '+ 제85회기 결산 · 제86-87회기 예산 항목 등록';
+      }
+      openModal('budget-modal');
+    };
+
+    window.deleteBudgetItem = (idx) => {
+      if (!hasPerm('finance')) { showToast('예·결산 삭제 권한이 없습니다.', 'error'); return; }
+      curData().budgetItems.splice(idx, 1);
+      saveState();
+      renderBudgetTab();
+      showToast('예·결산 항목이 삭제되었습니다.', 'success');
+    };
+
+    function extractBudgetItemsFromRows(rows, unitMode = 'AUTO', fileName = '') {
+      const topTxt = rows.slice(0, 6).map(r => (Array.isArray(r) ? r.join(' ') : '')).join(' ');
+      const mul = unitMode === '1000' ? 1000 : (unitMode === '1' ? 1 : (/단위\s*[:：]?\s*천원|\(천원\)/.test(topTxt) ? 1000 : 1));
+      let curSec = /세입/.test(fileName) ? '세입' : (/세외/.test(fileName) ? '세외출납' : '세출');
+      let curCat = '일반항목';
+      const out = [];
+      rows.forEach((row, i) => {
+        if (!Array.isArray(row)) return;
+        const cells = row.map(c => String(c ?? '').trim());
+        const joined = cells.join(' ');
+        if (!joined) return;
+        if (/세입/.test(joined) && cells.filter(Boolean).length <= 2) { curSec = '세입'; return; }
+        if (/세출/.test(joined) && cells.filter(Boolean).length <= 2) { curSec = '세출'; return; }
+        if (/세외/.test(joined) && cells.filter(Boolean).length <= 2) { curSec = '세외출납'; return; }
+        if (/항목|결산액|예산액/.test(joined) && /구분|관/.test(joined)) return;
+
+        const texts = [];
+        const nums = [];
+        cells.forEach(c => {
+          if (!c) return;
+          const ns = c.replace(/[,원₩\s]/g, '');
+          if (/^-?\d+(\.\d+)?$/.test(ns)) nums.push(Math.round(Number(ns) * mul));
+          else texts.push(c);
+        });
+        if (!texts.length || !nums.length) return;
+        if (/^(합계|총계|소계)$/.test(texts[0].replace(/\s+/g, ''))) return;
+        let sec = curSec;
+        if (/^(세입|세출|세외출납)$/.test(texts[0])) { sec = texts.shift(); curSec = sec; }
+        const cat = texts.length >= 2 ? texts[0] : curCat;
+        if (texts.length >= 2) curCat = cat;
+        const itemName = texts.length >= 2 ? texts[1] : texts[0];
+        const note = texts.slice(2).join(' ');
+        out.push({
+          id: 'BG-IMP-' + Date.now() + '-' + i,
+          section: sec,
+          category: cat,
+          item: itemName,
+          actual85: Math.max(0, nums[0] || 0),
+          budget86: Math.max(0, nums[1] !== undefined ? nums[1] : nums[0] || 0),
+          note
+        });
+      });
+      return out;
+    }
+
+    function updateBudgetImportPreview() {
+      if (!pendingBudgetImportRaw) return;
+      const unitMode = document.getElementById('bgi-unit')?.value || 'AUTO';
+      pendingBudgetExtracted = extractBudgetItemsFromRows(pendingBudgetImportRaw.rows, unitMode, pendingBudgetImportRaw.fileName);
+      const tbody = document.getElementById('bgi-preview-tbody');
+      const sumEl = document.getElementById('bgi-summary');
+      const btn = document.getElementById('btn-bgi-apply');
+      if (sumEl) sumEl.textContent = `감지된 항목: ${pendingBudgetExtracted.length}건`;
+      if (btn) btn.disabled = pendingBudgetExtracted.length === 0;
+      if (tbody) {
+        tbody.innerHTML = pendingBudgetExtracted.length
+          ? pendingBudgetExtracted.slice(0, 80).map(x => `
+              <tr>
+                <td><span class="notice-badge">${x.section}</span></td>
+                <td>${x.category}</td>
+                <td><strong>${x.item}</strong></td>
+                <td style="text-align:right;">${x.actual85.toLocaleString()}원</td>
+                <td style="text-align:right;font-weight:800;color:#1d4ed8;">${x.budget86.toLocaleString()}원</td>
+                <td style="font-size:0.8rem;color:#64748b;">${x.note || '-'}</td>
+              </tr>`).join('')
+          : '<tr><td colspan="6" style="text-align:center;padding:18px;color:#64748b;">인식된 예·결산 항목이 없습니다.</td></tr>';
+      }
+    }
+
+    async function processBudgetFile(file) {
+      if (!file) return;
+      if (!hasPerm('finance')) { showToast('예·결산 파일 업로드는 회계 또는 관리자 로그인 후 가능합니다.', 'error'); return; }
+      const ext = file.name.split('.').pop().toLowerCase();
+      try {
+        let rows = [];
+        if ((ext === 'xlsx' || ext === 'xls') && typeof XLSX !== 'undefined') {
+          const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+          wb.SheetNames.forEach(sn => {
+            rows = rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' }).filter(r => r.some(c => String(c ?? '').trim() !== '')));
+          });
+        } else if (ext === 'docx' && typeof mammoth !== 'undefined') {
+          const res = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+          const tmp = document.createElement('div');
+          tmp.innerHTML = res.value;
+          const trs = [...tmp.querySelectorAll('tr')];
+          rows = trs.length
+            ? trs.map(tr => [...tr.querySelectorAll('td,th')].map(td => td.textContent.trim()))
+            : [...tmp.querySelectorAll('p')].map(p => p.textContent.trim().split(/\s{2,}|\t/)).filter(r => r[0]);
+        } else {
+          rows = parseCsvLines(await file.text());
+        }
+        pendingBudgetImportRaw = { fileName: file.name, rows };
+        const lbl = document.getElementById('bgi-file-label');
+        if (lbl) lbl.textContent = `파일: ${file.name} (${rows.length}행 분석)`;
+        updateBudgetImportPreview();
+        openModal('budget-import-modal');
+      } catch (err) {
+        showToast('예·결산 파일 분석 오류: ' + err.message, 'error');
+      }
+    }
+
+    function renderBudgetTab() {
+      const d = curData();
+      const all = d.budgetItems || [];
+      const sumBy = (sec, key) => all.filter(x => x.section === sec).reduce((s, x) => s + (Number(x[key]) || 0), 0);
+      const in85 = sumBy('세입', 'actual85'), in86 = sumBy('세입', 'budget86');
+      const out85 = sumBy('세출', 'actual85'), out86 = sumBy('세출', 'budget86');
+      const ex85 = sumBy('세외출납', 'actual85'), ex86 = sumBy('세외출납', 'budget86');
+
+      const srcBadge = document.getElementById('budget-source-badge');
+      if (srcBadge) srcBadge.textContent = `✅ ${d.budgetMeta?.source || '제85회기 결산 · 제86-87회기 예산'}`;
+
+      const kpiRow = document.getElementById('budget-kpi-row');
+      if (kpiRow) {
+        kpiRow.innerHTML = `
+          <div class="stat-mini-box"><div class="lbl">제85회기 세입 결산</div><div class="num">${in85.toLocaleString()}원</div><div class="sub">세출 ${out85.toLocaleString()}원</div></div>
+          <div class="stat-mini-box"><div class="lbl">제86-87회기 세입·세출 예산</div><div class="num" style="color:#1d4ed8;">${out86.toLocaleString()}원</div><div class="sub">세입 ${in86.toLocaleString()}원</div></div>
+          <div class="stat-mini-box"><div class="lbl">일반회계 예산 증감</div><div class="num" style="color:${out86 >= out85 ? '#059669' : '#be123c'};">${out86 >= out85 ? '+' : ''}${(out86 - out85).toLocaleString()}원</div><div class="sub">${out85 ? (((out86 - out85) / out85) * 100).toFixed(1) : '0.0'}%</div></div>
+          <div class="stat-mini-box"><div class="lbl">세외출납 (86-87 예산)</div><div class="num">${(ex86 / 100000000).toFixed(2)}억원</div><div class="sub">85결산 ${(ex85 / 100000000).toFixed(2)}억원</div></div>`;
+      }
+
+      // 세출 관별 비교 & 3D 도넛
+      const outCats = [...new Set(all.filter(x => x.section === '세출').map(x => x.category))];
+      const catData = outCats.map(c => ({
+        cat: c,
+        a85: all.filter(x => x.section === '세출' && x.category === c).reduce((s, x) => s + (Number(x.actual85) || 0), 0),
+        b86: all.filter(x => x.section === '세출' && x.category === c).reduce((s, x) => s + (Number(x.budget86) || 0), 0)
+      }));
+      const cmpEl = document.getElementById('svg-3d-budget-compare');
+      if (cmpEl) {
+        cmpEl.innerHTML = make3DBarSvg(catData.map((c, i) => ({
+          label: c.cat,
+          val: c.b86,
+          valLabel: `${Math.round(c.b86 / 10000).toLocaleString()}만`,
+          color: ['#2563eb', '#4f46e5', '#059669', '#d97706'][i % 4],
+          topColor: ['#60a5fa', '#818cf8', '#34d399', '#fbbf24'][i % 4],
+          sideColor: ['#1e40af', '#3730a3', '#047857', '#b45309'][i % 4],
+          tip: `${c.cat}\\n85결산: ${c.a85.toLocaleString()}원\\n86-87예산: ${c.b86.toLocaleString()}원`
+        })), { width: 320, height: 150, barWidth: 30 });
+      }
+      const donutEl = document.getElementById('svg-3d-budget-donut');
+      if (donutEl) {
+        donutEl.innerHTML = make3DDonutSvg(catData.map((c, i) => ({
+          label: c.cat,
+          val: c.b86,
+          color: ['#2563eb', '#4f46e5', '#059669', '#d97706'][i % 4],
+          sideColor: ['#1e40af', '#3730a3', '#047857', '#b45309'][i % 4]
+        })), { width: 240, height: 150, rx: 60, ry: 34, depth: 14, centerTop: `${Math.round(out86 / 10000).toLocaleString()}만`, centerSub: '86-87 세출' });
+      }
+      const bdg = document.getElementById('budget-donut-badge');
+      if (bdg) bdg.textContent = `${outCats.length}개 관 · ${out86.toLocaleString()}원`;
+      const pills = document.getElementById('budget-summary-pills');
+      if (pills) {
+        pills.innerHTML = [
+          { lbl: '세입 합계', v85: in85, v86: in86 },
+          { lbl: '세출 합계', v85: out85, v86: out86 },
+          { lbl: '세외출납', v85: ex85, v86: ex86 }
+        ].map(p => `<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-size:0.8rem;">
+          <div style="font-weight:800;color:#0f2147;">${p.lbl}</div>
+          <div style="color:#64748b;">85결산: ${p.v85.toLocaleString()}원</div>
+          <div style="color:#1d4ed8;font-weight:800;">86예산: ${p.v86.toLocaleString()}원</div>
+        </div>`).join('');
+      }
+
+      const secChips = document.getElementById('budget-section-chips');
+      if (secChips) {
+        secChips.innerHTML = ['ALL', '세입', '세출', '세외출납'].map(s => {
+          const cnt = s === 'ALL' ? all.length : all.filter(x => x.section === s).length;
+          return `<button type="button" class="chip ${curBudgetSection === s ? 'active' : ''}" onclick="setBudgetSection('${s}')">${s === 'ALL' ? '전체 회계' : s} (${cnt})</button>`;
+        }).join('');
+      }
+
+      const q = (document.getElementById('budget-search')?.value || '').trim().toLowerCase();
+      const rows = all.map((x, origIdx) => ({ x, origIdx })).filter(({ x }) => {
+        if (curBudgetSection !== 'ALL' && x.section !== curBudgetSection) return false;
+        if (q && !`${x.section} ${x.category} ${x.item} ${x.note || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const sumF = document.getElementById('budget-filter-summary');
+      if (sumF) sumF.textContent = `표시 ${rows.length}건 · 85결산 ${rows.reduce((s, r) => s + (Number(r.x.actual85) || 0), 0).toLocaleString()}원 / 86-87예산 ${rows.reduce((s, r) => s + (Number(r.x.budget86) || 0), 0).toLocaleString()}원`;
+
+      const tbody = document.getElementById('budget-tbody');
+      if (tbody) {
+        tbody.innerHTML = rows.length
+          ? rows.map(({ x, origIdx }) => {
+              const diff = (Number(x.budget86) || 0) - (Number(x.actual85) || 0);
+              const pct = x.actual85 ? ((diff / x.actual85) * 100).toFixed(1) : '0.0';
+              return `
+                <tr>
+                  <td><span class="notice-badge">${x.section}</span></td>
+                  <td><strong>${x.category}</strong></td>
+                  <td>${x.item}</td>
+                  <td style="text-align:right;">${Number(x.actual85 || 0).toLocaleString()}원</td>
+                  <td style="text-align:right;font-weight:900;color:#1d4ed8;">${Number(x.budget86 || 0).toLocaleString()}원</td>
+                  <td style="text-align:right;font-weight:700;color:${diff >= 0 ? '#059669' : '#be123c'};">${diff >= 0 ? '+' : ''}${diff.toLocaleString()}원 (${pct}%)</td>
+                  <td style="font-size:0.82rem;color:#475569;">${x.note || '-'}</td>
+                  <td style="text-align:center;white-space:nowrap;">
+                    <button type="button" class="btn btn-sm" onclick="openBudgetModal(${origIdx})">수정</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteBudgetItem(${origIdx})">삭제</button>
+                  </td>
+                </tr>`;
+            }).join('')
+          : '<tr><td colspan="8" style="text-align:center;padding:22px;color:#64748b;">조건에 해당하는 예·결산 항목이 없습니다.</td></tr>';
+      }
+    }
+
+    function renderFinance() {
+      const d = curData();
+      const dues = d.dues || [];
+      const ledger = d.ledger || [];
+      const tFee = dues.reduce((s, x) => s + (Number(x.fee) || 0), 0);
+      const tPaid = dues.reduce((s, x) => s + (Number(x.paid) || 0), 0);
+      const tGa = dues.reduce((s, x) => s + (Number(x.ga) || 0), 0);
+      const pct = tFee > 0 ? ((tPaid / tFee) * 100).toFixed(1) : '0.0';
+      const inSum = ledger.filter(x => x.type === '수입').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const outSum = ledger.filter(x => x.type === '지출').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const bal = 16880916 + inSum - outSum;
+
+      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setTxt('fin-dues-total', `${tFee.toLocaleString()}원`);
+      setTxt('fin-dues-count-sub', `대상 ${dues.length}개처 · 규칙 제40조 기준`);
+      setTxt('fin-dues-paid', `${tPaid.toLocaleString()}원`);
+      setTxt('fin-dues-pct', `납입률 ${pct}% · 총회헌금 ${tGa.toLocaleString()}원`);
+      setTxt('fin-ledger-bal', `${bal.toLocaleString()}원`);
+      setTxt('fin-grand-bal', `${(bal + 881037818).toLocaleString()}원`);
+
+      // 상회비 3D 그래픽
+      setTxt('dues-donut-badge', `납입률 ${pct}%`);
+      setTxt('dues-ga-total-badge', `${tGa.toLocaleString()}원`);
+      const dDonut = document.getElementById('svg-3d-dues-tab');
+      if (dDonut) {
+        dDonut.innerHTML = make3DDonutSvg([
+          { label: '납입액', val: tPaid, color: '#059669', sideColor: '#047857' },
+          { label: '미납잔액', val: Math.max(0, tFee - tPaid), color: '#e2e8f0', sideColor: '#94a3b8' }
+        ], { width: 240, height: 150, rx: 62, ry: 35, depth: 14, centerTop: `${pct}%`, centerSub: '전체 납입률' });
+      }
+
+      const sichals = ['영북시찰', '영남시찰', '예천시찰', '봉화시찰'];
+      const sStats = sichals.map(sc => {
+        const sub = dues.filter(x => x.sichal === sc);
+        const fee = sub.reduce((s, x) => s + (Number(x.fee) || 0), 0);
+        const paid = sub.reduce((s, x) => s + (Number(x.paid) || 0), 0);
+        const ga = sub.reduce((s, x) => s + (Number(x.ga) || 0), 0);
+        return { name: sc, short: sc.replace('시찰', ''), count: sub.length, fee, paid, ga, unpaid: Math.max(0, fee - paid), pct: fee ? ((paid / fee) * 100).toFixed(1) : '0.0' };
+      });
+
+      const dSichal = document.getElementById('svg-3d-dues-sichal');
+      if (dSichal) {
+        dSichal.innerHTML = make3DBarSvg(sStats.map((st, i) => ({
+          label: st.short,
+          val: st.paid,
+          valLabel: `${st.pct}%`,
+          color: ['#2563eb', '#4f46e5', '#0284c7', '#059669'][i],
+          topColor: ['#60a5fa', '#818cf8', '#38bdf8', '#34d399'][i],
+          sideColor: ['#1e40af', '#3730a3', '#0369a1', '#047857'][i],
+          tip: `${st.name} (${st.count}처)\\n책정: ${st.fee.toLocaleString()}원\\n납입: ${st.paid.toLocaleString()}원 (${st.pct}%)`,
+          onClick: `setDuesSichal('${curDuesSichal === st.name ? 'ALL' : st.name}')`
+        })), { width: 320, height: 150, barWidth: 32 });
+      }
+      const dGa = document.getElementById('svg-3d-dues-ga');
+      if (dGa) {
+        dGa.innerHTML = make3DBarSvg(sStats.map(st => ({
+          label: st.short,
+          val: st.ga,
+          valLabel: `${Math.round(st.ga / 10000).toLocaleString()}만`,
+          color: '#4f46e5',
+          topColor: '#818cf8',
+          sideColor: '#3730a3',
+          tip: `${st.name} 총회헌금: ${st.ga.toLocaleString()}원`,
+          onClick: `setDuesSichal('${curDuesSichal === st.name ? 'ALL' : st.name}')`
+        })), { width: 300, height: 150, barWidth: 30 });
+      }
+
+      const sTbody = document.getElementById('dues-sichal-summary-tbody');
+      if (sTbody) {
+        sTbody.innerHTML = sStats.map(st => `
+          <tr class="${curDuesSichal === st.name ? 'highlight-row' : ''}" style="cursor:pointer;" onclick="setDuesSichal('${curDuesSichal === st.name ? 'ALL' : st.name}')">
+            <td><strong>${st.name}</strong></td>
+            <td style="text-align:center;">${st.count}개처</td>
+            <td style="text-align:right;">${st.fee.toLocaleString()}원</td>
+            <td style="text-align:right;color:#059669;font-weight:800;">${st.paid.toLocaleString()}원</td>
+            <td style="text-align:center;font-weight:800;">${st.pct}%</td>
+            <td style="text-align:right;color:#be123c;">${st.unpaid.toLocaleString()}원</td>
+            <td style="text-align:right;color:#4f46e5;">${st.ga.toLocaleString()}원</td>
+          </tr>`).join('') + `
+          <tr class="total-row">
+            <td>전체 합계</td>
+            <td style="text-align:center;">${dues.length}개처</td>
+            <td style="text-align:right;">${tFee.toLocaleString()}원</td>
+            <td style="text-align:right;color:#059669;">${tPaid.toLocaleString()}원</td>
+            <td style="text-align:center;">${pct}%</td>
+            <td style="text-align:right;color:#be123c;">${Math.max(0, tFee - tPaid).toLocaleString()}원</td>
+            <td style="text-align:right;color:#4f46e5;">${tGa.toLocaleString()}원</td>
+          </tr>`;
+      }
+
+      const chips = document.getElementById('dues-sichal-chips');
+      if (chips) {
+        chips.innerHTML = ['ALL', ...sichals].map(s => {
+          const cnt = s === 'ALL' ? dues.length : dues.filter(x => x.sichal === s).length;
+          return `<button type="button" class="chip ${curDuesSichal === s ? 'active' : ''}" onclick="setDuesSichal('${s}')">${s === 'ALL' ? '전체 시찰' : s} (${cnt})</button>`;
+        }).join('');
+      }
+
+      const q = (document.getElementById('dues-search')?.value || '').trim().toLowerCase();
+      const stF = document.getElementById('dues-status-filter')?.value || 'ALL';
+      const sortM = document.getElementById('dues-sort')?.value || 'SICHAL';
+      const rows = dues.map((x, origIdx) => ({ x, origIdx })).filter(({ x }) => {
+        if (curDuesSichal !== 'ALL' && x.sichal !== curDuesSichal) return false;
+        const rate = x.fee > 0 ? (x.paid / x.fee) : 0;
+        if (stF === 'PAID' && rate < 1) return false;
+        if (stF === 'PART' && (rate <= 0 || rate >= 1)) return false;
+        if (stF === 'UNPAID' && x.paid > 0) return false;
+        if (q && !`${x.sichal} ${x.church}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (sortM === 'FEE_DESC') rows.sort((a, b) => (b.x.fee || 0) - (a.x.fee || 0));
+      else if (sortM === 'UNPAID_DESC') rows.sort((a, b) => Math.max(0, b.x.fee - b.x.paid) - Math.max(0, a.x.fee - a.x.paid));
+      else if (sortM === 'RATE_ASC') rows.sort((a, b) => (a.x.fee ? a.x.paid / a.x.fee : 0) - (b.x.fee ? b.x.paid / b.x.fee : 0));
+
+      setTxt('dues-filter-summary', `표시 ${rows.length}개처 · 납입 ${rows.reduce((s, r) => s + (Number(r.x.paid) || 0), 0).toLocaleString()}원`);
+      const tbody = document.getElementById('dues-tbody');
+      if (tbody) {
+        tbody.innerHTML = rows.length
+          ? rows.map(({ x, origIdx }) => {
+              const rate = x.fee > 0 ? Math.min(100, (x.paid / x.fee) * 100).toFixed(1) : '0.0';
+              const unp = Math.max(0, (Number(x.fee) || 0) - (Number(x.paid) || 0));
+              return `
+                <tr>
+                  <td><span class="notice-badge">${x.sichal}</span></td>
+                  <td><strong>${x.church}</strong></td>
+                  <td style="text-align:right;">${Number(x.fee || 0).toLocaleString()}원</td>
+                  <td style="text-align:right;color:#059669;font-weight:800;">${Number(x.paid || 0).toLocaleString()}원</td>
+                  <td style="text-align:center;font-weight:800;">${rate}%</td>
+                  <td style="text-align:right;color:${unp > 0 ? '#be123c' : '#64748b'};">${unp.toLocaleString()}원</td>
+                  <td style="text-align:right;color:#4f46e5;">${Number(x.ga || 0).toLocaleString()}원</td>
+                  <td style="text-align:center;white-space:nowrap;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="recordDuesPayment(${origIdx})">납부·수정</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteDuesItem(${origIdx})">삭제</button>
+                  </td>
+                </tr>`;
+            }).join('')
+          : '<tr><td colspan="8" style="text-align:center;padding:22px;color:#64748b;">조건에 해당하는 상회비 내역이 없습니다.</td></tr>';
+      }
+
+      renderLedgerSection();
+      renderBudgetTab();
+      renderSettlements();
+    }
+
+    /* ---------------------------------------------------------
        10. 상회비·회계관리 & 제85회기 결산·86-87예산 & 지교회별 결산내역
     --------------------------------------------------------- */
     window.switchFinanceSubtab = (sub) => {
@@ -6037,6 +7417,7 @@
       });
       if (curFinanceSubtab === 'budget') renderBudgetTab();
       else if (curFinanceSubtab === 'settlement') renderSettlements();
+      else if (curFinanceSubtab === 'ledger') renderLedgerSection();
       else if (curFinanceSubtab === 'dues') renderFinance();
     };
 
@@ -6189,1596 +7570,328 @@
       showToast('회계 전표가 삭제되었습니다.', 'success');
     };
 
-    function renderFinance() {
-      const d = curData();
-      const duesAll = d.dues || [];
-      const totalFee = duesAll.reduce((s, x) => s + (Number(x.fee) || 0), 0);
-      const totalPaid = duesAll.reduce((s, x) => s + (Number(x.paid) || 0), 0);
-      const totalGa = duesAll.reduce((s, x) => s + (Number(x.ga) || 0), 0);
-      const totalUnpaid = Math.max(0, totalFee - totalPaid);
-      const pct = totalFee ? ((totalPaid / totalFee) * 100).toFixed(1) : '0.0';
+    window.setLedgerType = (type) => {
+      curLedgerType = type || 'ALL';
+      renderLedgerSection();
+    };
 
-      const inSum = d.ledger.filter(x => x.type === '수입').reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const outSum = d.ledger.filter(x => x.type === '지출').reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const baseBal = 16880916 + inSum - outSum;
-      const extBal = 881037818;
+    window.setLedgerCategoryFilter = (cat, type = null) => {
+      curLedgerCat = (curLedgerCat === cat && (!type || curLedgerType === type)) ? 'ALL' : cat;
+      if (type && curLedgerCat !== 'ALL') curLedgerType = type;
+      const catSel = document.getElementById('ledger-cat-filter');
+      if (catSel) catSel.value = curLedgerCat;
+      renderLedgerSection();
+      const card = document.getElementById('fin-ledger-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
 
-      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
-      setTxt('fin-dues-total', `${totalFee.toLocaleString()}원`);
-      setTxt('fin-dues-count-sub', `${duesAll.length}개처 · 규칙 제40조 기준`);
-      setTxt('fin-dues-paid', `${totalPaid.toLocaleString()}원`);
-      setTxt('fin-dues-pct', `납입률 ${pct}%`);
-      setTxt('fin-ledger-bal', `${baseBal.toLocaleString()}원`);
-      setTxt('fin-grand-bal', `${(baseBal + extBal).toLocaleString()}원`);
-      setTxt('dues-donut-badge', `납입 ${pct}% (${totalPaid.toLocaleString()}원)`);
-      setTxt('dues-ga-total-badge', `합계 ${totalGa.toLocaleString()}원`);
+    window.setLedgerChartMode = (mode) => {
+      curLedgerChartMode = mode || 'ALL';
+      document.querySelectorAll('[data-ledgerchart]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.ledgerchart === curLedgerChartMode);
+      });
+      renderLedgerSection();
+    };
 
-      // 상회비·총회헌금 3D 그래픽
-      const sichalList = ['영북시찰', '영남시찰', '예천시찰', '봉화시찰'];
-      const sichalStats = sichalList.map(sc => {
-        const sub = duesAll.filter(x => x.sichal === sc);
-        const fee = sub.reduce((a, x) => a + (Number(x.fee) || 0), 0);
-        const paid = sub.reduce((a, x) => a + (Number(x.paid) || 0), 0);
-        const ga = sub.reduce((a, x) => a + (Number(x.ga) || 0), 0);
-        const rate = fee ? ((paid / fee) * 100).toFixed(1) : '0.0';
-        return { name: sc, short: sc.replace('시찰', ''), count: sub.length, fee, paid, unpaid: Math.max(0, fee - paid), ga, rate };
+    window.openTxModal = (idx = -1) => {
+      if (!hasPerm('finance')) { showToast('전표 등록·수정 권한이 없습니다.', 'error'); return; }
+      const form = document.getElementById('tx-form');
+      if (form) form.reset();
+      const editEl = document.getElementById('tx-edit-idx');
+      if (editEl) editEl.value = String(idx);
+      const titleEl = document.getElementById('tx-modal-title');
+      if (idx >= 0 && curData().ledger[idx]) {
+        const tx = curData().ledger[idx];
+        if (titleEl) titleEl.textContent = '✏️ 회계 전표 수정';
+        document.getElementById('tx-date').value = tx.date || new Date().toISOString().slice(0, 10);
+        document.getElementById('tx-type').value = tx.type || '수입';
+        document.getElementById('tx-cat').value = tx.cat || '';
+        document.getElementById('tx-amount').value = tx.amount || 0;
+        document.getElementById('tx-desc').value = tx.desc || '';
+      } else {
+        if (titleEl) titleEl.textContent = '+ 회계 전표 등록';
+        document.getElementById('tx-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('tx-type').value = curLedgerType === '지출' ? '지출' : '수입';
+        document.getElementById('tx-cat').value = curLedgerType === '지출' ? '회의·행정비' : '상회비 수입';
+      }
+      openModal('tx-modal');
+    };
+
+    function renderLedgerSection() {
+      const all = curData().ledger || [];
+      const inSum = all.filter(x => x.type === '수입').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const outSum = all.filter(x => x.type === '지출').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const net = inSum - outSum;
+      const curBal = 16880916 + net;
+
+      // 1) 상단 4대 재정 요약 KPI
+      const kpiRow = document.getElementById('ledger-kpi-row');
+      if (kpiRow) {
+        const inCnt = all.filter(x => x.type === '수입').length;
+        const outCnt = all.filter(x => x.type === '지출').length;
+        kpiRow.innerHTML = `
+          <div class="stat-mini-box" style="cursor:pointer;" onclick="setLedgerType('${curLedgerType === '수입' ? 'ALL' : '수입'}')">
+            <div class="lbl">📥 총 수입 (${inCnt}건)</div>
+            <div class="num" style="color:#059669;">+${inSum.toLocaleString()}원</div>
+            <div class="sub">클릭 시 수입 전표만 보기</div>
+          </div>
+          <div class="stat-mini-box" style="cursor:pointer;" onclick="setLedgerType('${curLedgerType === '지출' ? 'ALL' : '지출'}')">
+            <div class="lbl">📤 총 지출 (${outCnt}건)</div>
+            <div class="num" style="color:#be123c;">-${outSum.toLocaleString()}원</div>
+            <div class="sub">클릭 시 지출 전표만 보기</div>
+          </div>
+          <div class="stat-mini-box">
+            <div class="lbl">⚖️ 당기 수지 차액</div>
+            <div class="num" style="color:${net >= 0 ? '#1d4ed8' : '#be123c'};">${net >= 0 ? '+' : ''}${net.toLocaleString()}원</div>
+            <div class="sub">수입 - 지출</div>
+          </div>
+          <div class="stat-mini-box">
+            <div class="lbl">🏦 일반회계 현재 잔액</div>
+            <div class="num" style="color:#0f2147;">${curBal.toLocaleString()}원</div>
+            <div class="sub">이월금 16,880,916원 포함</div>
+          </div>`;
+      }
+
+      // 2) 구분 칩 & 계정과목 드롭다운
+      const typeChips = document.getElementById('ledger-type-chips');
+      if (typeChips) {
+        const types = [
+          { k: 'ALL', lbl: `전체 (${all.length}건)` },
+          { k: '수입', lbl: `📥 수입 (${all.filter(x => x.type === '수입').length}건)` },
+          { k: '지출', lbl: `📤 지출 (${all.filter(x => x.type === '지출').length}건)` }
+        ];
+        typeChips.innerHTML = types.map(t =>
+          `<button type="button" class="chip ${curLedgerType === t.k ? 'active' : ''}" onclick="setLedgerType('${t.k}')">${t.lbl}</button>`
+        ).join('');
+      }
+
+      const catSel = document.getElementById('ledger-cat-filter');
+      const allCats = [...new Set(all.map(x => (x.cat || '기타').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+      if (catSel) {
+        catSel.innerHTML = `<option value="ALL">계정과목: 전체 (${allCats.length}개 항목)</option>` +
+          allCats.map(c => `<option value="${c}">${c}</option>`).join('');
+        catSel.value = allCats.includes(curLedgerCat) ? curLedgerCat : 'ALL';
+        curLedgerCat = catSel.value;
+      }
+
+      // 3) 필터링 및 정렬된 입출금 장부 표
+      const q = (document.getElementById('ledger-search')?.value || '').trim().toLowerCase();
+      const sortMode = document.getElementById('ledger-sort')?.value || 'DATE_DESC';
+      const filtered = all.map((tx, origIdx) => ({ tx, origIdx })).filter(({ tx }) => {
+        if (curLedgerType !== 'ALL' && tx.type !== curLedgerType) return false;
+        if (curLedgerCat !== 'ALL' && (tx.cat || '기타').trim() !== curLedgerCat) return false;
+        if (q && !`${tx.date} ${tx.type} ${tx.cat} ${tx.desc}`.toLowerCase().includes(q)) return false;
+        return true;
       });
 
-      const donutEl = document.getElementById('svg-3d-dues-tab');
-      if (donutEl) {
-        donutEl.innerHTML = make3DDonutSvg([
-          { label: '납입완료', val: totalPaid || 1, color: '#059669', sideColor: '#047857' },
-          { label: '미납잔액', val: totalUnpaid, color: '#e2e8f0', sideColor: '#94a3b8' }
-        ], { width: 240, height: 148, rx: 62, ry: 35, depth: 14, centerTop: `${pct}%`, centerSub: '상회비 납입률' });
-      }
+      if (sortMode === 'DATE_ASC') filtered.sort((a, b) => String(a.tx.date || '').localeCompare(String(b.tx.date || '')));
+      else if (sortMode === 'AMT_DESC') filtered.sort((a, b) => (Number(b.tx.amount) || 0) - (Number(a.tx.amount) || 0));
+      else if (sortMode === 'AMT_ASC') filtered.sort((a, b) => (Number(a.tx.amount) || 0) - (Number(b.tx.amount) || 0));
+      else filtered.sort((a, b) => String(b.tx.date || '').localeCompare(String(a.tx.date || '')));
 
-      const sichalDualEl = document.getElementById('svg-3d-dues-sichal');
-      if (sichalDualEl) {
-        const maxVal = Math.max(1, ...sichalStats.map(s => Math.max(s.fee, s.paid)));
-        const W = 320, H = 152, padT = 24, padB = 26, chartH = H - padT - padB;
-        const grpW = (W - 20) / 4;
-        const bars = sichalStats.map((st, idx) => {
-          const bx = 14 + idx * grpW;
-          const bw = 18, dx = 5, dy = 4;
-          const h1 = Math.max(5, Math.round((st.fee / maxVal) * chartH));
-          const h2 = Math.max(5, Math.round((st.paid / maxVal) * chartH));
-          const y1 = padT + chartH - h1;
-          const y2 = padT + chartH - h2;
-          const x2 = bx + bw + 7;
-          const tip = `${st.name} (${st.count}개처)\\n책정: ${st.fee.toLocaleString()}원\\n납입: ${st.paid.toLocaleString()}원 (${st.rate}%)`;
-          return `
-            <g style="cursor:pointer;" onclick="setDuesSichal('${curDuesSichal === st.name ? 'ALL' : st.name}')"
-               onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()">
-              <rect x="${bx}" y="${y1}" width="${bw}" height="${h1}" fill="#1d4ed8" rx="2"/>
-              <polygon points="${bx},${y1} ${bx + dx},${y1 - dy} ${bx + bw + dx},${y1 - dy} ${bx + bw},${y1}" fill="#60a5fa"/>
-              <polygon points="${bx + bw},${y1} ${bx + bw + dx},${y1 - dy} ${bx + bw + dx},${y1 + h1 - dy} ${bx + bw},${y1 + h1}" fill="#1e3a8a"/>
-              <rect x="${x2}" y="${y2}" width="${bw}" height="${h2}" fill="#059669" rx="2"/>
-              <polygon points="${x2},${y2} ${x2 + dx},${y2 - dy} ${x2 + bw + dx},${y2 - dy} ${x2 + bw},${y2}" fill="#34d399"/>
-              <polygon points="${x2 + bw},${y2} ${x2 + bw + dx},${y2 - dy} ${x2 + bw + dx},${y2 + h2 - dy} ${x2 + bw},${y2 + h2}" fill="#065f46"/>
-              <text x="${bx + bw + 3}" y="${Math.min(y1, y2) - 6}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f2147">${st.rate}%</text>
-              <text x="${bx + bw + 3}" y="${H - 7}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">${st.short}</text>
-            </g>`;
-        }).join('');
-        sichalDualEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${bars}</svg>`;
-      }
-
-      const gaBarEl = document.getElementById('svg-3d-dues-ga');
-      if (gaBarEl) {
-        gaBarEl.innerHTML = make3DBarSvg(sichalStats.map((st, idx) => {
-          const cols = [
-            { c: '#4f46e5', t: '#818cf8', s: '#3730a3' },
-            { c: '#2563eb', t: '#60a5fa', s: '#1e40af' },
-            { c: '#0284c7', t: '#38bdf8', s: '#0369a1' },
-            { c: '#059669', t: '#34d399', s: '#047857' }
-          ][idx];
-          return {
-            label: st.short,
-            val: st.ga,
-            valLabel: `${Math.round(st.ga / 10000).toLocaleString()}만`,
-            color: cols.c, topColor: cols.t, sideColor: cols.s,
-            tip: `${st.name} 총회헌금: ${st.ga.toLocaleString()}원`,
-            onClick: `setDuesSichal('${curDuesSichal === st.name ? 'ALL' : st.name}')`
-          };
-        }), { width: 300, height: 152, barWidth: 28 });
-      }
-
-      // 시찰별 상회비 종합 요약표
-      const sumTbody = document.getElementById('dues-sichal-summary-tbody');
-      if (sumTbody) {
-        sumTbody.innerHTML = sichalStats.map(st => `
-          <tr class="${curDuesSichal === st.name ? 'highlight-row' : ''}" style="cursor:pointer;" onclick="setDuesSichal('${curDuesSichal === st.name ? 'ALL' : st.name}')">
-            <td><strong>${st.name}</strong></td>
-            <td style="text-align:center;">${st.count}개처</td>
-            <td style="text-align:right;font-weight:700;">${st.fee.toLocaleString()}원</td>
-            <td style="text-align:right;color:#059669;font-weight:800;">${st.paid.toLocaleString()}원</td>
-            <td style="text-align:center;font-weight:800;color:#1e3a8a;">${st.rate}%</td>
-            <td style="text-align:right;color:${st.unpaid > 0 ? '#be123c' : '#64748b'};">${st.unpaid.toLocaleString()}원</td>
-            <td style="text-align:right;color:#4f46e5;font-weight:700;">${st.ga.toLocaleString()}원</td>
-          </tr>`).join('') + `
-          <tr class="total-row">
-            <td>전체 합계</td>
-            <td style="text-align:center;">${duesAll.length}개처</td>
-            <td style="text-align:right;">${totalFee.toLocaleString()}원</td>
-            <td style="text-align:right;color:#059669;">${totalPaid.toLocaleString()}원</td>
-            <td style="text-align:center;">${pct}%</td>
-            <td style="text-align:right;color:#be123c;">${totalUnpaid.toLocaleString()}원</td>
-            <td style="text-align:right;color:#4f46e5;">${totalGa.toLocaleString()}원</td>
-          </tr>`;
-      }
-
-      const dChips = document.getElementById('dues-sichal-chips');
-      if (dChips) {
-        dChips.innerHTML = ['ALL', ...sichalList].map(s => {
-          const cnt = s === 'ALL' ? duesAll.length : duesAll.filter(x => x.sichal === s).length;
-          return `<button type="button" class="chip ${curDuesSichal === s ? 'active' : ''}" onclick="setDuesSichal('${s}')">${s === 'ALL' ? '전체 시찰' : s} (${cnt})</button>`;
-        }).join('');
-      }
-
-      const q = (document.getElementById('dues-search')?.value || '').trim().toLowerCase();
-      const stF = document.getElementById('dues-status-filter')?.value || 'ALL';
-      const sortF = document.getElementById('dues-sort')?.value || 'SICHAL';
-
-      const duesBody = document.getElementById('dues-tbody');
-      if (duesBody) {
-        let filtered = duesAll.map((x, origIdx) => ({ x, origIdx })).filter(({ x }) => {
-          if (curDuesSichal !== 'ALL' && x.sichal !== curDuesSichal) return false;
-          if (q && !`${x.sichal} ${x.church}`.toLowerCase().includes(q)) return false;
-          if (stF === 'PAID' && x.paid < x.fee) return false;
-          if (stF === 'PART' && (x.paid <= 0 || x.paid >= x.fee)) return false;
-          if (stF === 'UNPAID' && x.paid > 0) return false;
-          return true;
-        });
-
-        if (sortF === 'FEE_DESC') filtered.sort((a, b) => (b.x.fee || 0) - (a.x.fee || 0));
-        else if (sortF === 'UNPAID_DESC') filtered.sort((a, b) => Math.max(0, b.x.fee - b.x.paid) - Math.max(0, a.x.fee - a.x.paid));
-        else if (sortF === 'RATE_ASC') filtered.sort((a, b) => (a.x.fee ? a.x.paid / a.x.fee : 1) - (b.x.fee ? b.x.paid / b.x.fee : 1));
-        else filtered.sort((a, b) => (a.x.sichal || '').localeCompare(b.x.sichal || '', 'ko') || (a.x.church || '').localeCompare(b.x.church || '', 'ko'));
-
-        const fFee = filtered.reduce((s, r) => s + (Number(r.x.fee) || 0), 0);
-        const fPaid = filtered.reduce((s, r) => s + (Number(r.x.paid) || 0), 0);
-        setTxt('dues-filter-summary', `표시 ${filtered.length}개처 · 책정 ${fFee.toLocaleString()}원 / 납입 ${fPaid.toLocaleString()}원`);
-
-        duesBody.innerHTML = filtered.length
-          ? filtered.map(({ x, origIdx }) => {
-              const rate = x.fee ? Math.min(100, Math.round((x.paid / x.fee) * 100)) : 0;
-              const unpaid = Math.max(0, x.fee - x.paid);
-              return `
-                <tr>
-                  <td><span class="notice-badge">${x.sichal}</span></td>
-                  <td><strong>${x.church}</strong></td>
-                  <td style="text-align:right;">${Number(x.fee || 0).toLocaleString()}원</td>
-                  <td style="text-align:right;color:#059669;font-weight:800;">${Number(x.paid || 0).toLocaleString()}원</td>
-                  <td style="text-align:center;"><strong>${rate}%</strong></td>
-                  <td style="text-align:right;color:${unpaid > 0 ? '#be123c' : '#64748b'};">${unpaid.toLocaleString()}원</td>
-                  <td style="text-align:right;color:#4f46e5;font-weight:700;">${Number(x.ga || 0).toLocaleString()}원</td>
-                  <td style="text-align:center;white-space:nowrap;">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="openDuesModal(${origIdx})">납부·수정</button>
-                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteDuesItem(${origIdx})">삭제</button>
-                  </td>
-                </tr>`;
-            }).join('')
-          : '<tr><td colspan="8" style="text-align:center;padding:22px;color:#64748b;">조건에 해당하는 교회 상회비 내역이 없습니다.</td></tr>';
-      }
+      const fIn = filtered.filter(r => r.tx.type === '수입').reduce((s, r) => s + (Number(r.tx.amount) || 0), 0);
+      const fOut = filtered.filter(r => r.tx.type === '지출').reduce((s, r) => s + (Number(r.tx.amount) || 0), 0);
+      const sumEl = document.getElementById('ledger-filter-summary');
+      if (sumEl) sumEl.textContent = `표시 ${filtered.length}건 · 수입 +${fIn.toLocaleString()}원 / 지출 -${fOut.toLocaleString()}원`;
+      const resetBtn = document.getElementById('btn-ledger-reset');
+      if (resetBtn) resetBtn.style.display = (curLedgerType !== 'ALL' || curLedgerCat !== 'ALL' || q !== '') ? 'inline-flex' : 'none';
 
       const ledgerBody = document.getElementById('ledger-tbody');
       if (ledgerBody) {
-        ledgerBody.innerHTML = d.ledger.map((tx, idx) => `
-          <tr>
-            <td>${tx.date}</td>
-            <td><span class="notice-badge ${tx.type === '지출' ? 'urgent' : ''}">${tx.type}</span></td>
-            <td>${tx.cat}</td>
-            <td>${tx.desc}</td>
-            <td style="font-weight:800;color:${tx.type === '수입' ? '#059669' : '#be123c'};">${tx.type === '수입' ? '+' : '-'}${Number(tx.amount || 0).toLocaleString()}원</td>
-            <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteTxItem(${idx})">삭제</button></td>
-          </tr>`).join('');
+        ledgerBody.innerHTML = filtered.length
+          ? filtered.map(({ tx, origIdx }) => `
+              <tr>
+                <td>${tx.date}</td>
+                <td style="text-align:center;"><span class="notice-badge ${tx.type === '지출' ? 'urgent' : ''}">${tx.type}</span></td>
+                <td><strong>${tx.cat}</strong></td>
+                <td>${tx.desc}</td>
+                <td style="text-align:right;font-weight:800;color:${tx.type === '수입' ? '#059669' : '#be123c'};">${tx.type === '수입' ? '+' : '-'}${Number(tx.amount || 0).toLocaleString()}원</td>
+                <td style="text-align:center;white-space:nowrap;">
+                  <button type="button" class="btn btn-sm" onclick="openTxModal(${origIdx})">수정</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteTxItem(${origIdx})">삭제</button>
+                </td>
+              </tr>`).join('')
+          : '<tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b;">조건에 해당하는 입출금 전표가 없습니다.</td></tr>';
       }
 
-      renderBudgetTab();
-      renderSettlements();
-    }
+      // 4) 하단 항목(계정과목)별 3D 그래픽 분석
+      const chartSource = curLedgerChartMode === 'ALL'
+        ? all
+        : all.filter(x => x.type === curLedgerChartMode);
 
-    /* ---------------------------------------------------------
-       10-2. 제85회기 결산 · 제86-87회기 예산 항목 관리 (엑셀·워드 업로드)
-    --------------------------------------------------------- */
-    window.setBudgetSection = (sec) => {
-      curBudgetSection = sec;
-      renderBudgetTab();
-    };
-
-    window.openBudgetModal = (idx = -1) => {
-      if (!hasPerm('finance')) { showToast('예·결산 항목 편집은 회계 또는 관리자 로그인 후 가능합니다.', 'error'); return; }
-      const form = document.getElementById('budget-form');
-      if (form) form.reset();
-      document.getElementById('bg-edit-idx').value = String(idx);
-      if (idx >= 0 && curData().budgetItems[idx]) {
-        const it = curData().budgetItems[idx];
-        document.getElementById('budget-modal-title').textContent = '✏️ 예·결산 항목 수정';
-        document.getElementById('bg-section').value = it.section || '세출';
-        document.getElementById('bg-category').value = it.category || '';
-        document.getElementById('bg-item').value = it.item || '';
-        document.getElementById('bg-actual85').value = it.actual85 || 0;
-        document.getElementById('bg-budget86').value = it.budget86 || 0;
-        document.getElementById('bg-note').value = it.note || '';
-      } else {
-        document.getElementById('budget-modal-title').textContent = '+ 제85회기 결산 · 제86-87회기 예산 항목 등록';
-        if (curBudgetSection !== 'ALL') document.getElementById('bg-section').value = curBudgetSection;
-      }
-      openModal('budget-modal');
-    };
-
-    window.deleteBudgetItem = (idx) => {
-      if (!hasPerm('finance')) { showToast('예·결산 항목 삭제 권한이 없습니다.', 'error'); return; }
-      const it = curData().budgetItems[idx];
-      if (!it) return;
-      curData().budgetItems.splice(idx, 1);
-      addAuditLog(`예·결산 항목 삭제: ${it.item}`);
-      saveState();
-      renderBudgetTab();
-      showToast(`'${it.item}' 항목이 삭제되었습니다.`, 'success');
-    };
-
-    function extractBudgetItemsFromRows(rows, unitMode = 'AUTO', fileName = '') {
-      const topText = rows.slice(0, 6).map(r => (Array.isArray(r) ? r.join(' ') : '')).join(' ');
-      const autoMul = /단위\s*[:：]?\s*천원|\(천원\)/.test(topText) ? 1000 : 1;
-      const mul = unitMode === 'AUTO' ? autoMul : (Number(unitMode) || 1);
-
-      let runningSection = /세입/.test(fileName) ? '세입' : (/세외/.test(fileName) ? '세외출납' : '세출');
-      let runningCategory = '일반항목';
-      const out = [];
-
-      rows.forEach((row, rIdx) => {
-        if (!Array.isArray(row)) return;
-        const cells = row.map(c => String(c ?? '').trim());
-        const joined = cells.join(' ').trim();
-        if (!joined) return;
-        if (/^(구분|회계|관|항목|과목)/.test(cells[0]) && /결산|예산|금액/.test(joined)) return;
-
-        if (/세외\s*출납|특별\s*회계/.test(joined) && cells.filter(Boolean).length <= 3) { runningSection = '세외출납'; return; }
-        if (/세\s*입/.test(joined) && !/세\s*출/.test(joined) && cells.filter(Boolean).length <= 3) { runningSection = '세입'; return; }
-        if (/세\s*출/.test(joined) && cells.filter(Boolean).length <= 3) { runningSection = '세출'; return; }
-
-        const texts = [];
-        const nums = [];
-        cells.forEach(c => {
-          if (!c) return;
-          const cleanNum = c.replace(/[,원₩\s]/g, '');
-          if (/^-?\d+(\.\d+)?$/.test(cleanNum)) {
-            const v = Number(cleanNum);
-            if (Math.abs(v) >= 100 || mul > 1) nums.push(Math.round(v * mul));
-          } else {
-            texts.push(c);
-          }
-        });
-
-        if (nums.length === 0) {
-          if (texts.length === 1 && texts[0].length <= 24 && !/합계|총계|소계/.test(texts[0])) {
-            runningCategory = texts[0];
-          }
-          return;
-        }
-        if (texts.some(t => /^(합계|총계|소계|누계|계)$/.test(t.replace(/\s+/g, '')))) return;
-
-        let sec = runningSection;
-        let cat = runningCategory;
-        let itemName = '';
-        let note = '';
-
-        const firstTxt = texts[0] || '';
-        if (/^(세입|세출|세외출납|수입|지출)$/.test(firstTxt.replace(/\s+/g, ''))) {
-          sec = firstTxt.includes('입') ? '세입' : (firstTxt.includes('세외') ? '세외출납' : '세출');
-          cat = texts[1] || runningCategory;
-          itemName = texts[2] || texts[1] || `항목 ${rIdx + 1}`;
-          note = texts.slice(3).join(' ');
-        } else if (texts.length >= 2) {
-          cat = texts[0];
-          itemName = texts[1];
-          note = texts.slice(2).join(' ');
-        } else {
-          itemName = texts[0] || `항목 ${rIdx + 1}`;
-        }
-
-        if (cat) runningCategory = cat;
-        const actual85 = nums.length >= 2 ? nums[0] : (/85|결산/.test(fileName) ? nums[0] : 0);
-        const budget86 = nums.length >= 2 ? nums[1] : (/85|결산/.test(fileName) ? 0 : nums[0]);
-
-        out.push({
-          id: 'BG-IMP-' + Date.now() + '-' + out.length,
-          section: sec,
-          category: cat || '일반항목',
-          item: itemName,
-          actual85,
-          budget86,
-          note
-        });
+      const catAggMap = new Map();
+      chartSource.forEach(tx => {
+        const cat = (tx.cat || '기타').trim();
+        const key = `${tx.type}__${cat}`;
+        const prev = catAggMap.get(key) || { type: tx.type, cat, count: 0, total: 0 };
+        prev.count += 1;
+        prev.total += Number(tx.amount) || 0;
+        catAggMap.set(key, prev);
       });
-      return out;
-    }
+      const catStats = [...catAggMap.values()].sort((a, b) => b.total - a.total);
+      const totalChartAmt = catStats.reduce((s, x) => s + x.total, 0);
 
-    function updateBudgetImportPreview() {
-      if (!pendingBudgetImportRaw) return;
-      const unitMode = document.getElementById('bgi-unit')?.value || 'AUTO';
-      const extracted = extractBudgetItemsFromRows(pendingBudgetImportRaw.rows, unitMode, pendingBudgetImportRaw.fileName);
-      pendingBudgetExtracted = extracted;
-
-      const sumEl = document.getElementById('bgi-summary');
-      const tbody = document.getElementById('bgi-preview-tbody');
-      const applyBtn = document.getElementById('btn-bgi-apply');
-      if (extracted.length === 0) {
-        if (sumEl) { sumEl.textContent = '⚠️ 인식된 예·결산 항목이 없습니다.'; sumEl.style.color = '#be123c'; }
-        if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;color:#64748b;">항목명과 금액이 포함된 표 또는 텍스트를 찾지 못했습니다.</td></tr>';
-        if (applyBtn) applyBtn.disabled = true;
-        return;
-      }
-      const sum85 = extracted.reduce((s, x) => s + (x.actual85 || 0), 0);
-      const sum86 = extracted.reduce((s, x) => s + (x.budget86 || 0), 0);
-      if (sumEl) {
-        sumEl.style.color = '#065f46';
-        sumEl.textContent = `✅ 총 ${extracted.length}개 항목 인식 · 85결산 합계 ${sum85.toLocaleString()}원 / 86-87예산 합계 ${sum86.toLocaleString()}원`;
-      }
-      if (tbody) {
-        tbody.innerHTML = extracted.map(x => `
-          <tr>
-            <td><span class="notice-badge">${x.section}</span></td>
-            <td>${x.category}</td>
-            <td><strong>${x.item}</strong></td>
-            <td style="text-align:right;">${x.actual85.toLocaleString()}원</td>
-            <td style="text-align:right;font-weight:800;color:#1d4ed8;">${x.budget86.toLocaleString()}원</td>
-            <td style="font-size:0.8rem;color:#64748b;">${x.note || '-'}</td>
-          </tr>`).join('');
-      }
-      if (applyBtn) applyBtn.disabled = false;
-    }
-
-    async function processBudgetFile(file) {
-      if (!file) return;
-      if (!hasPerm('finance')) {
-        showToast('예·결산 파일 업로드는 회계 또는 관리자 로그인 후 가능합니다.', 'error');
-        return;
-      }
-      const ext = file.name.split('.').pop().toLowerCase();
-      let rows = [];
-      try {
-        if ((ext === 'xlsx' || ext === 'xls') && typeof XLSX !== 'undefined') {
-          const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-          wb.SheetNames.forEach(sName => {
-            const sRows = XLSX.utils.sheet_to_json(wb.Sheets[sName], { header: 1, defval: '' })
-              .filter(r => Array.isArray(r) && r.some(c => String(c ?? '').trim() !== ''));
-            if (sRows.length) {
-              if (/세입|세출|세외/.test(sName)) rows.push([sName]);
-              rows = rows.concat(sRows);
-            }
-          });
-        } else if (ext === 'docx' && typeof mammoth !== 'undefined') {
-          const res = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
-          const tmp = document.createElement('div');
-          tmp.innerHTML = res.value;
-          const trs = [...tmp.querySelectorAll('tr')];
-          if (trs.length > 0) {
-            rows = trs.map(tr => [...tr.querySelectorAll('td,th')].map(td => td.textContent.trim()));
-          } else {
-            rows = [...tmp.querySelectorAll('p')].map(p => p.textContent.trim()).filter(Boolean)
-              .map(line => line.split(/\t+|\s{2,}/).map(s => s.trim()).filter(Boolean));
-          }
-        } else {
-          rows = parseCsvLines(await file.text());
-        }
-        if (!rows.length) {
-          showToast('파일에서 예·결산 데이터를 찾지 못했습니다.', 'error');
-          return;
-        }
-        pendingBudgetImportRaw = { fileName: file.name, rows };
-        const lbl = document.getElementById('bgi-file-label');
-        if (lbl) lbl.textContent = `파일: ${file.name} (총 ${rows.length}행 분석)`;
-        updateBudgetImportPreview();
-        openModal('budget-import-modal');
-      } catch (err) {
-        showToast('예·결산 파일 분석 오류: ' + err.message, 'error');
-      }
-    }
-
-    function renderBudgetTab() {
-      const d = curData();
-      const all = d.budgetItems || [];
-      const sumBy = (sec, key) => all.filter(x => x.section === sec).reduce((s, x) => s + (Number(x[key]) || 0), 0);
-
-      const in85 = sumBy('세입', 'actual85'), in86 = sumBy('세입', 'budget86');
-      const out85 = sumBy('세출', 'actual85'), out86 = sumBy('세출', 'budget86');
-      const ext85 = sumBy('세외출납', 'actual85'), ext86 = sumBy('세외출납', 'budget86');
-
-      const srcEl = document.getElementById('budget-source-badge');
-      if (srcEl) srcEl.textContent = `✅ ${d.budgetMeta?.source || '제85회기 결산 · 제86-87회기 예산'}`;
-
-      const kpiRow = document.getElementById('budget-kpi-row');
-      if (kpiRow) {
-        const diffOut = out86 - out85;
-        const diffPct = out85 ? ((diffOut / out85) * 100).toFixed(1) : '0.0';
-        kpiRow.innerHTML = `
-          <div class="stat-mini-box"><div class="lbl">제85회기 일반회계 결산 (세출)</div><div class="num">${out85.toLocaleString()}원</div><div class="sub">세입 ${in85.toLocaleString()}원</div></div>
-          <div class="stat-mini-box"><div class="lbl">제86-87회기 예산안 (세출)</div><div class="num" style="color:#1d4ed8;">${out86.toLocaleString()}원</div><div class="sub">세입 ${in86.toLocaleString()}원</div></div>
-          <div class="stat-mini-box"><div class="lbl">전회기 결산 대비 증감</div><div class="num" style="color:${diffOut >= 0 ? '#059669' : '#be123c'};">${diffOut >= 0 ? '+' : ''}${diffOut.toLocaleString()}원</div><div class="sub">${diffOut >= 0 ? '+' : ''}${diffPct}%</div></div>
-          <div class="stat-mini-box"><div class="lbl">세외출납 (특별기금)</div><div class="num" style="color:#4f46e5;">${ext86.toLocaleString()}원</div><div class="sub">85결산 ${ext85.toLocaleString()}원</div></div>`;
-      }
-
-      // 세출 관별 85결산 vs 86-87예산 3D 비교
-      const outCatsMap = new Map();
-      all.filter(x => x.section === '세출').forEach(x => {
-        const k = x.category || '기타';
-        const cur = outCatsMap.get(k) || { a85: 0, b86: 0 };
-        cur.a85 += Number(x.actual85) || 0;
-        cur.b86 += Number(x.budget86) || 0;
-        outCatsMap.set(k, cur);
-      });
-      const outCats = [...outCatsMap.entries()].slice(0, 5);
-
-      const cmpEl = document.getElementById('svg-3d-budget-compare');
-      if (cmpEl && outCats.length) {
-        const maxV = Math.max(1, ...outCats.map(([, v]) => Math.max(v.a85, v.b86)));
-        const W = 340, H = 152, padT = 24, padB = 26, chartH = H - padT - padB;
-        const grpW = (W - 20) / outCats.length;
-        const bars = outCats.map(([cat, v], idx) => {
-          const bx = 12 + idx * grpW + 4;
-          const bw = 16, dx = 4, dy = 3.5;
-          const h1 = Math.max(5, Math.round((v.a85 / maxV) * chartH));
-          const h2 = Math.max(5, Math.round((v.b86 / maxV) * chartH));
-          const y1 = padT + chartH - h1;
-          const y2 = padT + chartH - h2;
-          const x2 = bx + bw + 6;
-          const tip = `${cat}\\n85회기 결산: ${v.a85.toLocaleString()}원\\n86-87 예산: ${v.b86.toLocaleString()}원`;
-          return `
-            <g onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()">
-              <rect x="${bx}" y="${y1}" width="${bw}" height="${h1}" fill="#94a3b8" rx="2"/>
-              <polygon points="${bx},${y1} ${bx + dx},${y1 - dy} ${bx + bw + dx},${y1 - dy} ${bx + bw},${y1}" fill="#cbd5e1"/>
-              <polygon points="${bx + bw},${y1} ${bx + bw + dx},${y1 - dy} ${bx + bw + dx},${y1 + h1 - dy} ${bx + bw},${y1 + h1}" fill="#64748b"/>
-              <rect x="${x2}" y="${y2}" width="${bw}" height="${h2}" fill="#2563eb" rx="2"/>
-              <polygon points="${x2},${y2} ${x2 + dx},${y2 - dy} ${x2 + bw + dx},${y2 - dy} ${x2 + bw},${y2}" fill="#60a5fa"/>
-              <polygon points="${x2 + bw},${y2} ${x2 + bw + dx},${y2 - dy} ${x2 + bw + dx},${y2 + h2 - dy} ${x2 + bw},${y2 + h2}" fill="#1e3a8a"/>
-              <text x="${bx + bw + 3}" y="${Math.min(y1, y2) - 5}" text-anchor="middle" font-size="9" font-weight="900" fill="#0f2147">${(v.b86 / 100000000).toFixed(2)}억</text>
-              <text x="${bx + bw + 3}" y="${H - 7}" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">${cat.slice(0, 5)}</text>
-            </g>`;
-        }).join('');
-        cmpEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${bars}</svg>`;
-      }
-
-      const bDonutBadge = document.getElementById('budget-donut-badge');
-      if (bDonutBadge) bDonutBadge.textContent = `${Math.round(out86 / 1000).toLocaleString()}천원`;
-      const bDonutEl = document.getElementById('svg-3d-budget-donut');
-      if (bDonutEl) {
-        const pal = [
-          { c: '#2563eb', s: '#1e40af' },
-          { c: '#0f766e', s: '#115e59' },
-          { c: '#d97706', s: '#b45309' },
-          { c: '#64748b', s: '#475569' },
-          { c: '#4f46e5', s: '#3730a3' }
-        ];
-        bDonutEl.innerHTML = make3DDonutSvg(
-          outCats.map(([cat, v], i) => ({ label: cat, val: v.b86, color: pal[i % pal.length].c, sideColor: pal[i % pal.length].s })),
-          { width: 240, height: 148, rx: 60, ry: 34, depth: 13, centerTop: `${(out86 / 100000000).toFixed(2)}억`, centerSub: '86-87 세출' }
-        );
-      }
-
-      const sumPills = document.getElementById('budget-summary-pills');
-      if (sumPills) {
-        const makeRow = (lbl, a, b, col) => {
-          const dVal = b - a;
-          return `<div style="background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid ${col};border-radius:10px;padding:8px 10px;font-size:0.78rem;">
-            <div style="font-weight:800;color:#0f2147;">${lbl}</div>
-            <div style="color:#475569;margin-top:2px;">85결산 ${(a / 100000000).toFixed(2)}억 → 86예산 <strong>${(b / 100000000).toFixed(2)}억</strong></div>
-            <div style="font-weight:800;color:${dVal >= 0 ? '#059669' : '#be123c'};">${dVal >= 0 ? '+' : ''}${dVal.toLocaleString()}원</div>
-          </div>`;
-        };
-        sumPills.innerHTML = makeRow('일반회계 세입', in85, in86, '#2563eb')
-          + makeRow('일반회계 세출', out85, out86, '#059669')
-          + makeRow('세외출납 기금', ext85, ext86, '#4f46e5');
-      }
-
-      const secs = ['ALL', '세입', '세출', '세외출납'];
-      const chipsEl = document.getElementById('budget-section-chips');
-      if (chipsEl) {
-        chipsEl.innerHTML = secs.map(s => {
-          const cnt = s === 'ALL' ? all.length : all.filter(x => x.section === s).length;
-          return `<button type="button" class="chip ${curBudgetSection === s ? 'active' : ''}" onclick="setBudgetSection('${s}')">${s === 'ALL' ? '전체 회계' : s} (${cnt})</button>`;
-        }).join('');
-      }
-
-      const q = (document.getElementById('budget-search')?.value || '').trim().toLowerCase();
-      const focus = document.getElementById('budget-view-focus')?.value || 'BOTH';
-      const filtered = all.map((x, origIdx) => ({ x, origIdx })).filter(({ x }) => {
-        if (curBudgetSection !== 'ALL' && x.section !== curBudgetSection) return false;
-        if (q && !`${x.section} ${x.category} ${x.item} ${x.note || ''}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      const f85 = filtered.reduce((s, r) => s + (Number(r.x.actual85) || 0), 0);
-      const f86 = filtered.reduce((s, r) => s + (Number(r.x.budget86) || 0), 0);
-      const fSumEl = document.getElementById('budget-filter-summary');
-      if (fSumEl) fSumEl.textContent = `표시 ${filtered.length}건 · 85결산 ${f85.toLocaleString()}원 / 86-87예산 ${f86.toLocaleString()}원`;
-
-      const tbody = document.getElementById('budget-tbody');
-      if (tbody) {
-        tbody.innerHTML = filtered.length
-          ? filtered.map(({ x, origIdx }) => {
-              const a85 = Number(x.actual85) || 0;
-              const b86 = Number(x.budget86) || 0;
-              const diff = b86 - a85;
-              const dp = a85 ? `${diff >= 0 ? '+' : ''}${((diff / a85) * 100).toFixed(1)}%` : (b86 > 0 ? '신규' : '-');
-              const secClass = x.section === '세출' ? 'urgent' : '';
-              return `
-                <tr>
-                  <td><span class="notice-badge ${secClass}">${x.section}</span></td>
-                  <td><strong>${x.category}</strong></td>
-                  <td>${x.item}</td>
-                  <td style="text-align:right;font-weight:${focus === 'S85' ? '900' : '700'};color:${focus === 'S85' ? '#0f2147' : '#334155'};">${a85.toLocaleString()}원</td>
-                  <td style="text-align:right;font-weight:${focus === 'B86' ? '900' : '800'};color:#1d4ed8;">${b86.toLocaleString()}원</td>
-                  <td style="text-align:right;font-weight:700;color:${diff >= 0 ? '#059669' : '#be123c'};">${diff >= 0 ? '+' : ''}${diff.toLocaleString()}원 <span style="font-size:0.75rem;">(${dp})</span></td>
-                  <td style="font-size:0.82rem;color:#475569;">${x.note || '-'}</td>
-                  <td style="text-align:center;white-space:nowrap;">
-                    <button type="button" class="btn btn-sm" onclick="openBudgetModal(${origIdx})">수정</button>
-                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteBudgetItem(${origIdx})">삭제</button>
-                  </td>
-                </tr>`;
-            }).join('') + `
-            <tr style="background:#f8fafc;font-weight:900;">
-              <td colspan="3">표시 항목 합계 (${filtered.length}건)</td>
-              <td style="text-align:right;">${f85.toLocaleString()}원</td>
-              <td style="text-align:right;color:#1d4ed8;">${f86.toLocaleString()}원</td>
-              <td style="text-align:right;color:${f86 - f85 >= 0 ? '#059669' : '#be123c'};">${f86 - f85 >= 0 ? '+' : ''}${(f86 - f85).toLocaleString()}원</td>
-              <td colspan="2"></td>
-            </tr>`
-          : '<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b;">조건에 해당하는 예·결산 항목이 없습니다.</td></tr>';
-      }
-    }
-
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toast-box');
-      if (!box) return;
-      const el = document.createElement('div');
-      el.className = `toast-msg ${type === 'success' ? 'success' : (type === 'error' ? 'error' : '')}`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 2800);
-    }
-
-    function copyTextSafe(text) {
-      const str = String(text ?? '');
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = str;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    window.showChartTooltip = (e, text) => {
-      const tip = document.getElementById('chart-tooltip');
-      if (!tip) return;
-      tip.textContent = text;
-      tip.style.display = 'block';
-      tip.style.left = Math.min(window.innerWidth - 220, (e.clientX || 0) + 14) + 'px';
-      tip.style.top = Math.max(12, (e.clientY || 0) - 24) + 'px';
-    };
-
-    window.hideChartTooltip = () => {
-      const tip = document.getElementById('chart-tooltip');
-      if (tip) tip.style.display = 'none';
-    };
-
-    function printA4Only(html) {
-      const stage = document.getElementById('print-stage');
-      if (!stage) { window.print(); return; }
-      stage.innerHTML = html;
-      document.body.classList.add('print-a4-only');
-      setTimeout(() => {
-        window.print();
-        setTimeout(() => {
-          document.body.classList.remove('print-a4-only');
-          stage.innerHTML = '';
-        }, 300);
-      }, 100);
-    }
-
-    /* ---------------------------------------------------------
-       6. 인터랙티브 시작화면 · 상단 헤더 · 표어 배너 애니메이션
-    --------------------------------------------------------- */
-    function spawnRipple(el, e) {
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const circle = document.createElement('span');
-      const size = Math.max(rect.width, rect.height);
-      circle.className = 'ripple-circle';
-      circle.style.width = circle.style.height = size + 'px';
-      circle.style.left = ((e?.clientX ?? rect.left + rect.width / 2) - rect.left - size / 2) + 'px';
-      circle.style.top = ((e?.clientY ?? rect.top + rect.height / 2) - rect.top - size / 2) + 'px';
-      el.appendChild(circle);
-      setTimeout(() => circle.remove(), 650);
-    }
-
-    function createParticleField(canvas, host, opts = {}) {
-      if (!canvas || !host) return null;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return null;
-      const count = opts.count || 36;
-      const maxDist = opts.maxDist || 110;
-      const color = opts.color || '147, 197, 253';
-      let mouse = { x: -999, y: -999 };
-      let pts = [];
-      let rafId = null;
-
-      const resize = () => {
-        const w = host.clientWidth || window.innerWidth;
-        const h = host.clientHeight || 200;
-        canvas.width = w;
-        canvas.height = h;
-        pts = Array.from({ length: count }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.55,
-          vy: (Math.random() - 0.5) * 0.55,
-          r: 1.2 + Math.random() * 1.8
-        }));
-      };
-      resize();
-      window.addEventListener('resize', resize);
-
-      host.addEventListener('mousemove', (e) => {
-        const rect = host.getBoundingClientRect();
-        mouse.x = e.clientX - rect.left;
-        mouse.y = e.clientY - rect.top;
-        if (opts.spotlightEl) {
-          opts.spotlightEl.style.background =
-            `radial-gradient(340px circle at ${mouse.x}px ${mouse.y}px, rgba(125, 211, 252, 0.25), transparent 70%)`;
-        }
-      });
-      host.addEventListener('mouseleave', () => {
-        mouse.x = -999;
-        mouse.y = -999;
-      });
-      host.addEventListener('click', (e) => {
-        if (opts.rippleOnClick) spawnRipple(host, e);
-      });
-
-      const tick = () => {
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-        for (let i = 0; i < pts.length; i++) {
-          const p = pts[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < 0 || p.x > w) p.vx *= -1;
-          if (p.y < 0 || p.y > h) p.vy *= -1;
-
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${color}, 0.72)`;
-          ctx.fill();
-
-          for (let j = i + 1; j < pts.length; j++) {
-            const q = pts[j];
-            const dist = Math.hypot(p.x - q.x, p.y - q.y);
-            if (dist < maxDist) {
-              ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(q.x, q.y);
-              ctx.strokeStyle = `rgba(${color}, ${(1 - dist / maxDist) * 0.26})`;
-              ctx.lineWidth = 1;
-              ctx.stroke();
-            }
-          }
-          const md = Math.hypot(p.x - mouse.x, p.y - mouse.y);
-          if (md < maxDist + 30) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(mouse.x, mouse.y);
-            ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - md / (maxDist + 30)) * 0.42})`;
-            ctx.lineWidth = 1.1;
-            ctx.stroke();
-          }
-        }
-        rafId = requestAnimationFrame(tick);
-      };
-      tick();
-      return () => { if (rafId) cancelAnimationFrame(rafId); };
-    }
-
-    function dismissSplashToMain() {
-      const splash = document.getElementById('splash-screen');
-      if (!splash || splash.classList.contains('hidden')) return;
-      splash.classList.add('leaving');
-      setTimeout(() => {
-        splash.classList.add('hidden');
-        splash.classList.remove('leaving');
-        if (splashAnimId) {
-          cancelAnimationFrame(splashAnimId);
-          splashAnimId = null;
-        }
-        splashRunning = false;
-      }, 620);
-    }
-
-    function initSplashScreen() {
-      const splashLogo = document.getElementById('splash-logo-slot');
-      const headerLogo = document.getElementById('header-logo-slot');
-      if (splashLogo) splashLogo.innerHTML = PCK_LOGO_SVG;
-      if (headerLogo) headerLogo.innerHTML = PCK_LOGO_SVG;
-
-      const splash = document.getElementById('splash-screen');
-      const canvas = document.getElementById('splash-canvas');
-      const launcher = document.getElementById('splash-launcher');
-      const startBtn = document.getElementById('splash-start-btn');
-      const headerTrigger = document.getElementById('header-logo-trigger');
-
-      if (canvas && splash && !splashRunning) {
-        splashRunning = true;
-        createParticleField(canvas, splash, { count: 52, maxDist: 135, color: '147, 197, 253' });
-      }
-
-      if (launcher) {
-        launcher.addEventListener('mousemove', (e) => {
-          const rect = launcher.getBoundingClientRect();
-          const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -18;
-          const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
-          launcher.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.03)`;
-        });
-        launcher.addEventListener('mouseleave', () => {
-          launcher.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg) scale(1)';
-        });
-      }
-
-      const openLoginFromSplash = (e) => {
-        spawnRipple(launcher, e);
-        const progWrap = document.getElementById('splash-progress-wrap');
-        const progBar = document.getElementById('splash-progress-bar');
-        if (progWrap && progBar) {
-          progWrap.classList.add('active');
-          progBar.style.width = '100%';
-        }
-        setTimeout(() => {
-          if (store.currentUser) {
-            dismissSplashToMain();
-          } else {
-            openLoginModal();
-          }
-          if (progWrap && progBar) {
-            setTimeout(() => { progWrap.classList.remove('active'); progBar.style.width = '0%'; }, 350);
-          }
-        }, 260);
-      };
-
-      if (launcher) {
-        launcher.addEventListener('click', openLoginFromSplash);
-        launcher.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') openLoginFromSplash(e);
-        });
-      }
-      if (startBtn) startBtn.addEventListener('click', openLoginFromSplash);
-
-      if (headerTrigger && splash) {
-        headerTrigger.addEventListener('click', () => {
-          splash.classList.remove('hidden', 'leaving');
-        });
-      }
-    }
-
-    function initHeaderInteractive() {
-      const header = document.getElementById('app-header');
-      const canvas = document.getElementById('header-canvas');
-      const spot = document.getElementById('header-spotlight');
-      if (header && canvas) {
-        createParticleField(canvas, header, { count: 28, maxDist: 105, color: '147, 197, 253', spotlightEl: spot });
-      }
-    }
-
-    function initMottoBannerInteractive() {
-      const banner = document.getElementById('motto-banner');
-      const canvas = document.getElementById('motto-canvas');
-      const spot = document.getElementById('motto-spotlight');
-      if (banner && canvas) {
-        createParticleField(canvas, banner, {
-          count: 26,
-          maxDist: 100,
-          color: '186, 230, 253',
-          spotlightEl: spot,
-          rippleOnClick: true
-        });
-      }
-    }
-
-    function initRulesHeroInteractive() {
-      const hero = document.getElementById('rules-hero');
-      const canvas = document.getElementById('rules-canvas');
-      const spot = document.getElementById('rules-spotlight');
-      if (hero && canvas) {
-        createParticleField(canvas, hero, {
-          count: 28,
-          maxDist: 105,
-          color: '147, 197, 253',
-          spotlightEl: spot,
-          rippleOnClick: true
-        });
-      }
-    }
-
-    /* ---------------------------------------------------------
-       7. 모달·로그인 유틸리티 & 3D SVG 차트·카카오톡 연동 헬퍼
-    --------------------------------------------------------- */
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('open');
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('open');
-    }
-    window.openModal = openModal;
-    window.closeModal = closeModal;
-
-    function clearLoginInputs() {
-      const idEl = document.getElementById('login-id');
-      const pwEl = document.getElementById('login-pw');
-      const errEl = document.getElementById('login-err');
-      const resetWrap = document.getElementById('login-reset-wrap');
-      if (idEl) idEl.value = '';
-      if (pwEl) {
-        pwEl.value = '';
-        pwEl.type = 'password';
-        pwEl.setAttribute('readonly', 'readonly');
-      }
-      const toggleBtn = document.getElementById('btn-toggle-pw');
-      if (toggleBtn) toggleBtn.textContent = '👁️ 보기';
-      if (errEl) errEl.style.display = 'none';
-      if (resetWrap) resetWrap.style.display = 'none';
-    }
-
-    function openLoginModal() {
-      clearLoginInputs();
-      openModal('login-modal');
-      setTimeout(() => {
-        const idEl = document.getElementById('login-id');
-        if (idEl) idEl.focus();
-      }, 60);
-    }
-
-    window.fillLogin = (id) => {
-      const idEl = document.getElementById('login-id');
-      const pwEl = document.getElementById('login-pw');
-      const errEl = document.getElementById('login-err');
-      if (idEl) idEl.value = id;
-      if (errEl) errEl.style.display = 'none';
-      if (pwEl) {
-        pwEl.removeAttribute('readonly');
-        pwEl.value = '';
-        pwEl.focus();
-      }
-    };
-
-    function make3DBarSvg(items, opts = {}) {
-      const W = opts.width || 280;
-      const H = opts.height || 124;
-      const barW = opts.barWidth || 26;
-      const dx = 6;
-      const dy = 5;
-      const padT = 24;
-      const padB = 26;
-      const chartH = H - padT - padB;
-      const maxVal = Math.max(1, ...items.map(i => Number(i.val) || 0));
-      const step = (W - 20) / Math.max(1, items.length);
-
-      const body = items.map((it, idx) => {
-        const v = Number(it.val) || 0;
-        const h = Math.max(6, Math.round((v / maxVal) * chartH));
-        const x = Math.round(10 + idx * step + (step - barW) / 2);
-        const y = padT + chartH - h;
-        const valText = it.valLabel || v.toLocaleString();
-        const tip = (it.tip || `${it.label}: ${valText}`).replace(/'/g, "\\'");
-        const clickAttr = it.onClick ? `onclick="${it.onClick}" style="cursor:pointer;"` : '';
-        return `
-          <g ${clickAttr} onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()">
-            <ellipse cx="${x + barW / 2 + 2}" cy="${padT + chartH + 4}" rx="${barW * 0.62}" ry="4" fill="rgba(15,23,42,0.1)"/>
-            <rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${it.color || '#2563eb'}" rx="2"/>
-            <polygon points="${x},${y} ${x + dx},${y - dy} ${x + barW + dx},${y - dy} ${x + barW},${y}" fill="${it.topColor || '#60a5fa'}"/>
-            <polygon points="${x + barW},${y} ${x + barW + dx},${y - dy} ${x + barW + dx},${y + h - dy} ${x + barW},${y + h}" fill="${it.sideColor || '#1e40af'}"/>
-            <text x="${x + barW / 2 + 2}" y="${y - 7}" text-anchor="middle" font-size="10" font-weight="900" fill="#0f2147">${valText}</text>
-            <text x="${x + barW / 2 + 2}" y="${H - 7}" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">${it.label}</text>
-          </g>`;
-      }).join('');
-      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${body}</svg>`;
-    }
-
-    function make3DDonutSvg(items, opts = {}) {
-      const W = opts.width || 220;
-      const H = opts.height || 130;
-      const cx = W / 2;
-      const cy = H / 2 - 4;
-      const rx = opts.rx || 56;
-      const ry = opts.ry || 32;
-      const irx = rx * 0.56;
-      const iry = ry * 0.56;
-      const depth = opts.depth || 12;
-      const total = items.reduce((s, x) => s + Math.max(0, Number(x.val) || 0), 0) || 1;
-
-      let startAngle = -Math.PI / 2;
-      const slices = items.filter(x => (Number(x.val) || 0) > 0).map(it => {
-        const frac = (Number(it.val) || 0) / total;
-        const angle = Math.min(Math.PI * 1.999, frac * Math.PI * 2);
-        const endAngle = startAngle + angle;
-        const s = { ...it, start: startAngle, end: endAngle, pct: (frac * 100).toFixed(1) };
-        startAngle = endAngle;
-        return s;
-      });
-
-      const arcPath = (a1, a2, rX, rY, cY, iRX, iRY) => {
-        const x1 = cx + rX * Math.cos(a1), y1 = cY + rY * Math.sin(a1);
-        const x2 = cx + rX * Math.cos(a2), y2 = cY + rY * Math.sin(a2);
-        const ix2 = cx + iRX * Math.cos(a2), iy2 = cY + iRY * Math.sin(a2);
-        const ix1 = cx + iRX * Math.cos(a1), iy1 = cY + iRY * Math.sin(a1);
-        const lg = (a2 - a1) > Math.PI ? 1 : 0;
-        return `M ${x1} ${y1} A ${rX} ${rY} 0 ${lg} 1 ${x2} ${y2} L ${ix2} ${iy2} A ${iRX} ${iRY} 0 ${lg} 0 ${ix1} ${iy1} Z`;
-      };
-
-      const sideLayers = slices.map(s =>
-        `<path d="${arcPath(s.start, s.end, rx, ry, cy + depth, irx, iry)}" fill="${s.sideColor || '#1e3a8a'}" opacity="0.92"/>`
-      ).join('');
-
-      const topLayers = slices.map(s => {
-        const tip = (s.tip || `${s.label}: ${Number(s.val).toLocaleString()} (${s.pct}%)`).replace(/'/g, "\\'");
-        return `<path d="${arcPath(s.start, s.end, rx, ry, cy, irx, iry)}" fill="${s.color || '#2563eb'}" stroke="#ffffff" stroke-width="1.2"
-          onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()"/>`;
-      }).join('');
-
-      return `
-        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
-          <ellipse cx="${cx}" cy="${cy + depth + 6}" rx="${rx * 0.96}" ry="${ry * 0.88}" fill="rgba(15,23,42,0.09)"/>
-          ${sideLayers}
-          ${topLayers}
-          <text x="${cx}" y="${cy + 2}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#0f2147">${opts.centerTop || ''}</text>
-          <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">${opts.centerSub || ''}</text>
-        </svg>`;
-    }
-
-    window.goDirectorySichal = (sichal) => {
-      curDirSichal = sichal;
-      switchTab('directory');
-      renderDirectory();
-    };
-
-    window.deleteNoticeItem = (idx) => {
-      if (!hasPerm('doc') && !hasPerm('editPage') && !hasPerm('message')) {
-        showToast('삭제 권한이 없습니다.', 'error');
-        return;
-      }
-      curData().notices.splice(idx, 1);
-      saveState();
-      renderDashboard();
-      showToast('공지사항이 삭제되었습니다.', 'success');
-    };
-
-    function renderRegion3DMap() {
-      const regions = [
-        { name: '영주 권역', sichal: '영남시찰', churches: 36, members: 6840, color: '#2563eb', side: '#1e3a8a', x: 118, y: 88, h: 48 },
-        { name: '풍기·영북', sichal: '영북시찰', churches: 33, members: 4120, color: '#4f46e5', side: '#312e81', x: 64, y: 54, h: 36 },
-        { name: '예천 권역', sichal: '예천시찰', churches: 50, members: 3290, color: '#0284c7', side: '#075985', x: 76, y: 126, h: 30 },
-        { name: '봉화 권역', sichal: '봉화시찰', churches: 45, members: 2274, color: '#059669', side: '#065f46', x: 204, y: 74, h: 24 }
+      const inPal = [
+        { c: '#059669', t: '#34d399', s: '#047857' },
+        { c: '#0284c7', t: '#38bdf8', s: '#0369a1' },
+        { c: '#2563eb', t: '#60a5fa', s: '#1e40af' },
+        { c: '#0f766e', t: '#2dd4bf', s: '#115e59' }
       ];
-      const totalMem = regions.reduce((s, r) => s + r.members, 0);
-
-      const mapEl = document.getElementById('svg-3d-region-map');
-      if (mapEl) {
-        const pillars = regions.map(r => {
-          const tip = `${r.name} (${r.sichal})\\n소속 교회: ${r.churches}개처 / 교인: ${r.members.toLocaleString()}명`;
-          return `
-            <g style="cursor:pointer;" onclick="goDirectorySichal('${r.sichal}')" onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()">
-              <ellipse cx="${r.x + 12}" cy="${r.y + 6}" rx="18" ry="7" fill="rgba(15,23,42,0.16)"/>
-              <rect x="${r.x}" y="${r.y - r.h}" width="22" height="${r.h}" fill="${r.color}" rx="3"/>
-              <polygon points="${r.x},${r.y - r.h} ${r.x + 7},${r.y - r.h - 6} ${r.x + 29},${r.y - r.h - 6} ${r.x + 22},${r.y - r.h}" fill="#ffffff" opacity="0.45"/>
-              <polygon points="${r.x + 22},${r.y - r.h} ${r.x + 29},${r.y - r.h - 6} ${r.x + 29},${r.y - 6} ${r.x + 22},${r.y}" fill="${r.side}"/>
-              <text x="${r.x + 14}" y="${r.y - r.h - 10}" text-anchor="middle" font-size="10" font-weight="900" fill="#0f2147">${r.members.toLocaleString()}명</text>
-              <text x="${r.x + 14}" y="${r.y + 20}" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">${r.name}</text>
-            </g>`;
-        }).join('');
-
-        mapEl.innerHTML = `
-          <svg viewBox="0 0 300 165" style="width:100%;height:auto;display:block;">
-            <path d="M24,62 L92,26 L186,28 L272,56 L262,118 L184,142 L94,154 L36,124 Z" fill="#dbeafe" stroke="#93c5fd" stroke-width="2"/>
-            <path d="M24,68 L92,32 L186,34 L272,62 L262,124 L184,148 L94,160 L36,130 Z" fill="rgba(37,99,235,0.1)"/>
-            ${pillars}
-          </svg>`;
-      }
-
-      const cardsEl = document.getElementById('region-cards-row');
-      if (cardsEl) {
-        cardsEl.innerHTML = regions.map(r => {
-          const pct = ((r.members / totalMem) * 100).toFixed(1);
-          return `
-            <div class="region-detail-card" style="border-left-color:${r.color};" onclick="goDirectorySichal('${r.sichal}')">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:0.9rem;color:#0f2147;">${r.name}</strong>
-                <span style="font-size:0.75rem;font-weight:800;color:${r.color};">${r.churches}개처</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;">
-                <strong style="font-size:1.05rem;color:#0f172a;">${r.members.toLocaleString()}명</strong>
-                <span style="font-size:0.76rem;color:#64748b;font-weight:700;">전체의 ${pct}%</span>
-              </div>
-              <div class="region-bar-track"><div class="region-bar-fill" style="width:${pct}%;background:${r.color};"></div></div>
-            </div>`;
-        }).join('');
-      }
-    }
-
-    function launchKakaoProtocol(url) {
-      try {
-        const a = document.createElement('a');
-        a.href = url;
-        a.style.display = 'none';
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => a.remove(), 300);
-      } catch (e) {}
-    }
-
-    function ensureKakaoSdkReady() {
-      const key = (curData().settings?.kakaoJsKey || '').trim();
-      if (!key || typeof window.Kakao === 'undefined') return false;
-      try {
-        if (!window.Kakao.isInitialized()) window.Kakao.init(key);
-        return window.Kakao.isInitialized();
-      } catch (e) {
-        return false;
-      }
-    }
-
-    async function sendViaRelayWebhook({ channel, recipients, subject, templateText }) {
-      const st = curData().settings || {};
-      const url = (st.smsWebhook || '').trim();
-      if (!url) return { ok: false, reason: '중계 웹훅 미설정' };
-      const list = (recipients || []).map(r => ({
-        name: r.name || '',
-        church: r.church || '',
-        sichal: r.sichal || '',
-        mobile: (r.mobile || r.cleanMobile || '').replace(/[^0-9]/g, ''),
-        text: String(templateText || '')
-          .replace(/\{성명\}/g, r.name || '')
-          .replace(/\{교회명\}/g, r.church || '')
-          .replace(/\{시찰\}/g, r.sichal || '')
-      })).filter(r => r.mobile.length >= 10);
-
-      if (!list.length) return { ok: false, reason: '유효한 휴대전화 번호 없음' };
-      try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            provider: st.msgProvider || 'SOLAPI',
-            channel,
-            sender: (st.smsSender || '').replace(/[^0-9]/g, ''),
-            templateCode: st.alimtalkTpl || '',
-            subject,
-            messages: list
-          })
-        });
-        return { ok: true, count: list.length };
-      } catch (err) {
-        return { ok: false, reason: err.message || '네트워크 오류' };
-      }
-    }
-
-    function getGoogleAppsScriptRelayTemplate() {
-      return `// 대한예수교장로회 영주노회 문자·알림톡 무료 중계서버 (Google Apps Script)
-function doPost(e) {
-  var data = JSON.parse(e.postData.contents || '{}');
-  // 여기에 솔라피(Solapi) 또는 알리고(Aligo) API 키를 입력하고 웹 앱(모든 사용자)으로 배포하세요.
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: (data.messages || []).length }))
-    .setMimeType(ContentService.MimeType.JSON);
-}`;
-    }
-
-    window.openKakaoModal = (source, idx) => {
-      const d = curData();
-      let item = null;
-      if (source === 'officer') item = d.officers[idx];
-      else if (source === 'dir') item = d.directory[idx];
-      else if (source === 'elder') item = d.elders[idx];
-      if (!item) return;
-
-      curKakaoTarget = { source, idx, item };
-      const roleLabel = source === 'elder' ? `${item.sichal} · ${item.church}` : (item.role || '');
-      const nameStr = source === 'officer' ? `${item.name} ${item.title}` : item.name;
-      curKakaoRecipients = [{ name: nameStr, church: item.church || '', sichal: item.sichal || roleLabel, mobile: item.mobile || item.tel || '' }];
-
-      document.getElementById('kk-target-info').textContent = `수신 대상: ${nameStr} (${roleLabel})`;
-      document.getElementById('kk-target-phone').textContent = `연락처: ${item.mobile || item.tel || '미등록'}`;
-      document.getElementById('kk-msg-text').value = `[대한예수교장로회 영주노회]\n${nameStr}님, 주님의 평안을 전합니다.\n`;
-      const urlInput = document.getElementById('kk-openchat-url');
-      const openBtn = document.getElementById('btn-kk-open-link');
-      if (urlInput) urlInput.value = item.openChat || '';
-      if (openBtn) openBtn.style.display = item.openChat ? 'inline-flex' : 'none';
-      openModal('kakao-send-modal');
-    };
-
-    function renderDashboard() {
-      const d = curData();
-      const k = d.kpi;
-
-      const mottoText = document.getElementById('dash-motto-text');
-      const mottoVerse = document.getElementById('dash-motto-verse');
-      if (mottoText) mottoText.textContent = d.settings.motto || '“생명의 하나님, 우리를 하나 되게 하소서”';
-      if (mottoVerse) mottoVerse.textContent = d.settings.verse || '신명기 30:19-20 · 에베소서 4:1-6';
-
-      // 1) 소속 교회 3D 막대
-      const chEl = document.getElementById('svg-3d-churches');
-      if (chEl) {
-        chEl.innerHTML = make3DBarSvg([
-          { label: '영북', val: 33, color: '#2563eb', topColor: '#60a5fa', sideColor: '#1e40af', onClick: "goDirectorySichal('영북시찰')" },
-          { label: '영남', val: 36, color: '#4f46e5', topColor: '#818cf8', sideColor: '#3730a3', onClick: "goDirectorySichal('영남시찰')" },
-          { label: '예천', val: 50, color: '#0284c7', topColor: '#38bdf8', sideColor: '#0369a1', onClick: "goDirectorySichal('예천시찰')" },
-          { label: '봉화', val: 45, color: '#059669', topColor: '#34d399', sideColor: '#047857', onClick: "goDirectorySichal('봉화시찰')" }
-        ], { height: 120, barWidth: 26 });
-      }
-
-      // 2) 전체 목사·장로 (시무/은퇴 구분 4기둥 3D)
-      const clergyTotal = k.pastorActive + k.pastorRetire + k.pastorUnassigned + k.elderActive + k.elderRetire;
-      const clTotEl = document.getElementById('kpi-clergy-total');
-      const clSubEl = document.getElementById('kpi-clergy-sub');
-      if (clTotEl) clTotEl.textContent = `${clergyTotal.toLocaleString()}명`;
-      if (clSubEl) clSubEl.textContent = `시무·은퇴 구분 (무임 ${k.pastorUnassigned}명 포함)`;
-
-      const clSvg = document.getElementById('svg-3d-clergy');
-      if (clSvg) {
-        clSvg.innerHTML = make3DBarSvg([
-          { label: '시무목사', val: k.pastorActive, color: '#1d4ed8', topColor: '#60a5fa', sideColor: '#1e3a8a' },
-          { label: '은퇴목사', val: k.pastorRetire, color: '#6366f1', topColor: '#a5b4fc', sideColor: '#4338ca' },
-          { label: '시무장로', val: k.elderActive, color: '#059669', topColor: '#34d399', sideColor: '#047857' },
-          { label: '은퇴장로', val: k.elderRetire, color: '#d97706', topColor: '#fbbf24', sideColor: '#b45309' }
-        ], { height: 120, barWidth: 26 });
-      }
-      const clPills = document.getElementById('kpi-clergy-pills');
-      if (clPills) {
-        clPills.innerHTML = `
-          <div class="kpi-mini-pill"><span>목사(시무)</span><strong>${k.pastorActive}명</strong></div>
-          <div class="kpi-mini-pill"><span>목사(은퇴)</span><strong>${k.pastorRetire}명</strong></div>
-          <div class="kpi-mini-pill"><span>장로(시무)</span><strong>${k.elderActive}명</strong></div>
-          <div class="kpi-mini-pill"><span>장로(은퇴)</span><strong>${k.elderRetire}명</strong></div>`;
-      }
-
-      // 3) 예산안 3D 막대
-      const budSvg = document.getElementById('svg-3d-budget');
-      if (budSvg) {
-        budSvg.innerHTML = make3DBarSvg([
-          { label: '사업비', val: 226830, valLabel: '2.27억', color: '#2563eb', topColor: '#60a5fa', sideColor: '#1e40af' },
-          { label: '운영비', val: 160720, valLabel: '1.61억', color: '#0f766e', topColor: '#2dd4bf', sideColor: '#115e59' },
-          { label: '보조금', val: 105460, valLabel: '1.05억', color: '#d97706', topColor: '#fbbf24', sideColor: '#b45309' },
-          { label: '예비비', val: 26171, valLabel: '0.26억', color: '#64748b', topColor: '#94a3b8', sideColor: '#475569' }
-        ], { height: 120, barWidth: 26 });
-      }
-
-      // 4) 상회비 납입 3D 도넛
-      const duesFee = d.dues.reduce((s, x) => s + (Number(x.fee) || 0), 0);
-      const duesPaid = d.dues.reduce((s, x) => s + (Number(x.paid) || 0), 0);
-      const duesGa = d.dues.reduce((s, x) => s + (Number(x.ga) || 0), 0);
-      const duesPct = duesFee ? ((duesPaid / duesFee) * 100).toFixed(1) : '0.0';
-      const duesUnpaid = Math.max(0, duesFee - duesPaid);
-
-      const drEl = document.getElementById('kpi-dues-rate');
-      const dsEl = document.getElementById('kpi-dues-sub');
-      const duEl = document.getElementById('kpi-dues-unpaid');
-      const dgEl = document.getElementById('kpi-ga-offering');
-      if (drEl) drEl.textContent = `${duesPct}%`;
-      if (dsEl) dsEl.textContent = `납입 ${duesPaid.toLocaleString()}원 / ${duesFee.toLocaleString()}원`;
-      if (duEl) duEl.textContent = `${Math.round(duesUnpaid / 1000).toLocaleString()}천`;
-      if (dgEl) dgEl.textContent = `${Math.round(duesGa / 1000).toLocaleString()}천`;
-
-      const duesSvg = document.getElementById('svg-3d-dues');
-      if (duesSvg) {
-        duesSvg.innerHTML = make3DDonutSvg([
-          { label: '납입완료', val: duesPaid || 1, color: '#059669', sideColor: '#047857' },
-          { label: '미납잔액', val: duesUnpaid, color: '#e2e8f0', sideColor: '#94a3b8' }
-        ], { width: 220, height: 122, rx: 54, ry: 31, depth: 11, centerTop: `${duesPct}%`, centerSub: '납입률' });
-      }
-
-      // 임원 9명 콤팩트 카드 (3x3 슬림 레이아웃)
-      const offGrid = document.getElementById('officers-grid');
-      if (offGrid) {
-        offGrid.innerHTML = d.officers.map((o, idx) => {
-          const isMod = o.role === '노회장';
-          const smsHref = o.mobile ? `sms:${o.mobile.replace(/[^0-9]/g, '')}` : '';
-          const mailHref = o.email ? `mailto:${o.email}` : '';
-          const shortChurch = (o.church || '').replace('교회 ', ' ');
-          return `
-            <div class="officer-card" title="${o.role} ${o.name} ${o.title} · ${o.church}${o.email ? ' · ' + o.email : ''}">
-              <div class="officer-head">
-                <div class="officer-identity">
-                  <span class="officer-role-badge ${isMod ? 'mod' : ''}">${o.role}</span>
-                  <span class="officer-name">${o.name}</span>
-                  <span class="officer-title">${o.title}</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:4px;min-width:0;">
-                  <span class="officer-church">${shortChurch}</span>
-                  <button type="button" class="btn btn-sm" style="padding:1px 5px;font-size:0.7rem;" title="연락처·이메일 수정" onclick="promptOfficerContact(${idx})">✏️</button>
-                </div>
-              </div>
-              <div class="officer-bottom">
-                <div class="officer-contact">
-                  <span>📱 <strong>${o.mobile || '미등록'}</strong></span>
-                  ${o.tel ? `<span style="color:#64748b;">☎️ ${o.tel}</span>` : ''}
-                </div>
-                <div class="officer-actions">
-                  ${smsHref ? `<a href="${smsHref}" class="btn btn-xs" style="text-decoration:none;">💬문자</a>` : `<button type="button" class="btn btn-xs" onclick="promptOfficerContact(${idx})">💬등록</button>`}
-                  <button type="button" class="btn btn-kakao btn-xs" onclick="openKakaoModal('officer', ${idx})">💛카톡</button>
-                  ${mailHref ? `<a href="${mailHref}" class="btn btn-xs" style="text-decoration:none;" title="${o.email}">✉️메일</a>` : `<button type="button" class="btn btn-xs" onclick="promptOfficerEmail(${idx})">✉️등록</button>`}
-                </div>
-              </div>
-            </div>`;
-        }).join('');
-      }
-
-      // 2026 교세통계 4대 타일 (경상결산 제외)
-      const stat4 = document.getElementById('stat-4-tiles');
-      if (stat4) {
-        const bapPct = k.memTotal ? ((k.memBaptized / k.memTotal) * 100).toFixed(1) : '0';
-        stat4.innerHTML = `
-          <div class="stat-mini-box"><div class="lbl">전체 교인수</div><div class="num">${k.memTotal.toLocaleString()}명</div><div class="sub">164개처 합계</div></div>
-          <div class="stat-mini-box"><div class="lbl">세례(입교)</div><div class="num">${k.memBaptized.toLocaleString()}명</div><div class="sub">전체의 ${bapPct}%</div></div>
-          <div class="stat-mini-box"><div class="lbl">주일장년출석</div><div class="num">${k.memAttend.toLocaleString()}명</div><div class="sub">주일예배 평균</div></div>
-          <div class="stat-mini-box"><div class="lbl">시무 제직수</div><div class="num">${k.deaconsTotal.toLocaleString()}명</div><div class="sub">장로·권사·집사</div></div>`;
-      }
-
-      // 연령대별 교인 분포 3D 막대
-      const ageSvg = document.getElementById('svg-3d-ages');
-      if (ageSvg) {
-        ageSvg.innerHTML = make3DBarSvg([
-          { label: '영유아', val: 412, color: '#38bdf8', topColor: '#7dd3fc', sideColor: '#0284c7' },
-          { label: '아동부', val: 845, color: '#34d399', topColor: '#6ee7b7', sideColor: '#059669' },
-          { label: '중등부', val: 560, color: '#a78bfa', topColor: '#c4b5fd', sideColor: '#6d28d9' },
-          { label: '고등부', val: 598, color: '#fbbf24', topColor: '#fde68a', sideColor: '#d97706' },
-          { label: '청장노년', val: 14109, valLabel: '14,109', color: '#1d4ed8', topColor: '#60a5fa', sideColor: '#1e3a8a' }
-        ], { width: 320, height: 152, barWidth: 28 });
-      }
-
-      // 시무 제직 3D 도넛
-      const deaSvg = document.getElementById('svg-3d-deacons');
-      if (deaSvg) {
-        deaSvg.innerHTML = make3DDonutSvg([
-          { label: '서리집사', val: 2680, color: '#2563eb', sideColor: '#1e40af' },
-          { label: '권사', val: 1712, color: '#059669', sideColor: '#047857' },
-          { label: '안수집사', val: 611, color: '#d97706', sideColor: '#b45309' },
-          { label: '시무장로', val: 261, color: '#6366f1', sideColor: '#4338ca' }
-        ], { width: 220, height: 136, rx: 56, ry: 33, depth: 12, centerTop: `${k.deaconsTotal.toLocaleString()}명`, centerSub: '시무 제직' });
-      }
-
-      // 지역별 3D 입체 지도
-      renderRegion3DMap();
-
-      // 최근 공지·공문·부고 리스트
-      const nList = document.getElementById('notice-list');
-      if (nList) {
-        nList.innerHTML = d.notices.length
-          ? d.notices.map((n, idx) => `
-              <div class="notice-item" onclick="openNoticeView(${idx})">
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                  <span class="notice-badge ${n.cat === '부고' || n.cat === '긴급' ? 'urgent' : ''}">${n.cat}</span>
-                  <strong style="font-size:0.96rem;color:#0f172a;">${n.title}</strong>
-                </div>
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                  <span style="font-size:0.8rem;color:#64748b;">${n.sender} · ${n.date}</span>
-                  <button type="button" class="btn btn-sm" onclick="event.stopPropagation();openNoticeEdit(${idx})">✏️ 수정</button>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteNoticeItem(${idx})">삭제</button>
-                </div>
-              </div>`).join('')
-          : '<div style="padding:20px;text-align:center;color:#64748b;">등록된 공지사항·공문이 없습니다.</div>';
-      }
-    }
-
-    /* ---------------------------------------------------------
-       9-1. 교회·교역자 주소록 (상단 시찰별 교회 3D 현황 & 명단 + 본문)
-    --------------------------------------------------------- */
-    window.setDirSichal = (s) => {
-      curDirSichal = s;
-      renderDirectory();
-    };
-
-    window.filterDirByChurch = (sichal, church) => {
-      curDirSichal = sichal;
-      const searchEl = document.getElementById('dir-search');
-      if (searchEl) searchEl.value = church;
-      renderDirectory();
-      const area = document.getElementById('dir-content-area');
-      if (area) area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    };
-
-    window.toggleDirSelect = (id, checked) => {
-      if (checked) selectedDirIds.add(id);
-      else selectedDirIds.delete(id);
-      updateDirSelectionBar();
-    };
-
-    window.toggleAllFilteredDir = (checked) => {
-      lastFilteredDirIds.forEach(id => {
-        if (checked) selectedDirIds.add(id);
-        else selectedDirIds.delete(id);
-      });
-      renderDirectory();
-    };
-
-    function updateDirSelectionBar() {
-      const all = curData().directory || [];
-      const selectedItems = all.filter(x => selectedDirIds.has(x.id));
-      const mobileCnt = selectedItems.filter(x => (x.mobile || '').replace(/[^0-9]/g, '').length >= 10).length;
-      const badge = document.getElementById('dir-selected-badge');
-      if (badge) badge.textContent = `선택됨: ${selectedItems.length}명 (휴대전화 보유 ${mobileCnt}명)`;
-      const selBtn = document.getElementById('btn-dir-select-filtered');
-      if (selBtn) selBtn.textContent = `☑️ 현재 목록 전체선택 (${lastFilteredDirIds.length}명)`;
-      const allChk = document.getElementById('dir-chk-all-table');
-      if (allChk) {
-        const allChecked = lastFilteredDirIds.length > 0 && lastFilteredDirIds.every(id => selectedDirIds.has(id));
-        const someChecked = lastFilteredDirIds.some(id => selectedDirIds.has(id));
-        allChk.checked = allChecked;
-        allChk.indeterminate = !allChecked && someChecked;
-      }
-    }
-
-    window.editDirItem = (idx) => {
-      if (!hasPerm('directoryEdit')) { showToast('주소록 수정 권한이 없습니다.', 'error'); return; }
-      const item = curData().directory[idx];
-      if (!item) return;
-      document.getElementById('dir-modal-title').textContent = '✏️ 교역자·교회 정보 수정';
-      document.getElementById('dm-idx').value = String(idx);
-      document.getElementById('dm-sichal').value = item.sichal || '영북시찰';
-      document.getElementById('dm-role').value = item.role === '시무목사' ? '목사' : (item.role || '목사');
-      document.getElementById('dm-name').value = item.name || '';
-      document.getElementById('dm-church').value = item.church || '';
-      document.getElementById('dm-mobile').value = item.mobile || '';
-      document.getElementById('dm-tel').value = item.tel || '';
-      document.getElementById('dm-email').value = item.email || '';
-      openModal('dir-modal');
-    };
-
-    window.deleteDirItem = (idx) => {
-      if (!hasPerm('directoryEdit')) { showToast('주소록 삭제 권한이 없습니다.', 'error'); return; }
-      const item = curData().directory[idx];
-      if (!item) return;
-      selectedDirIds.delete(item.id);
-      curData().directory.splice(idx, 1);
-      addAuditLog(`주소록 삭제: ${item.name} (${item.church})`);
-      saveState();
-      renderDirectory();
-      showToast(`${item.name} 항목이 삭제되었습니다.`, 'success');
-    };
-
-    function renderDirChurchOverview(allDir) {
-      const sichalMeta = [
-        { name: '영북시찰', short: '영북', color: '#2563eb', top: '#60a5fa', side: '#1e40af' },
-        { name: '영남시찰', short: '영남', color: '#4f46e5', top: '#818cf8', side: '#3730a3' },
-        { name: '예천시찰', short: '예천', color: '#0284c7', top: '#38bdf8', side: '#0369a1' },
-        { name: '봉화시찰', short: '봉화', color: '#059669', top: '#34d399', side: '#047857' }
+      const outPal = [
+        { c: '#e11d48', t: '#fb7185', s: '#9f1239' },
+        { c: '#d97706', t: '#fbbf24', s: '#b45309' },
+        { c: '#7c3aed', t: '#a78bfa', s: '#5b21b6' },
+        { c: '#ea580c', t: '#fb923c', s: '#9a3412' }
       ];
-      const curQ = (document.getElementById('dir-search')?.value || '').trim();
-      const stats = sichalMeta.map(m => {
-        const rows = allDir.filter(x => x.sichal === m.name);
-        const churchMap = new Map();
-        rows.forEach(r => {
-          const ch = String(r.church || '').trim();
-          const key = normalizeChurchKey(ch);
-          if (!key) return;
-          if (!churchMap.has(key)) churchMap.set(key, ch);
-        });
-        const churches = [...churchMap.values()].sort((a, b) => a.localeCompare(b, 'ko'));
-        return { ...m, churches, count: churches.length, members: rows.length };
-      });
-      const totalChurches = stats.reduce((s, x) => s + x.count, 0);
+      const getPal = (st, i) => (st.type === '수입' ? inPal[i % inPal.length] : outPal[i % outPal.length]);
 
-      const totBadge = document.getElementById('dir-church-total-badge');
-      if (totBadge) totBadge.textContent = `4개 시찰 총 ${totalChurches}개처`;
-      const topLeader = [...stats].sort((a, b) => b.count - a.count)[0];
-      const topBadge = document.getElementById('dir-church-top-badge');
-      if (topBadge && topLeader && totalChurches > 0) {
-        topBadge.textContent = `최다: ${topLeader.short} ${topLeader.count}처 (${((topLeader.count / totalChurches) * 100).toFixed(1)}%)`;
+      const donutBadge = document.getElementById('ledger-donut-badge');
+      if (donutBadge) {
+        const modeLbl = curLedgerChartMode === 'ALL' ? '전체' : curLedgerChartMode;
+        donutBadge.textContent = `${modeLbl} ${catStats.length}개 항목 · ${totalChartAmt.toLocaleString()}원`;
       }
 
-      const barEl = document.getElementById('svg-3d-dir-churches-bar');
-      if (barEl) {
-        barEl.innerHTML = make3DBarSvg(stats.map(st => ({
-          label: st.short,
-          val: st.count,
-          valLabel: `${st.count}처`,
-          color: st.color, topColor: st.top, sideColor: st.side,
-          tip: `${st.name}: ${st.count}개 교회 (등록 인원 ${st.members}명)`,
-          onClick: `setDirSichal('${curDirSichal === st.name ? 'ALL' : st.name}')`
-        })), { width: 310, height: 152, barWidth: 32 });
-      }
-
-      const donutEl = document.getElementById('svg-3d-dir-churches-donut');
+      const donutEl = document.getElementById('svg-3d-ledger-donut');
       if (donutEl) {
-        donutEl.innerHTML = make3DDonutSvg(stats.map(st => ({
-          label: `${st.short}(${st.count}처)`,
-          val: st.count,
-          color: st.color, sideColor: st.side
-        })), { width: 240, height: 152, rx: 62, ry: 35, depth: 14, centerTop: `${totalChurches}처`, centerSub: '전체 교회' });
-      }
-
-      const kpiList = document.getElementById('dir-sichal-kpi-list');
-      if (kpiList) {
-        kpiList.innerHTML = stats.map(st => {
-          const pct = totalChurches ? ((st.count / totalChurches) * 100).toFixed(1) : '0.0';
-          return `
-            <div class="dir-sichal-kpi-row ${curDirSichal === st.name ? 'active' : ''}" style="border-left-color:${st.color};" onclick="setDirSichal('${curDirSichal === st.name ? 'ALL' : st.name}')">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:0.86rem;color:#0f2147;">${st.name}</strong>
-                <span style="font-size:0.8rem;font-weight:900;color:${st.color};">${st.count}개처 (${pct}%)</span>
-              </div>
-              <div style="font-size:0.74rem;color:#64748b;margin-top:2px;">등록 교역자·회원 ${st.members}명</div>
-            </div>`;
-        }).join('');
-      }
-
-      const resetBtn = document.getElementById('btn-dir-roster-reset');
-      if (resetBtn) resetBtn.style.display = (curDirSichal !== 'ALL' || curQ !== '') ? 'inline-flex' : 'none';
-
-      const rosterGrid = document.getElementById('dir-church-roster-grid');
-      if (rosterGrid) {
-        rosterGrid.innerHTML = stats.map(st => `
-          <div class="dir-roster-col" style="border-top-color:${st.color};">
-            <div class="dir-roster-col-head">
-              <strong style="font-size:0.92rem;color:#0f2147;">${st.name}</strong>
-              <span class="notice-badge" style="background:${st.color}18;color:${st.color};">${st.count}개처</span>
-            </div>
-            <div class="dir-roster-pills">
-              ${st.churches.map((ch, idx) => {
-                const isAct = curDirSichal === st.name && curQ === ch;
-                const escCh = ch.replace(/'/g, "\\'");
-                return `<button type="button" class="dir-church-pill ${isAct ? 'active' : ''}" onclick="filterDirByChurch('${st.name}', '${escCh}')"><span class="dir-church-pill-num">${idx + 1}</span><span>${ch}</span></button>`;
-              }).join('')}
-            </div>
-          </div>`).join('');
-      }
-    }
-
-    function renderDirectory() {
-      const all = curData().directory || [];
-      renderDirChurchOverview(all);
-
-      const sichals = ['ALL', '영북시찰', '영남시찰', '예천시찰', '봉화시찰', '선교·기관', '공로·은퇴', '무임·기타'];
-      const chipsEl = document.getElementById('dir-sichal-chips');
-      if (chipsEl) {
-        chipsEl.innerHTML = sichals.map(s => {
-          const cnt = s === 'ALL' ? all.length : all.filter(x => x.sichal === s).length;
-          return `<button type="button" class="chip ${curDirSichal === s ? 'active' : ''}" onclick="setDirSichal('${s}')">${s === 'ALL' ? '전체' : s} (${cnt})</button>`;
-        }).join('');
-      }
-
-      const q = (document.getElementById('dir-search')?.value || '').trim().toLowerCase();
-      const roleF = document.getElementById('dir-role-filter')?.value || 'ALL';
-
-      const indexed = all.map((item, origIdx) => ({ item, origIdx })).filter(({ item }) => {
-        if (curDirSichal !== 'ALL' && item.sichal !== curDirSichal) return false;
-        if (roleF !== 'ALL' && item.role !== roleF) return false;
-        if (q) {
-          const hay = `${item.sichal} ${item.role} ${item.name} ${item.church} ${item.mobile} ${item.tel} ${item.email}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      const subEl = document.getElementById('dir-summary-sub');
-      if (subEl) subEl.textContent = `표시 ${indexed.length}명 / 전체 ${all.length}명 · 4개 시찰회 및 선교·공로·은퇴·무임 교역자 연락처`;
-
-      lastFilteredDirIds = indexed.map(x => x.item.id);
-      updateDirSelectionBar();
-
-      const area = document.getElementById('dir-content-area');
-      if (!area) return;
-      if (!indexed.length) {
-        area.innerHTML = '<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">조건에 해당하는 교역자·교회 정보가 없습니다.</div>';
-        return;
-      }
-
-      if (curDirView === 'card') {
-        area.innerHTML = `<div class="dir-cards-grid">${indexed.map(({ item, origIdx }) => `
-          <div class="dir-person-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="notice-badge">${item.sichal}</span>
-              <input type="checkbox" ${selectedDirIds.has(item.id) ? 'checked' : ''} onchange="toggleDirSelect('${item.id}', this.checked)"/>
-            </div>
-            <div>
-              <span class="dir-name-lg">${item.name}</span>
-              <span style="font-size:0.84rem;color:#475569;margin-left:6px;">${item.role}</span>
-            </div>
-            <div class="dir-church-lg">${item.church || '-'}</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;">
-              <span class="dir-phone-lg">📱 ${item.mobile || '-'}</span>
-              <span class="dir-tel-cell">☎️ ${item.tel || '-'}</span>
-            </div>
-            <div class="dir-email-cell">✉️ ${item.email || '-'}</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed #e2e8f0;">
-              ${item.mobile ? `<a href="sms:${item.mobile.replace(/[^0-9]/g, '')}" class="btn btn-sm" style="text-decoration:none;">💬 문자</a>` : ''}
-              <button type="button" class="btn btn-kakao btn-sm" onclick="openKakaoModal('dir', ${origIdx})">💛 카톡</button>
-              <button type="button" class="btn btn-sm" onclick="editDirItem(${origIdx})">✏️ 수정</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteDirItem(${origIdx})">삭제</button>
-            </div>
-          </div>`).join('')}</div>`;
-      } else {
-        const makeTable = (rows, showAllChk) => {
-          const allChecked = lastFilteredDirIds.length > 0 && lastFilteredDirIds.every(id => selectedDirIds.has(id));
-          return `
-            <div class="table-wrap">
-              <table class="data-table dir-table">
-                <colgroup>
-                  <col style="width:42px;" />
-                  <col style="width:9.5%;" />
-                  <col style="width:8.5%;" />
-                  <col style="width:9.5%;" />
-                  <col style="width:11.5%;" />
-                  <col style="width:15.5%;" />
-                  <col style="width:11%;" />
-                  <col style="width:19%;" />
-                  <col style="width:155px;" />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th style="text-align:center;">
-                      ${showAllChk ? `<input type="checkbox" id="dir-chk-all-table" ${allChecked ? 'checked' : ''} onchange="toggleAllFilteredDir(this.checked)" title="현재 목록 전체 선택/해제"/>` : ''}
-                    </th>
-                    <th>시찰</th>
-                    <th>구분</th>
-                    <th>성명</th>
-                    <th>교회 / 시무처</th>
-                    <th class="col-mobile">휴대전화</th>
-                    <th class="col-tel">일반전화</th>
-                    <th class="col-email">이메일</th>
-                    <th>연락 / 관리</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows.map(({ item, origIdx }) => `
-                    <tr>
-                      <td style="text-align:center;"><input type="checkbox" ${selectedDirIds.has(item.id) ? 'checked' : ''} onchange="toggleDirSelect('${item.id}', this.checked)"/></td>
-                      <td><span class="notice-badge">${item.sichal}</span></td>
-                      <td class="dir-role-cell">${item.role}</td>
-                      <td class="dir-name-lg">${item.name}</td>
-                      <td class="dir-church-lg">${item.church || '-'}</td>
-                      <td class="dir-phone-lg col-mobile">${item.mobile || '-'}</td>
-                      <td class="dir-tel-cell col-tel">${item.tel || '-'}</td>
-                      <td class="dir-email-cell col-email">${item.email || '-'}</td>
-                      <td style="white-space:nowrap;">
-                        ${item.mobile ? `<a href="sms:${item.mobile.replace(/[^0-9]/g, '')}" class="btn btn-sm" style="text-decoration:none;">💬</a>` : ''}
-                        <button type="button" class="btn btn-kakao btn-sm" onclick="openKakaoModal('dir', ${origIdx})">💛</button>
-                        <button type="button" class="btn btn-sm" onclick="editDirItem(${origIdx})">✏️</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteDirItem(${origIdx})">삭제</button>
-                      </td>
-                    </tr>`).join('')}
-                </tbody>
-              </table>
-            </div>`;
-        };
-
-        if (curDirView === 'group') {
-          const grouped = {};
-          indexed.forEach(entry => {
-            const g = entry.item.sichal || '기타';
-            if (!grouped[g]) grouped[g] = [];
-            grouped[g].push(entry);
-          });
-          area.innerHTML = Object.entries(grouped).map(([gName, rows]) => `
-            <div style="margin-bottom:18px;">
-              <div class="elder-group-banner">
-                <div style="font-size:1rem;font-weight:900;color:#0f2147;">🏘️ ${gName} (${rows.length}명)</div>
-              </div>
-              ${makeTable(rows, false)}
-            </div>`).join('');
+        if (catStats.length) {
+          donutEl.innerHTML = make3DDonutSvg(
+            catStats.slice(0, 6).map((st, i) => {
+              const p = getPal(st, i);
+              const pct = totalChartAmt ? ((st.total / totalChartAmt) * 100).toFixed(1) : '0.0';
+              return {
+                label: st.cat,
+                val: st.total,
+                color: p.c,
+                sideColor: p.s,
+                tip: `[${st.type}] ${st.cat}: ${st.total.toLocaleString()}원 (${pct}%)`
+              };
+            }),
+            {
+              width: 245,
+              height: 154,
+              rx: 62,
+              ry: 35,
+              depth: 14,
+              centerTop: `${Math.round(totalChartAmt / 10000).toLocaleString()}만`,
+              centerSub: curLedgerChartMode === 'ALL' ? '전체 합계' : `${curLedgerChartMode} 합계`
+            }
+          );
         } else {
-          area.innerHTML = makeTable(indexed, true);
+          donutEl.innerHTML = '<div style="padding:36px 8px;text-align:center;color:#94a3b8;font-size:0.82rem;">표시할 전표 데이터가 없습니다.</div>';
+        }
+      }
+
+      const barEl = document.getElementById('svg-3d-ledger-cat-bars');
+      if (barEl) {
+        const top5 = catStats.slice(0, 5);
+        if (top5.length) {
+          barEl.innerHTML = make3DBarSvg(
+            top5.map((st, i) => {
+              const p = getPal(st, i);
+              const escCat = st.cat.replace(/'/g, "\\'");
+              return {
+                label: st.cat.length > 5 ? st.cat.slice(0, 5) : st.cat,
+                val: st.total,
+                valLabel: `${Math.round(st.total / 10000).toLocaleString()}만`,
+                color: p.c,
+                topColor: p.t,
+                sideColor: p.s,
+                tip: `[${st.type}] ${st.cat} (${st.count}건)\\n합계: ${st.total.toLocaleString()}원 (클릭 시 필터)`,
+                onClick: `setLedgerCategoryFilter('${escCat}', '${st.type}')`
+              };
+            }),
+            { width: 320, height: 154, barWidth: 28 }
+          );
+        } else {
+          barEl.innerHTML = '<div style="padding:36px 8px;text-align:center;color:#94a3b8;font-size:0.82rem;">표시할 항목이 없습니다.</div>';
+        }
+      }
+
+      // 월별 수입·지출 3D 듀얼 추이 그래프
+      const monthlyEl = document.getElementById('svg-3d-ledger-monthly');
+      if (monthlyEl) {
+        const mMap = new Map();
+        all.forEach(tx => {
+          const ym = String(tx.date || '').slice(0, 7) || '미지정';
+          const cur = mMap.get(ym) || { ym, inAmt: 0, outAmt: 0 };
+          if (tx.type === '수입') cur.inAmt += Number(tx.amount) || 0;
+          else cur.outAmt += Number(tx.amount) || 0;
+          mMap.set(ym, cur);
+        });
+        const months = [...mMap.values()].sort((a, b) => a.ym.localeCompare(b.ym)).slice(-5);
+        if (months.length) {
+          const maxM = Math.max(1, ...months.map(m => Math.max(m.inAmt, m.outAmt)));
+          const W = 320, H = 154, padT = 24, padB = 26, chartH = H - padT - padB;
+          const grpW = (W - 20) / Math.max(1, months.length);
+          const bars = months.map((m, idx) => {
+            const bx = Math.round(14 + idx * grpW + (grpW - 44) / 2);
+            const bw = 16, dx = 4, dy = 3.5;
+            const h1 = m.inAmt > 0 ? Math.max(5, Math.round((m.inAmt / maxM) * chartH)) : 3;
+            const h2 = m.outAmt > 0 ? Math.max(5, Math.round((m.outAmt / maxM) * chartH)) : 3;
+            const y1 = padT + chartH - h1;
+            const y2 = padT + chartH - h2;
+            const x2 = bx + bw + 6;
+            const shortYm = m.ym.length === 7 ? m.ym.slice(2).replace('-', '.') : m.ym;
+            const tip = `${m.ym} 월별 집계\\n수입: +${m.inAmt.toLocaleString()}원\\n지출: -${m.outAmt.toLocaleString()}원`;
+            return `
+              <g onmousemove="showChartTooltip(event,'${tip}')" onmouseleave="hideChartTooltip()">
+                <rect x="${bx}" y="${y1}" width="${bw}" height="${h1}" fill="#059669" rx="2"/>
+                <polygon points="${bx},${y1} ${bx + dx},${y1 - dy} ${bx + bw + dx},${y1 - dy} ${bx + bw},${y1}" fill="#34d399"/>
+                <polygon points="${bx + bw},${y1} ${bx + bw + dx},${y1 - dy} ${bx + bw + dx},${y1 + h1 - dy} ${bx + bw},${y1 + h1}" fill="#065f46"/>
+                <rect x="${x2}" y="${y2}" width="${bw}" height="${h2}" fill="#e11d48" rx="2"/>
+                <polygon points="${x2},${y2} ${x2 + dx},${y2 - dy} ${x2 + bw + dx},${y2 - dy} ${x2 + bw},${y2}" fill="#fb7185"/>
+                <polygon points="${x2 + bw},${y2} ${x2 + bw + dx},${y2 - dy} ${x2 + bw + dx},${y2 + h2 - dy} ${x2 + bw},${y2 + h2}" fill="#9f1239"/>
+                <text x="${bx + bw + 3}" y="${H - 7}" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">${shortYm}</text>
+              </g>`;
+          }).join('');
+          monthlyEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${bars}</svg>`;
+        } else {
+          monthlyEl.innerHTML = '<div style="padding:36px 8px;text-align:center;color:#94a3b8;font-size:0.82rem;">월별 데이터가 없습니다.</div>';
+        }
+      }
+
+      // 5) 하단 계정과목별 상세 집계표
+      const catTbody = document.getElementById('ledger-cat-summary-tbody');
+      if (catTbody) {
+        if (catStats.length) {
+          catTbody.innerHTML = catStats.map((st, i) => {
+            const pct = totalChartAmt ? ((st.total / totalChartAmt) * 100).toFixed(1) : '0.0';
+            const p = getPal(st, i);
+            const escCat = st.cat.replace(/'/g, "\\'");
+            const isSel = curLedgerCat === st.cat && (curLedgerType === 'ALL' || curLedgerType === st.type);
+            return `
+              <tr class="${isSel ? 'highlight-row' : ''}" style="cursor:pointer;" onclick="setLedgerCategoryFilter('${escCat}', '${st.type}')">
+                <td style="text-align:center;"><span class="notice-badge ${st.type === '지출' ? 'urgent' : ''}">${st.type}</span></td>
+                <td>
+                  <span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${p.c};margin-right:6px;"></span>
+                  <strong>${st.cat}</strong>
+                </td>
+                <td style="text-align:center;font-weight:700;">${st.count}건</td>
+                <td style="text-align:right;font-weight:900;color:${st.type === '수입' ? '#059669' : '#be123c'};">${st.type === '수입' ? '+' : '-'}${st.total.toLocaleString()}원</td>
+                <td style="text-align:center;">
+                  <div style="display:inline-flex;align-items:center;gap:7px;">
+                    <div style="width:110px;height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+                      <div style="width:${pct}%;height:100%;background:${p.c};border-radius:999px;"></div>
+                    </div>
+                    <span style="font-size:0.8rem;font-weight:800;color:#1e3a8a;">${pct}%</span>
+                  </div>
+                </td>
+                <td style="text-align:center;">
+                  <button type="button" class="btn btn-sm">${isSel ? '필터 해제' : '항목 보기'}</button>
+                </td>
+              </tr>`;
+          }).join('') + `
+            <tr class="total-row">
+              <td colspan="2">합계 (${catStats.length}개 항목)</td>
+              <td style="text-align:center;">${chartSource.length}건</td>
+              <td style="text-align:right;">${totalChartAmt.toLocaleString()}원</td>
+              <td style="text-align:center;">100.0%</td>
+              <td style="text-align:center;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation();curLedgerType='ALL';curLedgerCat='ALL';renderLedgerSection();">전체 보기</button>
+              </td>
+            </tr>`;
+        } else {
+          catTbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;color:#64748b;">집계할 전표 항목이 없습니다.</td></tr>';
         }
       }
     }
@@ -11265,7 +11378,7 @@ function doPost(e) {
         };
         if (idx >= 0) curData().budgetItems[idx] = item;
         else curData().budgetItems.unshift(item);
-        addAuditLog(`예·결산 항목 ${idx >= 0 ? '수정' : '등록'}: ${item.item}`);
+        addAuditLog(`예·결산 항목 ${idx >= 0 ? '수정' : '등록'}: [${item.section}] ${item.item}`);
         saveState();
         closeModal('budget-modal');
         renderBudgetTab();
@@ -11274,8 +11387,8 @@ function doPost(e) {
       on('budget-search', 'input', renderBudgetTab);
       on('budget-view-focus', 'change', renderBudgetTab);
       on('btn-export-budget', 'click', () => {
-        const rows = [['회계구분', '관', '항_목', '제85회기_결산액', '제86_87회기_예산액', '증감액', '비고'],
-          ...(curData().budgetItems || []).map(x => [x.section, x.category, x.item, x.actual85 || 0, x.budget86 || 0, (x.budget86 || 0) - (x.actual85 || 0), x.note || ''])];
+        const rows = [['회계구분', '관', '항목', '85회기결산', '86-87회기예산', '비고'],
+          ...(curData().budgetItems || []).map(x => [x.section, x.category, x.item, x.actual85, x.budget86, x.note || ''])];
         const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
@@ -11283,45 +11396,79 @@ function doPost(e) {
         a.click();
       });
       on('btn-print-budget', 'click', () => {
-        const items = curData().budgetItems || [];
+        const list = curData().budgetItems || [];
         printA4Only(`
           <div class="a4-paper">
             <div>
-              <div class="a4-doc-title" style="font-size:1.4rem;letter-spacing:0.06em;">대한예수교장로회 영주노회 제85회기 결산 및 제86-87회기 예산서</div>
+              <div class="a4-doc-title" style="font-size:1.45rem;letter-spacing:0.08em;">제85회기 결산 및 제86-87회기 예산안</div>
               <table class="a4-table" style="font-size:0.8rem;">
-                <tr><th>구분</th><th>관</th><th>항·목</th><th>제85회기 결산</th><th>제86-87회기 예산</th><th>증감액</th><th>비고</th></tr>
-                ${items.map(x => `<tr><td style="text-align:center;">${x.section}</td><td>${x.category}</td><td>${x.item}</td><td style="text-align:right;">${Number(x.actual85 || 0).toLocaleString()}원</td><td style="text-align:right;">${Number(x.budget86 || 0).toLocaleString()}원</td><td style="text-align:right;">${(Number(x.budget86 || 0) - Number(x.actual85 || 0)).toLocaleString()}원</td><td>${x.note || ''}</td></tr>`).join('')}
+                <tr><th>구분</th><th>관</th><th>항·목</th><th>85회기 결산</th><th>86-87 예산</th><th>비고</th></tr>
+                ${list.map(x => `<tr><td>${x.section}</td><td>${x.category}</td><td>${x.item}</td><td style="text-align:right;">${Number(x.actual85 || 0).toLocaleString()}원</td><td style="text-align:right;">${Number(x.budget86 || 0).toLocaleString()}원</td><td>${x.note || ''}</td></tr>`).join('')}
               </table>
             </div>
           </div>`);
       });
 
-      on('btn-add-tx', 'click', () => {
-        if (!hasPerm('finance')) { showToast('전표 등록 권한이 없습니다.', 'error'); return; }
-        document.getElementById('tx-date').value = new Date().toISOString().slice(0, 10);
-        openModal('tx-modal');
-      });
+      on('btn-add-tx', 'click', () => window.openTxModal(-1));
       on('tx-form', 'submit', (e) => {
         e.preventDefault();
         if (!hasPerm('finance')) { showToast('전표 저장 권한이 없습니다.', 'error'); return; }
-        curData().ledger.unshift({
-          id: 'TX-' + Date.now(),
+        const editIdx = Number(document.getElementById('tx-edit-idx')?.value ?? -1);
+        const entry = {
+          id: editIdx >= 0 && curData().ledger[editIdx] ? curData().ledger[editIdx].id : 'TX-' + Date.now(),
           date: document.getElementById('tx-date').value,
           type: document.getElementById('tx-type').value,
           cat: document.getElementById('tx-cat').value.trim(),
           amount: Number(document.getElementById('tx-amount').value) || 0,
           desc: document.getElementById('tx-desc').value.trim()
-        });
+        };
+        if (editIdx >= 0 && curData().ledger[editIdx]) curData().ledger[editIdx] = entry;
+        else curData().ledger.unshift(entry);
+        addAuditLog(`회계 전표 ${editIdx >= 0 ? '수정' : '등록'}: [${entry.type}] ${entry.cat} ${entry.amount.toLocaleString()}원`);
         saveState();
         closeModal('tx-modal');
         renderFinance();
         renderDashboard();
-        showToast('회계 전표가 등록되었습니다.', 'success');
+        showToast(`회계 전표가 ${editIdx >= 0 ? '수정' : '등록'}되었습니다.`, 'success');
+      });
+      on('ledger-cat-filter', 'change', (e) => {
+        curLedgerCat = e.target.value;
+        renderLedgerSection();
+      });
+      on('ledger-search', 'input', renderLedgerSection);
+      on('ledger-sort', 'change', renderLedgerSection);
+      on('btn-ledger-reset', 'click', () => {
+        curLedgerType = 'ALL';
+        curLedgerCat = 'ALL';
+        const s = document.getElementById('ledger-search');
+        if (s) s.value = '';
+        renderLedgerSection();
+      });
+      document.querySelectorAll('[data-ledgerchart]').forEach(btn => {
+        btn.addEventListener('click', () => window.setLedgerChartMode(btn.dataset.ledgerchart));
+      });
+      on('btn-print-ledger', 'click', () => {
+        const list = curData().ledger || [];
+        const inSum = list.filter(x => x.type === '수입').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        const outSum = list.filter(x => x.type === '지출').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        printA4Only(`
+          <div class="a4-paper">
+            <div>
+              <div class="a4-doc-title" style="font-size:1.45rem;letter-spacing:0.08em;">대한예수교장로회 영주노회 회계 입출금 장부</div>
+              <div style="font-size:0.88rem;margin-bottom:12px;font-family:'Noto Sans KR',sans-serif;">
+                총 ${list.length}건 · 총 수입 +${inSum.toLocaleString()}원 · 총 지출 -${outSum.toLocaleString()}원 · 일반회계 잔액 ${(16880916 + inSum - outSum).toLocaleString()}원
+              </div>
+              <table class="a4-table" style="font-size:0.8rem;">
+                <tr><th>일자</th><th>구분</th><th>계정과목</th><th>적요 / 내용</th><th>금액</th></tr>
+                ${list.map(tx => `<tr><td style="text-align:center;">${tx.date}</td><td style="text-align:center;">${tx.type}</td><td>${tx.cat}</td><td>${tx.desc}</td><td style="text-align:right;">${tx.type === '수입' ? '+' : '-'}${Number(tx.amount || 0).toLocaleString()}원</td></tr>`).join('')}
+              </table>
+            </div>
+          </div>`);
       });
       on('btn-export-tx', 'click', () => {
         const rows = [['일자', '구분', '계정과목', '적요', '금액'],
           ...curData().ledger.map(x => [x.date, x.type, x.cat, x.desc, x.amount])];
-        const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+        const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
         a.download = '영주노회_회계전표.csv';
